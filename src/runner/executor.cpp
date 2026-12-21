@@ -203,7 +203,7 @@ SeriesRunOutcome run_mbox_series(
         out.status = "APPLY_FAILED";
         out.error_summary = "git am conflict against QEMU master";
         out.raw_log_text = "Series: " + series_title + "\nBase: " + base_hash +
-                           "\nStatus: APPLY_FAILED\n\n" + am_res.stderr_data + "\n" + am_res.stdout_data;
+                           "\nStatus: APPLY_FAILED\n\n" + am_res.stdout_data + "\n" + am_res.stderr_data;
         return out;
     }
 
@@ -241,7 +241,7 @@ SeriesRunOutcome run_mbox_series(
             out.status = cfg_res.timed_out ? "TIMEOUT" : "BUILD_FAILED";
             out.error_summary = "QEMU configure failed";
             out.raw_log_text = "Series: " + series_title + "\nConfig: " + configure_cmd_str +
-                               "\n\n" + tail_lines(cfg_res.stderr_data + "\n" + cfg_res.stdout_data, 120);
+                               "\n\n" + tail_lines(cfg_res.stdout_data + "\n" + cfg_res.stderr_data, 150);
             return out;
         }
         write_file_str(target_stamp, target_list);
@@ -251,11 +251,10 @@ SeriesRunOutcome run_mbox_series(
     core::ProcessOptions build_opts;
     build_opts.working_dir = build_dir.string();
     build_opts.timeout = std::chrono::seconds(cfg.build_timeout_sec);
-
     build_opts.extra_env = {"ASAN_OPTIONS=detect_leaks=0"};
 
     auto build_res = core::run_process(
-        {"ninja", "-j" + std::to_string(cfg.jobs), "all", "test-deps"},
+        {"ninja", "-j" + std::to_string(cfg.jobs)},
         build_opts);
 
     if (build_res.spawn_failed || build_res.timed_out || build_res.exit_code != 0) {
@@ -264,7 +263,7 @@ SeriesRunOutcome run_mbox_series(
         out.raw_log_text = "Series: " + series_title + "\nBase: " + base_hash +
                            "\nConfig: " + configure_cmd_str +
                            "\nStatus: " + out.status + "\n\n" +
-                           tail_lines(build_res.stderr_data + "\n" + build_res.stdout_data, 150);
+                           tail_lines(build_res.stdout_data + "\n" + build_res.stderr_data, 180);
         return out;
     }
 
@@ -275,12 +274,14 @@ SeriesRunOutcome run_mbox_series(
         lsan_env += ":suppressions=" + lsan_supp.string();
     }
 
+    const fs::path qemu_meson = build_dir / "pyvenv" / "bin" / "meson";
+    const std::string meson_bin = fs::exists(qemu_meson) ? qemu_meson.string() : "meson";
+
     const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
-        "meson", "test", "--no-rebuild", "--print-errorlogs",
+        meson_bin, "test", "--print-errorlogs",
         "--timeout-multiplier", "4",
         "--num-processes", std::to_string(test_procs)
-    
     };
     for (const auto& item : plan.tests) {
         if (item == "unit/*") {
@@ -305,7 +306,7 @@ SeriesRunOutcome run_mbox_series(
     };
 
     auto test_res = core::run_process(test_argv, test_opts);
-    const std::string combined = test_res.stderr_data + "\n" + test_res.stdout_data;
+    const std::string combined = test_res.stdout_data + "\n" + test_res.stderr_data;
     const auto finding = parse_sanitizer_output(combined);
 
     const std::string header =
@@ -345,5 +346,3 @@ SeriesRunOutcome run_mbox_series(
 }
 
 }
-
-
