@@ -9,10 +9,18 @@ namespace {
 bool is_ignorable_file(std::string_view path) noexcept {
     return path.starts_with("docs/") ||
            path.starts_with(".gitlab-ci.d/") ||
+           path.starts_with(".github/") ||
            path.starts_with("po/") ||
+           path.starts_with("scripts/ci/") ||
+           path.starts_with("contrib/") ||
            path == "MAINTAINERS" ||
            path == "VERSION" ||
-           path == "scripts/checkpatch.pl";
+           path == "LICENSE" ||
+           path == "COPYING" ||
+           path == "scripts/checkpatch.pl" ||
+           path == "scripts/nsis.py" ||
+           path.ends_with(".md") ||
+           path.ends_with(".rst");
 }
 
 void push_unique(std::vector<std::string>& vec, const std::string& val) {
@@ -69,6 +77,9 @@ ExecutionPlan build_execution_plan(
         return plan;
     }
 
+    push_unique(plan.targets, "x86_64-softmmu");
+    push_unique(plan.targets, "aarch64-softmmu");
+
     for (const auto& file : relevant_files) {
         for (const auto& rule : rules) {
             bool matched = false;
@@ -86,9 +97,8 @@ ExecutionPlan build_execution_plan(
         }
     }
 
-    if (plan.targets.empty()) {
-        plan.targets.emplace_back("x86_64-softmmu");
-    }
+    std::sort(plan.targets.begin(), plan.targets.end());
+
     if (plan.tests.empty()) {
         plan.tests.emplace_back("suite:unit");
     }
