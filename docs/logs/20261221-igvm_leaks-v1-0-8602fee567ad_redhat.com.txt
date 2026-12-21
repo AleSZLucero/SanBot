@@ -1,154 +1,49 @@
-Series: [PATCH 0/2] igvm: fix two memory leaks
-Base: efd08ac
-Config: ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=x86_64-softmmu --extra-ldflags=-fuse-ld=lld
-Status: BUILD_FAILED
+SanBot v0.1.0 — Dynamic Sanitizer Report
+Series:  [PATCH 0/2] igvm: fix two memory leaks
+Msg-ID:  <20261221-igvm_leaks-v1-0-8602fee567ad@redhat.com>
+Base:    qemu.git master (efd08ac)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=x86_64-softmmu --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit
+=================================================================
 
-    MSHV support                    : YES
-    Xen support                     : NO
-    Xen emulation                   : YES
-    TCG support                     : YES
-    TCG backend                     : native (x86_64)
-    TCG plugins                     : YES
-    TCG debug enabled               : YES
-    target list                     : x86_64-softmmu
-    default devices                 : YES
-    out of process emulation        : YES
-    vfio-user server                : NO
+All targeted tests passed cleanly under ASan/LSan/UBSan.
 
-  Block layer support
-    coroutine backend               : ucontext
-    coroutine pool                  : YES
-    Block whitelist (rw)            : 
-    Block whitelist (ro)            : 
-    Use block whitelist in tools    : NO
-    VirtFS (9P) support             : YES
-    replication support             : YES
-    bochs support                   : YES
-    cloop support                   : YES
-    dmg support                     : YES
-    qcow v1 support                 : YES
-    vdi support                     : YES
-    vhdx support                    : YES
-    vmdk support                    : YES
-    vpc support                     : YES
-    vvfat support                   : YES
-    qed support                     : YES
-    parallels support               : YES
-    FUSE exports                    : NO
-    VDUSE block exports             : YES
+67/99 unit - qemu:test-io-channel-buffer      OK               0.05s   1 subtests passed
+68/99 unit - qemu:test-io-channel-null        OK               0.04s   1 subtests passed
+69/99 unit - qemu:test-crypto-ivgen           OK               0.05s   9 subtests passed
+70/99 unit - qemu:test-timed-average          OK               0.03s   1 subtests passed
+71/99 unit - qemu:test-uuid                   OK               0.03s   6 subtests passed
+72/99 unit - qemu:test-crypto-afsplit         OK               0.11s   4 subtests passed
+73/99 unit - qemu:test-io-channel-websock     OK               0.05s   7 subtests passed
+74/99 unit - qemu:test-image-locking          OK               0.06s   2 subtests passed
+75/99 unit - qemu:test-nested-aio-poll        OK               0.04s   1 subtests passed
+76/99 unit - qemu:test-crypto-pbkdf           SKIP             0.04s
+77/99 unit - qemu:ptimer-test                 OK               0.06s   576 subtests passed
+78/99 unit - qemu:test-opts-visitor           OK               0.21s   33 subtests passed
+79/99 unit - qemu:test-xs-node                OK               0.04s   7 subtests passed
+80/99 unit - qemu:test-virtio-dmabuf          OK               0.03s   6 subtests passed
+81/99 unit - qemu:test-qmp-cmds               OK               0.03s   10 subtests passed
+82/99 unit - qemu:test-qht                    OK               3.88s   2 subtests passed
+83/99 unit - qemu:test-util-sockets           OK               0.03s   21 subtests passed
+84/99 unit - qemu:test-base64                 OK               0.03s   4 subtests passed
+85/99 unit - qemu:test-smp-parse              OK               0.05s   10 subtests passed
+86/99 unit - qemu:test-vmstate                OK               0.07s   25 subtests passed
+87/99 unit - qemu:test-xbzrle                 OK               0.29s   6 subtests passed
+88/99 unit - qemu:test-cpr                    OK               0.04s   1 subtests passed
+89/99 unit - qemu:test-iov                    OK               0.67s   6 subtests passed
+90/99 unit - qemu:test-yank                   OK               0.05s   6 subtests passed
+91/99 unit - qemu:test-ram-discard-manager    OK               0.06s   18 subtests passed
+92/99 unit - qemu:test-aio                    OK               3.91s   27 subtests passed
+93/99 unit - qemu:test-qdev                   OK               0.06s   2 subtests passed
+94/99 unit - qemu:test-util-filemonitor       OK               0.20s   1 subtests passed
+95/99 unit - qemu:test-qdev-global-props      OK               0.15s   4 subtests passed
+96/99 unit - qemu:xml-preprocess              OK               0.32s
+97/99 unit+qga - qemu:qga-ssh-test            OK               0.64s
+98/99 unit - qemu:test-char                   OK               2.47s   40 subtests passed
+99/99 unit - qemu:test-qga                    OK               4.73s   29 subtests passed
 
-  Crypto
-    TLS priority                    : NORMAL
-    GNUTLS support                  : NO
-    libgcrypt                       : NO
-    nettle                          : NO
-    SM4 ALG support                 : NO
-    SM3 ALG support                 : NO
-    AF_ALG support                  : NO
-    rng-none                        : NO
-    Linux keyring                   : YES
-    Linux keyutils                  : NO
+Ok:                96  
+Fail:              0   
+Skipped:           3   
 
-  User interface
-    D-Bus display                   : YES
-    SDL support                     : NO
-    SDL image support               : NO
-    GTK support                     : NO
-    pixman                          : YES 0.46.4
-    VTE support                     : NO
-    PNG support                     : NO
-    VNC support                     : YES
-    VNC SASL support                : NO
-    VNC JPEG support                : NO
-    VNC D-Bus server (qemu-vnc)     : YES
-    spice protocol support          : NO
-    curses support                  : YES
-    brlapi support                  : NO
-
-  Graphics backends
-    VirGL support                   : NO
-    Rutabaga support                : NO
-
-  Audio backends
-    OSS support                     : YES
-    sndio support                   : NO
-    ALSA support                    : NO
-    PulseAudio support              : NO
-    PipeWire support                : NO
-    JACK support                    : NO
-
-  Network backends
-    AF_XDP support                  : NO
-    passt support                   : YES
-    slirp support                   : YES 4.9.1
-    vde support                     : NO
-    netmap support                  : NO
-    l2tpv3 support                  : YES
-
-  Dependencies
-    libtasn1                        : NO
-    PAM                             : NO
-    iconv support                   : YES
-    blkio support                   : NO
-    curl support                    : NO
-    Multipath support               : NO
-    Linux AIO support               : NO
-    Linux io_uring support          : NO
-    ATTR/XATTR support              : YES
-    RDMA support                    : NO
-    fdt support                     : YES
-    libcap-ng support               : NO
-    bpf support                     : NO
-    rbd support                     : NO
-    smartcard support               : NO
-    U2F support                     : NO
-    libusb                          : NO
-    usb net redir                   : NO
-    OpenGL support (epoxy)          : NO
-    GBM                             : NO
-    libiscsi support                : NO
-    libnfs support                  : NO
-    seccomp support                 : NO
-    hv-balloon support              : YES
-    TPM support                     : YES
-    IGVM support                    : NO
-    libssh support                  : NO
-    lzo support                     : NO
-    snappy support                  : NO
-    bzip2 support                   : NO
-    lzfse support                   : NO
-    zstd support                    : YES 1.5.7
-    Query Processing Library support: NO
-    UADK Library support            : NO
-    qatzip support                  : NO
-    NUMA host support               : NO
-    capstone                        : NO
-    libpmem support                 : NO
-    libdaxctl support               : NO
-    libcbor support                 : NO
-    libudev                         : NO
-    FUSE lseek                      : NO
-    selinux                         : YES 3.9
-    libdw                           : NO
-    valgrind                        : NO
-
-  Subprojects
-    berkeley-softfloat-3            : YES
-    berkeley-testfloat-3            : YES
-    keycodemapdb                    : YES
-    libvduse                        : YES
-    libvhost-user                   : YES
-
-  User defined options
-    Native files                    : /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/config-meson.cross
-    asan                            : true
-    debug_graph_lock                : true
-    debug_mutex                     : true
-    debug_tcg                       : true
-    docs                            : disabled
-    optimization                    : 0
-    plugins                         : true
-    ubsan                           : true
-
-Found ninja-1.13.2 at /usr/local/bin/ninja
-Running postconf script '/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/pyvenv/bin/python3 /home/runner/work/SanBot/SanBot/.sanbot-data/worktree-run/scripts/symlink-install-tree.py'
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt

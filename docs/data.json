@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-21T17:53:32Z",
+  "generated_at": "2026-12-21T18:06:42Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261221-igvm_leaks-v1-0-8602fee567ad@redhat.com",
+      "subject": "[PATCH 0/2] igvm: fix two memory leaks",
+      "author": "Luigi Leonardi <leonardi@redhat.com>",
+      "date": "Mon, 21 Dec 2026 15:41:33 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221-igvm_leaks-v1-0-8602fee567ad@redhat.com/",
+      "log_file": "logs/20261221-igvm_leaks-v1-0-8602fee567ad_redhat.com.txt"
+    },
+    {
+      "id": "20261221095915.92719-1-mohamed.mediouni@linaro.org",
+      "subject": "[PATCH] target/arm: cpu: purge HCR_EL2.MIOCNCE from QEMU",
+      "author": "Mohamed Mediouni <mohamed.mediouni@linaro.org>",
+      "date": "Mon, 21 Dec 2026 10:59:15 +0100",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221095915.92719-1-mohamed.mediouni@linaro.org/",
+      "log_file": "logs/20261221095915.92719-1-mohamed.mediouni_linaro.org.txt"
+    },
     {
       "id": "20261221020501.25281-1-domestos48@mail.ru",
       "subject": "[PATCH v2] hw/riscv: fix IOTINVAL.GVMA for nested translation",
