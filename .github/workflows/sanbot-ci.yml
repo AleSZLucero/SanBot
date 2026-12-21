@@ -1,0 +1,43 @@
+name: SanBot Self-Sanitizer CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'meson.build'
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  sanitize-sanbot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential meson ninja-build pkg-config libsqlite3-dev git
+
+      - name: Configure & Build SanBot with ASan + UBSan
+        run: |
+          meson setup build-sanitized \
+            -Db_sanitize=address,undefined \
+            -Dbuildtype=debug \
+            -Dwerror=true
+          ninja -C build-sanitized
+
+      - name: Run SanBot unit tests & self-test under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:print_stacktrace=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          ./build-sanitized/sanbot_tests
+          ./build-sanitized/sanbot --self-test
