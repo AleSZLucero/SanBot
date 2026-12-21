@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-21T13:33:59Z",
+  "generated_at": "2026-12-21T13:56:26Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_AFB17AE750CE2B77EDA3FB3AC88D324CDC06@qq.com",
+      "subject": "[PATCH] contrib/plugins/cflow: Fix missing branches from address zero",
+      "author": "chenjiuliang <2141602904@qq.com>",
+      "date": "Mon, 21 Dec 2026 17:23:24 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/tencent_AFB17AE750CE2B77EDA3FB3AC88D324CDC06@qq.com/",
+      "log_file": ""
+    },
+    {
+      "id": "tencent_074788F5EB9B0498A2E3854EF01C7F6EC307@qq.com",
+      "subject": "[PATCH] contrib/plugins/cache: Fix missing L2 statistics for idle cores",
+      "author": "chenjiuliang <2141602904@qq.com>",
+      "date": "Mon, 21 Dec 2026 17:26:41 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/tencent_074788F5EB9B0498A2E3854EF01C7F6EC307@qq.com/",
+      "log_file": ""
+    },
+    {
+      "id": "20261221095915.92719-1-mohamed.mediouni@linaro.org",
+      "subject": "[PATCH] target/arm: cpu: purge HCR_EL2.MIOCNCE from QEMU",
+      "author": "Mohamed Mediouni <mohamed.mediouni@linaro.org>",
+      "date": "Mon, 21 Dec 2026 10:59:15 +0100",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221095915.92719-1-mohamed.mediouni@linaro.org/",
+      "log_file": "logs/20261221095915.92719-1-mohamed.mediouni_linaro.org.txt"
+    },
     {
       "id": "20261220032106.3586260-1-boxzxd@gmail.com",
       "subject": "[PATCH] hw/intc/arm_gicv3: Reject Secure ICC_SGI1R_EL1 to Group 0 when DS=0",
