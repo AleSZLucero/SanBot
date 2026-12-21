@@ -1,0 +1,49 @@
+SanBot v0.1.0 — Dynamic Sanitizer Report
+Series:  [PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().
+Msg-ID:  <20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com>
+Base:    qemu.git master (efd08ac)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=x86_64-softmmu --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit
+=================================================================
+
+All targeted tests passed cleanly under ASan/LSan/UBSan.
+
+ 77/109 unit - qemu:test-aio                    OK               3.70s   27 subtests passed
+ 78/109 unit - qemu:test-io-channel-null        OK               0.05s   1 subtests passed
+ 79/109 unit - qemu:test-crypto-ivgen           OK               0.09s   9 subtests passed
+ 80/109 unit - qemu:test-timed-average          OK               0.08s   1 subtests passed
+ 81/109 unit - qemu:test-crypto-afsplit         OK               0.16s   4 subtests passed
+ 82/109 unit - qemu:test-uuid                   OK               0.07s   6 subtests passed
+ 83/109 unit - qemu:test-io-channel-websock     OK               0.06s   7 subtests passed
+ 84/109 unit - qemu:test-nested-aio-poll        OK               0.04s   1 subtests passed
+ 85/109 unit - qemu:test-image-locking          OK               0.11s   2 subtests passed
+ 86/109 unit - qemu:test-crypto-pbkdf           SKIP             0.07s
+ 87/109 unit - qemu:ptimer-test                 OK               0.16s   576 subtests passed
+ 88/109 unit+slow - qemu:test-thread-pool       OK               4.20s   6 subtests passed
+ 89/109 unit - qemu:test-xs-node                OK               0.07s   7 subtests passed
+ 90/109 unit - qemu:test-virtio-dmabuf          OK               0.03s   6 subtests passed
+ 91/109 unit - qemu:test-qmp-cmds               OK               0.04s   10 subtests passed
+ 92/109 unit - qemu:test-block-accounting       OK               2.08s   1 subtests passed
+ 93/109 unit - qemu:test-util-sockets           OK               0.04s   21 subtests passed
+ 94/109 unit - qemu:test-base64                 OK               0.03s   4 subtests passed
+ 95/109 unit - qemu:test-smp-parse              OK               0.06s   10 subtests passed
+ 96/109 unit - qemu:test-opts-visitor           OK               0.41s   33 subtests passed
+ 97/109 unit - qemu:test-cpr                    OK               0.04s   1 subtests passed
+ 98/109 unit - qemu:test-vmstate                OK               0.06s   25 subtests passed
+ 99/109 unit - qemu:test-iov                    OK               0.66s   6 subtests passed
+100/109 unit - qemu:test-yank                   OK               0.08s   6 subtests passed
+101/109 unit - qemu:test-ram-discard-manager    OK               0.08s   18 subtests passed
+102/109 unit - qemu:test-xbzrle                 OK               0.44s   6 subtests passed
+103/109 unit - qemu:test-qdev-global-props      OK               0.12s   4 subtests passed
+104/109 unit - qemu:test-qdev                   OK               0.05s   2 subtests passed
+105/109 unit - qemu:test-util-filemonitor       OK               0.19s   1 subtests passed
+106/109 unit+qga - qemu:qga-ssh-test            OK               0.05s
+107/109 unit - qemu:xml-preprocess              OK               0.23s
+108/109 unit - qemu:test-char                   OK               2.25s   40 subtests passed
+109/109 unit - qemu:test-qga                    OK               4.19s   29 subtests passed
+
+Ok:                105 
+Fail:              0   
+Skipped:           4   
+
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt
