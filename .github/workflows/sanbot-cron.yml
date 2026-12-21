@@ -40,7 +40,7 @@ jobs:
             build-essential meson ninja-build pkg-config libsqlite3-dev \
             git b4 python3-pip python3-venv python3-tomli \
             libglib2.0-dev libpixman-1-dev zlib1g-dev libslirp-dev \
-            libfdt-dev lld clang llvm
+            libfdt-dev lld clang llvm ccache
 
       - name: Restore SanBot state and QEMU build cache
         uses: actions/cache@v4
@@ -50,6 +50,7 @@ jobs:
             .sanbot-data/mirrors
             .sanbot-data/qemu-mirror.git
             .sanbot-data/builds
+            .sanbot-data/ccache
           key: sanbot-state-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             sanbot-state-${{ runner.os }}-
@@ -62,6 +63,9 @@ jobs:
       - name: Run SanBot cycle (--run-once)
         env:
           MAX_SERIES: ${{ github.event.inputs.max_series || '5' }}
+          PATH: /usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
+          CCACHE_MAXSIZE: 3G
         run: |
           ./build-sanbot/sanbot --run-once --max-series "${MAX_SERIES}" --jobs "$(nproc)"
 
