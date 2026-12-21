@@ -171,7 +171,7 @@ SeriesRunOutcome run_mbox_series(
     const bool use_lld = has_lld_linker();
 
     std::string configure_cmd_str =
-        "../worktree-run/configure --enable-sanitizers --enable-debug --disable-docs --target-list=" + target_list;
+        "../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=" + target_list;
     if (use_lld) {
         configure_cmd_str += " --extra-ldflags=-fuse-ld=lld";
     }
@@ -184,7 +184,8 @@ SeriesRunOutcome run_mbox_series(
 
         std::vector<std::string> cfg_argv = {
             (worktree_dir / "configure").string(),
-            "--enable-sanitizers",
+            "--enable-asan",
+            "--enable-ubsan",
             "--enable-debug",
             "--disable-docs",
             "--target-list=" + target_list
@@ -285,3 +286,4 @@ SeriesRunOutcome run_mbox_series(
 }
 
 } 
+
