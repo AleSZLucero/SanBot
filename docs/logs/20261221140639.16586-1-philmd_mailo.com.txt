@@ -1,14 +1,124 @@
-Series: [PATCH v2 0/7] lsi53c895 driver fixes
-Base: efd08ac
-Status: APPLY_FAILED
+SanBot v0.1.0 — Dynamic Sanitizer Report
+Series:  [PATCH v2 6/7] hw/scsi/lsi53c895a: Do not execute Select while STO is latched
+Msg-ID:  <20261221140639.16586-1-philmd@mailo.com>
+Base:    qemu.git master (efd08ac)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=x86_64-softmmu --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit
+=================================================================
 
-error: sha1 information is lacking or useless (hw/scsi/lsi53c895a.c).
-error: could not build fake ancestor
-hint: Use 'git am --show-current-patch=diff' to see the failed patch
-hint: When you have resolved this problem, run "git am --continue".
-hint: If you prefer to skip this patch, run "git am --skip" instead.
-hint: To restore the original branch and stop patching, run "git am --abort".
-hint: Disable this message with "git config set advice.mergeConflict false"
+ninja: Entering directory `/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan'
+[1/3] Generating qemu-version.h with a custom command (wrapped by meson to capture output)
+ 1/99 unit - qemu:check-block-qdict           OK               0.04s   10 subtests passed
+ 2/99 unit - qemu:check-qdict                 OK               0.04s   15 subtests passed
+ 3/99 unit - qemu:check-qnum                  OK               0.06s   8 subtests passed
+ 4/99 unit - qemu:check-qstring               OK               0.07s   4 subtests passed
+ 5/99 unit - qemu:check-qlist                 OK               0.07s   4 subtests passed
+ 6/99 unit - qemu:check-qnull                 OK               0.07s   2 subtests passed
+ 7/99 unit - qemu:check-qobject               OK               0.06s   7 subtests passed
+ 8/99 unit - qemu:check-json-parser           OK               0.05s   9 subtests passed
+ 9/99 unit - qemu:check-qlit                  OK               0.06s   2 subtests passed
+10/99 unit - qemu:test-qobject-output-visitor OK               0.08s   16 subtests passed
+11/99 unit - qemu:test-clone-visitor          OK               0.06s   7 subtests passed
+12/99 unit - qemu:test-qobject-input-visitor  OK               0.08s   42 subtests passed
+13/99 unit - qemu:test-forward-visitor        OK               0.09s   7 subtests passed
+14/99 unit - qemu:test-string-output-visitor  OK               0.06s   16 subtests passed
+15/99 unit - qemu:test-string-input-visitor   OK               0.09s   8 subtests passed
+16/99 unit - qemu:test-error-report           OK               0.31s   5 subtests passed
+17/99 unit - qemu:test-bitmap                 OK               0.05s   2 subtests passed
+18/99 unit - qemu:test-visitor-serialization  OK               0.10s   156 subtests passed
+19/99 unit - qemu:test-resv-mem               OK               0.07s   3 subtests passed
+20/99 unit - qemu:test-x86-topo               OK               0.07s   1 subtests passed
+21/99 unit - qemu:check-qjson                 OK               0.48s   31 subtests passed
+22/99 unit - qemu:test-cutils                 OK               0.08s   180 subtests passed
+23/99 unit - qemu:test-div128                 OK               0.07s   2 subtests passed
+24/99 unit - qemu:test-shift128               OK               0.06s   2 subtests passed
+25/99 unit - qemu:test-mul64                  OK               0.06s   2 subtests passed
+26/99 unit - qemu:test-int128                 OK               0.06s   11 subtests passed
+27/99 unit - qemu:test-qdist                  OK               0.06s   8 subtests passed
+28/99 unit - qemu:test-qtree                  OK               0.06s   4 subtests passed
+29/99 unit - qemu:test-bitops                 OK               0.06s   6 subtests passed
+30/99 unit - qemu:test-bitcnt                 OK               0.06s   4 subtests passed
+31/99 unit - qemu:test-qgraph                 OK               0.05s   23 subtests passed
+32/99 unit - qemu:check-qom-interface         OK               0.06s   2 subtests passed
+33/99 unit - qemu:check-qom-proplist          OK               0.05s   13 subtests passed
+34/99 unit - qemu:test-qemu-opts              OK               0.07s   19 subtests passed
+35/99 unit - qemu:test-keyval                 OK               0.07s   13 subtests passed
+36/99 unit - qemu:test-logging                OK               0.07s   4 subtests passed
+37/99 unit - qemu:test-qapi-util              OK               0.05s   2 subtests passed
+38/99 unit - qemu:test-fifo                   OK               0.05s   10 subtests passed
+39/99 unit - qemu:test-interval-tree          OK               0.08s   6 subtests passed
+40/99 unit - qemu:test-envlist                OK               0.07s   5 subtests passed
+41/99 unit - qemu:test-qmp-event              OK               0.06s   6 subtests passed
+42/99 unit - qemu:test-coroutine              OK               0.10s   13 subtests passed
+43/99 unit - qemu:test-9p-internals           OK               0.16s   3 subtests passed
+44/99 unit - qemu:test-throttle               OK               0.07s   17 subtests passed
+45/99 unit - qemu:test-bdrv-drain             OK               0.30s   30 subtests passed
+46/99 unit - qemu:test-bdrv-graph-mod         OK               0.06s   5 subtests passed
+47/99 unit - qemu:test-blockjob               OK               0.08s   9 subtests passed
+48/99 unit - qemu:test-blockjob-txn           OK               0.08s   7 subtests passed
+49/99 unit - qemu:test-block-backend          OK               0.06s   2 subtests passed
+50/99 unit - qemu:test-hbitmap                OK               2.26s   40 subtests passed
+51/99 unit - qemu:test-block-iothread         OK               0.20s   22 subtests passed
+52/99 unit - qemu:test-write-threshold        OK               0.07s   2 subtests passed
+53/99 unit - qemu:test-crypto-hash            OK               0.05s   30 subtests passed
+54/99 unit - qemu:test-crypto-hmac            OK               0.04s   16 subtests passed
+55/99 unit - qemu:test-crypto-cipher          SKIP             0.04s
+56/99 unit - qemu:test-crypto-akcipher        OK               0.06s   16 subtests passed
+57/99 unit - qemu:test-block-accounting       OK               2.11s   1 subtests passed
+58/99 unit - qemu:test-crypto-secret          OK               0.05s   10 subtests passed
+59/99 unit - qemu:test-crypto-der             OK               0.05s   4 subtests passed
+60/99 unit - qemu:test-authz-simple           OK               0.04s   1 subtests passed
+61/99 unit - qemu:test-authz-list             OK               0.04s   6 subtests passed
+62/99 unit - qemu:test-authz-listfile         OK               0.05s   5 subtests passed
+63/99 unit - qemu:test-io-task                OK               0.07s   6 subtests passed
+64/99 unit - qemu:test-io-channel-file        OK               0.07s   9 subtests passed
+65/99 unit - qemu:test-io-channel-socket      OK               0.12s   9 subtests passed
+66/99 unit - qemu:test-io-channel-command     SKIP             0.04s   0 subtests passed
+67/99 unit - qemu:test-io-channel-buffer      OK               0.04s   1 subtests passed
+68/99 unit - qemu:test-io-channel-null        OK               0.04s   1 subtests passed
+69/99 unit - qemu:test-crypto-ivgen           OK               0.04s   9 subtests passed
+70/99 unit - qemu:test-timed-average          OK               0.04s   1 subtests passed
+71/99 unit - qemu:test-uuid                   OK               0.04s   6 subtests passed
+72/99 unit - qemu:test-crypto-afsplit         OK               0.12s   4 subtests passed
+73/99 unit - qemu:test-io-channel-websock     OK               0.05s   7 subtests passed
+74/99 unit - qemu:test-image-locking          OK               0.07s   2 subtests passed
+75/99 unit - qemu:test-crypto-pbkdf           SKIP             0.03s
+76/99 unit - qemu:ptimer-test                 OK               0.06s   576 subtests passed
+77/99 unit - qemu:test-aio                    OK               3.89s   27 subtests passed
+78/99 unit - qemu:test-iov                    OK               0.62s   6 subtests passed
+79/99 unit - qemu:test-xs-node                OK               0.05s   7 subtests passed
+80/99 unit - qemu:test-virtio-dmabuf          OK               0.06s   6 subtests passed
+81/99 unit - qemu:test-opts-visitor           OK               0.30s   33 subtests passed
+82/99 unit - qemu:test-qmp-cmds               OK               0.05s   10 subtests passed
+83/99 unit - qemu:test-util-sockets           OK               0.05s   21 subtests passed
+84/99 unit - qemu:test-base64                 OK               0.04s   4 subtests passed
+85/99 unit - qemu:test-smp-parse              OK               0.07s   10 subtests passed
+86/99 unit - qemu:test-vmstate                OK               0.07s   25 subtests passed
+87/99 unit - qemu:test-cpr                    OK               0.05s   1 subtests passed
+88/99 unit - qemu:test-yank                   OK               0.06s   6 subtests passed
+89/99 unit - qemu:test-qht                    OK               5.00s   2 subtests passed
+90/99 unit - qemu:test-ram-discard-manager    OK               0.06s   18 subtests passed
+91/99 unit - qemu:test-xbzrle                 OK               0.47s   6 subtests passed
+92/99 unit - qemu:test-qdev-global-props      OK               0.15s   4 subtests passed
+93/99 unit - qemu:test-util-filemonitor       OK               0.20s   1 subtests passed
+94/99 unit - qemu:test-qdev                   OK               0.04s   2 subtests passed
+95/99 unit+qga - qemu:qga-ssh-test            OK               0.05s
+96/99 unit - qemu:xml-preprocess              OK               0.28s
+97/99 unit - qemu:test-char                   OK               2.23s   40 subtests passed
+98/99 unit - qemu:test-qga                    OK               4.23s   29 subtests passed
+unit - qemu:test-nested-aio-poll time out (After 120.0 seconds)
+99/99 unit - qemu:test-nested-aio-poll        TIMEOUT        120.05s   killed by signal 15 SIGTERM
+>>> MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 G_TEST_SRCDIR=/home/runner/work/SanBot/SanBot/.sanbot-data/worktree-run/tests/unit MESON_TEST_ITERATION=1 G_TEST_BUILDDIR=/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/tests/unit RUST_BACKTRACE=1 /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/tests/unit/test-nested-aio-poll --tap -k
 
-Applying: hw/scsi/lsi53c895a: Do not reset SCSI bus on ISTAT0.SRST
-Patch failed at 0001 hw/scsi/lsi53c895a: Do not reset SCSI bus on ISTAT0.SRST
+
+Summary of Failures:
+
+99/99 unit - qemu:test-nested-aio-poll        TIMEOUT        120.05s   killed by signal 15 SIGTERM
+
+Ok:                95  
+Fail:              0   
+Skipped:           3   
+Timeout:           1   
+
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt
+
