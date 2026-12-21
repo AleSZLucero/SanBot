@@ -231,8 +231,16 @@ SeriesRunOutcome run_mbox_series(
     std::vector<std::string> test_argv = {
         "meson", "test", "--no-rebuild", "--print-errorlogs"
     };
-    for (const auto& suite : plan.tests) {
-        test_argv.push_back(suite);
+    for (const auto& item : plan.tests) {
+        if (item == "unit/*") {
+            test_argv.emplace_back("--suite");
+            test_argv.emplace_back("unit");
+        } else if (std::string_view(item).starts_with("suite:")) {
+            test_argv.emplace_back("--suite");
+            test_argv.emplace_back(item.substr(6));
+        } else {
+            test_argv.push_back(item);
+        }
     }
 
     core::ProcessOptions test_opts;
@@ -286,4 +294,3 @@ SeriesRunOutcome run_mbox_series(
 }
 
 } 
-
