@@ -4,6 +4,7 @@
 #include "runner/diff_router.hpp"
 #include "runner/sanitizer.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -102,7 +103,7 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
     return !reset_res.spawn_failed && reset_res.exit_code == 0 && !clean_res.spawn_failed;
 }
 
-} 
+}
 
 SeriesRunOutcome run_mbox_series(
     const std::string& mbox_path,
@@ -225,11 +226,16 @@ SeriesRunOutcome run_mbox_series(
     }
 
     sanbot::log::info("Running targeted meson tests under ASan/LSan/UBSan...");
-    const fs::path lsan_supp = worktree_dir / "tests" / "lsan.supp";
-    const std::string lsan_env = "LSAN_OPTIONS=suppressions=" + lsan_supp.string() + ":print_suppressions=0";
+    const fs::path lsan_supp = worktree_dir / "scripts" / "lsan_suppressions.txt";
+    std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0";
+    if (fs::exists(lsan_supp)) {
+        lsan_env += ":suppressions=" + lsan_supp.string();
+    }
 
+    const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
-        "meson", "test", "--no-rebuild", "--print-errorlogs"
+        "meson", "test", "--no-rebuild", "--print-errorlogs",
+        "--num-processes", std::to_string(test_procs)
     };
     for (const auto& item : plan.tests) {
         if (item == "unit/*") {
@@ -293,4 +299,5 @@ SeriesRunOutcome run_mbox_series(
     return out;
 }
 
-} 
+}
+
