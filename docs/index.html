@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SanBot — QEMU Dynamic Sanitizer Dashboard</title>
+  <style>
+    :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #c9d1d9; --muted: #8b949e; --accent: #58a6ff; --red: #f85149; --green: #3fb950; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace; background: var(--bg); color: var(--text); max-width: 1050px; margin: 0 auto; padding: 24px 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.9rem; }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-family: inherit; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .subject { font-weight: 600; font-size: 1.05rem; color: #fff; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: bold; white-space: nowrap; }
+    .badge.err { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid var(--red); }
+    .badge.ok  { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid var(--green); }
+    .meta { color: var(--muted); font-size: 0.85rem; margin: 8px 0; }
+    .tag { background: #21262d; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
+    .actions a { color: var(--accent); text-decoration: none; font-size: 0.88rem; margin-right: 16px; }
+    .actions a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SanBot <span style="color:var(--muted);font-weight:normal;">// QEMU Sanitizer CI</span></h1>
+      <div id="updated" style="color:var(--muted);font-size:0.82rem;margin-top:4px;"></div>
+    </div>
+    <div class="nav">
+      <a href="lore.html">[lore/plain view]</a>
+      <a href="data.json">[data.json]</a>
+      <a href="https://github.com">[GitHub]</a>
+    </div>
+  </header>
+
+  <div class="controls">
+    <select id="inboxFilter"><option value="ALL">All inboxes</option></select>
+    <select id="statusFilter">
+      <option value="ALL">All statuses</option>
+      <option value="SANITIZER_ERROR">Sanitizer Errors</option>
+      <option value="PASS">Passed</option>
+    </select>
+    <input id="searchBox" type="text" placeholder="Filter subject or author..." style="flex:1;min-width:200px;">
+  </div>
+
+  <div id="list"></div>
+
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let allSeries = [];
+
+fetch('data.json?t=' + Date.now()).then(r => r.json()).then(data => {
+  document.getElementById('updated').textContent = `Last update: ${data.generated_at} (${data.daemon_version})`;
+  const sel = document.getElementById('inboxFilter');
+  data.inboxes.forEach(ib => {
+    const o = document.createElement('option');
+    o.value = ib; o.textContent = ib; sel.appendChild(o);
+  });
+  allSeries = data.series;
+  render();
+});
+
+['inboxFilter', 'statusFilter', 'searchBox'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+function render() {
+  const ib = document.getElementById('inboxFilter').value;
+  const st = document.getElementById('statusFilter').value;
+  const q  = document.getElementById('searchBox').value.toLowerCase();
+  const filtered = allSeries.filter(s =>
+    (ib === 'ALL' || s.inboxes.includes(ib)) &&
+    (st === 'ALL' || s.status === st) &&
+    (s.subject.toLowerCase().includes(q) || s.author.toLowerCase().includes(q))
+  );
+  document.getElementById('list').innerHTML = filtered.map(s => {
+    const isErr = s.status !== 'PASS';
+    return `<div class="card">
+      <div class="card-top">
+        <div class="subject">${esc(s.subject)}</div>
+        <span class="badge ${isErr ? 'err' : 'ok'}">${esc(s.error_type || s.status)}</span>
+      </div>
+      <div class="meta">${esc(s.author)} · ${esc(s.date)}</div>
+      <div style="margin-bottom:10px;">
+        ${s.inboxes.map(i => `<span class="tag">${esc(i)}</span>`).join('')}
+        ${s.targets.map(t => `<span class="tag" style="color:#79c0ff;">${esc(t)}</span>`).join('')}
+      </div>
+      <div class="actions">
+        <a href="${esc(s.log_file)}">📄 Raw Sanitizer Log</a>
+        <a href="${esc(s.lore_url)}" target="_blank" rel="noopener">✉️ lore.kernel.org Thread</a>
+        <span style="color:var(--muted);font-size:0.82rem;"><code>b4 am ${esc(s.id)}</code></span>
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--muted);">No matching patch series.</p>';
+}
+</script>
+</body>
+</html>
