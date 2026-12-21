@@ -1,0 +1,4 @@
+# Pre-existing leaks in QEMU master qtest device/QOM introspection runs
+leak:qdev_device_add_from_qdict
+leak:qmp_device_list_properties
+leak:object_property_add
