@@ -3,9 +3,13 @@
 #include "core/logger.hpp"
 #include "core/process.hpp"
 #include "ingest/mirror.hpp"
+#include "runner/executor.hpp"
 
+#include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <string_view>
 
@@ -20,6 +24,8 @@ void print_usage(const char* prog) noexcept {
         "  --config-dir <dir>   Path to configuration directory (default: config)\n"
         "  --data-dir <dir>     Path to state/mirrors directory (default: .sanbot-data)\n"
         "  --sync               Fetch public-inbox mirrors and enqueue new patch series\n"
+        "  --mbox <file>        Run sanitizers on a local .mbx patch series\n"
+        "  --jobs <N>           Parallel build jobs for ninja (default: 2)\n"
         "  --self-test          Verify configuration files and POSIX process runner\n"
         "  --version            Print version information and exit\n"
         "  --help               Show this help message and exit\n",
@@ -31,6 +37,8 @@ void print_usage(const char* prog) noexcept {
 int main(int argc, char** argv) {
     std::string config_dir = "config";
     std::string data_dir = ".sanbot-data";
+    std::string mbox_file;
+    int jobs = 2;
     bool self_test = false;
     bool do_sync = false;
 
@@ -59,6 +67,14 @@ int main(int argc, char** argv) {
         }
         if (arg == "--data-dir" && i + 1 < argc) {
             data_dir = argv[++i];
+            continue;
+        }
+        if (arg == "--mbox" && i + 1 < argc) {
+            mbox_file = argv[++i];
+            continue;
+        }
+        if (arg == "--jobs" && i + 1 < argc) {
+            jobs = std::max(1, std::atoi(argv[++i]));
             continue;
         }
         sanbot::log::error("Unknown or incomplete command-line argument");
@@ -113,6 +129,29 @@ int main(int argc, char** argv) {
         const int collecting = db.count_series_by_status("COLLECTING");
         std::fprintf(stdout, "Sync complete. QUEUED=%d COLLECTING=%d\n", queued, collecting);
         return 0;
+    }
+
+    if (!mbox_file.empty()) {
+        sanbot::runner::RunConfig rcfg;
+        rcfg.data_dir = data_dir;
+        rcfg.jobs = jobs;
+
+        auto outcome = sanbot::runner::run_mbox_series(
+            mbox_file, mbox_file, "local-mbox", *subsystems, rcfg);
+
+        std::fprintf(stdout, "Result: %s", outcome.status.c_str());
+        if (!outcome.error_summary.empty()) {
+            std::fprintf(stdout, " (%s)", outcome.error_summary.c_str());
+        }
+        std::fprintf(stdout, "\n");
+
+        const std::string out_log = data_dir + "/last-mbox-report.txt";
+        std::ofstream ofs(out_log);
+        if (ofs.is_open()) {
+            ofs << outcome.raw_log_text;
+            std::fprintf(stdout, "Full report saved to: %s\n", out_log.c_str());
+        }
+        return (outcome.status == "PASS" || outcome.status == "SKIPPED") ? 0 : 1;
     }
 
     print_usage(argv[0]);
