@@ -1,0 +1,17 @@
+[[subsystem]]
+name = "arm"
+paths = ["hw/arm/", "target/arm/", "hw/intc/arm", "hw/timer/arm"]
+targets = ["aarch64-softmmu", "arm-softmmu"]
+tests = ["qtest-aarch64/device-introspect-test", "unit/*"]
+
+[[subsystem]]
+name = "riscv"
+paths = ["hw/riscv/", "target/riscv/", "hw/intc/sifive"]
+targets = ["riscv64-softmmu", "riscv32-softmmu"]
+tests = ["qtest-riscv64/device-introspect-test", "unit/*"]
+
+[[subsystem]]
+name = "core-common"
+paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "system/"]
+targets = ["x86_64-softmmu", "aarch64-softmmu"]
+tests = ["unit/*", "qtest-x86_64/qmp-cmd-test"]
