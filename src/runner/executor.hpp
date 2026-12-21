@@ -9,7 +9,7 @@ namespace sanbot::runner {
 
 struct RunConfig {
     std::string data_dir{".sanbot-data"};
-    std::string qemu_url{"https://gitlab.com"};
+    std::string qemu_url{"https://gitlab.com/qemu-project/qemu"};
     int jobs{2};
     int build_timeout_sec{1200};
     int test_timeout_sec{300};
