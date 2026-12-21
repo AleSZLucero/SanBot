@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T10:24:08Z",
+  "generated_at": "2026-12-21T10:43:35Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
@@ -45,11 +45,11 @@
       "author": "Stefan Weil via <qemu-trivial@nongnu.org>",
       "date": "Fri, 11 Dec 2026 06:06:36 +0100",
       "inboxes": ["qemu-trivial"],
-      "status": "PASS",
-      "error_type": null,
-      "targets": ["x86_64-softmmu"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
       "lore_url": "https://lore.kernel.org/all/20261211050636.209019-1-sw@weilnetz.de/",
-      "log_file": "logs/20261211050636.209019-1-sw_weilnetz.de.txt"
+      "log_file": ""
     },
     {
       "id": "20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net",
