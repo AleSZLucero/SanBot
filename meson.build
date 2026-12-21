@@ -41,6 +41,9 @@ sources = files(
   'src/core/db.cpp',
   'src/ingest/mail_parser.cpp',
   'src/ingest/mirror.cpp',
+  'src/runner/diff_router.cpp',
+  'src/runner/sanitizer.cpp',
+  'src/runner/executor.cpp',
 )
 
 executable('sanbot',
@@ -49,4 +52,5 @@ executable('sanbot',
   dependencies: [sqlite3_dep],
   install: true
 )
+
 
