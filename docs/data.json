@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-21T03:15:00Z",
+  "daemon_version": "0.1.0-alpha",
+  "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
+  "series": [
+    {
+      "id": "202612210110.12345-1-dev@example.org",
+      "subject": "[PATCH 0/4] hw/arm: Add new peripheral controller model",
+      "author": "Developer A <dev@example.org>",
+      "date": "2026-12-21 01:10 UTC",
+      "inboxes": ["qemu-devel", "qemu-arm"],
+      "status": "SANITIZER_ERROR",
+      "error_type": "LSan: direct leak",
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://kernel.org",
+      "log_file": "logs/202612210110-leak.txt"
+    },
+    {
+      "id": "202612210045.98765-1-riscv@example.org",
+      "subject": "[PATCH v2 0/3] hw/riscv: Fix PLIC interrupt priority handling",
+      "author": "RISC-V Dev <riscv@example.org>",
+      "date": "2026-12-21 00:45 UTC",
+      "inboxes": ["qemu-riscv", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu"],
+      "lore_url": "https://kernel.org",
+      "log_file": "logs/202612210045-pass.txt"
+    }
+  ]
+}
