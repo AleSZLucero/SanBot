@@ -78,7 +78,7 @@ std::string join_plain(const std::vector<std::string>& items, std::string_view s
     return out;
 }
 
-} 
+}
 
 std::string make_safe_log_filename(std::string_view series_id) {
     std::string slug;
@@ -180,13 +180,14 @@ bool export_static_site(const std::string& docs_dir,
              << "  <meta charset=\"utf-8\">\n"
              << "  <title>SanBot — public-inbox sanitizer index</title>\n"
              << "  <style>\n"
-             << "    body { font-family: monospace; background: #fff; color: #000; max-width: 960px; margin: 16px auto; padding: 0 12px; line-height: 1.4; }\n"
-             << "    a { color: #00e; text-decoration: none; }\n"
-             << "    a:hover { text-decoration: underline; }\n"
-             << "    .err { color: #b00; font-weight: bold; }\n"
-             << "    .ok  { color: #070; font-weight: bold; }\n"
-             << "    .skip { color: #555; }\n"
-             << "    hr   { border: 0; border-top: 1px dashed #888; }\n"
+             << "    :root { color-scheme: dark; }\n"
+             << "    body { font-family: monospace; background: #000; color: #fff; max-width: 960px; margin: 16px auto; padding: 0 12px; line-height: 1.4; }\n"
+             << "    a { color: #38bdf8; text-decoration: none; }\n"
+             << "    a:hover { color: #7dd3fc; text-decoration: underline; }\n"
+             << "    .err { color: #f87171; font-weight: bold; }\n"
+             << "    .ok  { color: #4ade80; font-weight: bold; }\n"
+             << "    .skip { color: #9ca3af; }\n"
+             << "    hr   { border: 0; border-top: 1px dashed #333; }\n"
              << "    pre  { white-space: pre-wrap; }\n"
              << "  </style>\n</head>\n<body>\n"
              << "<pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>\n"
@@ -268,4 +269,3 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
 }
 
 }
-
