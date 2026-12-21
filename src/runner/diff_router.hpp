@@ -1,0 +1,24 @@
+#pragma once
+
+#include "core/config.hpp"
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace sanbot::runner {
+
+struct ExecutionPlan {
+    bool skip{false};
+    std::vector<std::string> matched_subsystems;
+    std::vector<std::string> targets;
+    std::vector<std::string> tests;
+};
+
+[[nodiscard]] std::vector<std::string> extract_changed_files(std::string_view diff_text);
+
+[[nodiscard]] ExecutionPlan build_execution_plan(
+    const std::vector<std::string>& changed_files,
+    const std::vector<core::SubsystemRule>& rules);
+
+} 
