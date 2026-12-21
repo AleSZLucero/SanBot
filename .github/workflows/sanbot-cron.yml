@@ -8,7 +8,7 @@ on:
       max_series:
         description: 'Max series to test per run'
         required: false
-        default: '10'
+        default: '5'
 
 permissions:
   contents: write
@@ -54,12 +54,6 @@ jobs:
           restore-keys: |
             sanbot-state-${{ runner.os }}-
 
-      - name: Requeue false APPLY_FAILED from initial run
-        run: |
-          if [ -f .sanbot-data/sanbot.db ]; then
-            python3 -c "import sqlite3; db=sqlite3.connect('.sanbot-data/sanbot.db'); db.execute(\"UPDATE series SET status='QUEUED' WHERE status='APPLY_FAILED'\"); db.commit()"
-          fi
-
       - name: Build SanBot
         run: |
           meson setup build-sanbot --buildtype=release
@@ -67,7 +61,7 @@ jobs:
 
       - name: Run SanBot cycle (--run-once)
         env:
-          MAX_SERIES: ${{ github.event.inputs.max_series || '4' }}
+          MAX_SERIES: ${{ github.event.inputs.max_series || '5' }}
         run: |
           ./build-sanbot/sanbot --run-once --max-series "${MAX_SERIES}" --jobs "$(nproc)"
 
@@ -76,7 +70,8 @@ jobs:
           git add docs/
           if ! git diff --cached --quiet; then
             git commit -m "docs: update SanBot sanitizer reports"
-            git push
+            git pull --rebase origin main
+            git push origin main
           else
             echo "No new sanitizer reports to publish."
           fi
