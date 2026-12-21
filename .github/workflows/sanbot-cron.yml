@@ -20,13 +20,18 @@ concurrency:
 jobs:
   sanitize-inboxes:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
 
     steps:
       - name: Checkout SanBot repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+
+      - name: Configure Git identity
+        run: |
+          git config --global user.name "SanBot[bot]"
+          git config --global user.email "sanbot[bot]@github.com"
 
       - name: Install build & QEMU dependencies
         run: |
@@ -37,16 +42,23 @@ jobs:
             libglib2.0-dev libpixman-1-dev zlib1g-dev libslirp-dev \
             libfdt-dev lld clang llvm
 
-      - name: Restore SanBot state and QEMU mirror cache
+      - name: Restore SanBot state and QEMU build cache
         uses: actions/cache@v4
         with:
           path: |
             .sanbot-data/sanbot.db
             .sanbot-data/mirrors
             .sanbot-data/qemu-mirror.git
+            .sanbot-data/builds
           key: sanbot-state-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             sanbot-state-${{ runner.os }}-
+
+      - name: Requeue false APPLY_FAILED from initial run
+        run: |
+          if [ -f .sanbot-data/sanbot.db ]; then
+            python3 -c "import sqlite3; db=sqlite3.connect('.sanbot-data/sanbot.db'); db.execute(\"UPDATE series SET status='QUEUED' WHERE status='APPLY_FAILED'\"); db.commit()"
+          fi
 
       - name: Build SanBot
         run: |
@@ -61,8 +73,6 @@ jobs:
 
       - name: Publish updated reports to GitHub Pages (docs/)
         run: |
-          git config user.name "SanBot[bot]"
-          git config user.email "sanbot[bot]@github.com"
           git add docs/
           if ! git diff --cached --quiet; then
             git commit -m "docs: update SanBot sanitizer reports"
@@ -70,3 +80,4 @@ jobs:
           else
             echo "No new sanitizer reports to publish."
           fi
+
