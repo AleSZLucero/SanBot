@@ -77,9 +77,6 @@ ExecutionPlan build_execution_plan(
         return plan;
     }
 
-    push_unique(plan.targets, "x86_64-softmmu");
-    push_unique(plan.targets, "aarch64-softmmu");
-
     for (const auto& file : relevant_files) {
         for (const auto& rule : rules) {
             bool matched = false;
@@ -97,8 +94,9 @@ ExecutionPlan build_execution_plan(
         }
     }
 
-    std::sort(plan.targets.begin(), plan.targets.end());
-
+    if (plan.targets.empty()) {
+        plan.targets.emplace_back("x86_64-softmmu");
+    }
     if (plan.tests.empty()) {
         plan.tests.emplace_back("suite:unit");
     }
