@@ -2,6 +2,7 @@
 #include "core/logger.hpp"
 
 #include <chrono>
+#include <sstream>
 
 namespace sanbot::core {
 
@@ -31,6 +32,22 @@ std::int64_t unix_now() noexcept {
 
 void bind_sv(sqlite3_stmt* stmt, int idx, std::string_view sv) noexcept {
     sqlite3_bind_text(stmt, idx, sv.data(), static_cast<int>(sv.size()), SQLITE_TRANSIENT);
+}
+
+std::string col_text(sqlite3_stmt* stmt, int col) {
+    const auto* ptr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, col));
+    return ptr ? std::string(ptr) : std::string();
+}
+
+std::vector<std::string> split_csv(const std::string& csv) {
+    std::vector<std::string> out;
+    if (csv.empty()) return out;
+    std::istringstream iss(csv);
+    std::string item;
+    while (std::getline(iss, item, ',')) {
+        if (!item.empty()) out.push_back(item);
+    }
+    return out;
 }
 
 } 
@@ -133,11 +150,9 @@ std::optional<InboxState> Database::get_inbox_state(std::string_view name) noexc
 
     if (sqlite3_step(raw) == SQLITE_ROW) {
         InboxState st;
-        const auto* n = reinterpret_cast<const char*>(sqlite3_column_text(raw, 0));
-        const auto* c = reinterpret_cast<const char*>(sqlite3_column_text(raw, 2));
-        st.name = n ? n : "";
+        st.name = col_text(raw, 0);
         st.active_epoch = sqlite3_column_int(raw, 1);
-        st.last_commit = c ? c : "";
+        st.last_commit = col_text(raw, 2);
         return st;
     }
     return std::nullopt;
@@ -171,7 +186,6 @@ bool Database::save_inbox_state(std::string_view name,
 
 bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
     if (!exec_sql("BEGIN IMMEDIATE;")) return false;
-
     const auto now = unix_now();
 
     {
@@ -303,6 +317,119 @@ int Database::count_series_by_status(std::string_view status) noexcept {
         return sqlite3_column_int(raw, 0);
     }
     return 0;
+}
+
+std::optional<QueuedSeries> Database::pop_next_queued_series() noexcept {
+    if (!exec_sql("BEGIN IMMEDIATE;")) return std::nullopt;
+
+    QueuedSeries item;
+    {
+        const char* sql = R"SQL(
+            SELECT series_id, subject, author, date_utc, version
+            FROM series
+            WHERE status = 'QUEUED'
+            ORDER BY updated_at DESC
+            LIMIT 1;
+        )SQL";
+        sqlite3_stmt* raw = nullptr;
+        if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) != SQLITE_OK) {
+            exec_sql("ROLLBACK;");
+            return std::nullopt;
+        }
+        StmtGuard guard(raw);
+        if (sqlite3_step(raw) != SQLITE_ROW) {
+            exec_sql("ROLLBACK;");
+            return std::nullopt;
+        }
+        item.series_id = col_text(raw, 0);
+        item.subject = col_text(raw, 1);
+        item.author = col_text(raw, 2);
+        item.date_utc = col_text(raw, 3);
+        item.version = sqlite3_column_int(raw, 4);
+    }
+
+    {
+        const char* sql = "UPDATE series SET status = 'RUNNING', updated_at = ?1 WHERE series_id = ?2;";
+        sqlite3_stmt* raw = nullptr;
+        if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) != SQLITE_OK) {
+            exec_sql("ROLLBACK;");
+            return std::nullopt;
+        }
+        StmtGuard guard(raw);
+        sqlite3_bind_int64(raw, 1, unix_now());
+        bind_sv(raw, 2, item.series_id);
+        if (sqlite3_step(raw) != SQLITE_DONE) {
+            exec_sql("ROLLBACK;");
+            return std::nullopt;
+        }
+    }
+
+    if (!exec_sql("COMMIT;")) return std::nullopt;
+    return item;
+}
+
+bool Database::finish_series_run(std::string_view series_id,
+                                 std::string_view status,
+                                 std::string_view error_summary,
+                                 std::string_view targets_csv,
+                                 std::string_view log_rel_path) noexcept {
+    const char* sql = R"SQL(
+        UPDATE series
+        SET status = ?1,
+            error_summary = ?2,
+            targets_used = ?3,
+            log_rel_path = ?4,
+            updated_at = ?5
+        WHERE series_id = ?6;
+    )SQL";
+    sqlite3_stmt* raw = nullptr;
+    if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) != SQLITE_OK) {
+        return false;
+    }
+    StmtGuard guard(raw);
+    bind_sv(raw, 1, status);
+    bind_sv(raw, 2, error_summary);
+    bind_sv(raw, 3, targets_csv);
+    bind_sv(raw, 4, log_rel_path);
+    sqlite3_bind_int64(raw, 5, unix_now());
+    bind_sv(raw, 6, series_id);
+    return sqlite3_step(raw) == SQLITE_DONE;
+}
+
+std::vector<CompletedSeriesRecord> Database::fetch_recent_series(int limit) noexcept {
+    std::vector<CompletedSeriesRecord> results;
+    const char* sql = R"SQL(
+        SELECT s.series_id, s.subject, s.author, s.date_utc, s.status,
+               COALESCE(s.error_summary, ''), COALESCE(s.targets_used, ''),
+               COALESCE(s.log_rel_path, ''),
+               COALESCE((SELECT GROUP_CONCAT(inbox_name, ',')
+                         FROM series_inboxes si WHERE si.series_id = s.series_id), '')
+        FROM series s
+        WHERE s.status NOT IN ('COLLECTING', 'QUEUED', 'RUNNING', 'SUPERSEDED')
+        ORDER BY s.updated_at DESC
+        LIMIT ?1;
+    )SQL";
+    sqlite3_stmt* raw = nullptr;
+    if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) != SQLITE_OK) {
+        return results;
+    }
+    StmtGuard guard(raw);
+    sqlite3_bind_int(raw, 1, limit);
+
+    while (sqlite3_step(raw) == SQLITE_ROW) {
+        CompletedSeriesRecord rec;
+        rec.series_id = col_text(raw, 0);
+        rec.subject = col_text(raw, 1);
+        rec.author = col_text(raw, 2);
+        rec.date_utc = col_text(raw, 3);
+        rec.status = col_text(raw, 4);
+        rec.error_summary = col_text(raw, 5);
+        rec.targets = split_csv(col_text(raw, 6));
+        rec.log_rel_path = col_text(raw, 7);
+        rec.inboxes = split_csv(col_text(raw, 8));
+        results.push_back(std::move(rec));
+    }
+    return results;
 }
 
 } 
