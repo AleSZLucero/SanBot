@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-21T16:05:44Z",
+  "generated_at": "2026-12-21T17:53:32Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261221020501.25281-1-domestos48@mail.ru",
+      "subject": "[PATCH v2] hw/riscv: fix IOTINVAL.GVMA for nested translation",
+      "author": "Dmitry Kokorev via <qemu-riscv@nongnu.org>",
+      "date": "Mon, 21 Dec 2026 05:05:01 +0300",
+      "inboxes": ["qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221020501.25281-1-domestos48@mail.ru/",
+      "log_file": "logs/20261221020501.25281-1-domestos48_mail.ru.txt"
+    },
+    {
+      "id": "20261207145431.51847-1-anisinha@redhat.com",
+      "subject": "[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state",
+      "author": "Ani Sinha <anisinha@redhat.com>",
+      "date": "Mon,  7 Dec 2026 20:24:25 +0530",
+      "inboxes": ["qemu-trivial"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261207145431.51847-1-anisinha@redhat.com/",
+      "log_file": "logs/20261207145431.51847-1-anisinha_redhat.com.txt"
+    },
+    {
+      "id": "20261221094816.2005534-1-iush.wrk@gmail.com",
+      "subject": "[PATCH 0/2] target/sparc: Fix directed rounding in FNADD and FNHADD",
+      "author": "ahhyoushh <iush.wrk@gmail.com>",
+      "date": "Mon, 21 Dec 2026 15:18:15 +0530",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221094816.2005534-1-iush.wrk@gmail.com/",
+      "log_file": "logs/20261221094816.2005534-1-iush.wrk_gmail.com.txt"
+    },
     {
       "id": "20261221140639.16586-1-philmd@mailo.com",
       "subject": "[PATCH v2 6/7] hw/scsi/lsi53c895a: Do not execute Select while STO is latched",
