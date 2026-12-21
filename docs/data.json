@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-21T15:10:10Z",
+  "generated_at": "2026-12-21T15:38:00Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261221093009.906084-1-shubhamachary56821@gmail.com",
+      "subject": "[PATCH] target/arm: GICv5 cpuif: gic_cddi_write() ppibit should be 64 bits",
+      "author": "M Shubham Achary <shubhamachary56821@gmail.com>",
+      "date": "Mon, 21 Dec 2026 15:00:09 +0530",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "SANITIZER_ERROR",
+      "error_type": "LSan: Direct leak of 13 byte(s) in 1 object(s) allocated from:",
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221093009.906084-1-shubhamachary56821@gmail.com/",
+      "log_file": "logs/20261221093009.906084-1-shubhamachary56821_gmail.com.txt"
+    },
+    {
+      "id": "20261221050738.182283-1-precinctlxy@gmail.com",
+      "subject": "[PATCH v2] target/loongarch: Report the 3A6000 identity for LA664",
+      "author": "Xinyu Li <precinctlxy@gmail.com>",
+      "date": "Mon, 21 Dec 2026 13:07:31 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221050738.182283-1-precinctlxy@gmail.com/",
+      "log_file": "logs/20261221050738.182283-1-precinctlxy_gmail.com.txt"
+    },
+    {
+      "id": "20261221091442.47513-1-takshformal@gmail.com",
+      "subject": "[PATCH] tcg: report error instead of asserting on undersized tb-size",
+      "author": "Taksh Patel <takshformal@gmail.com>",
+      "date": "Mon, 21 Dec 2026 14:44:42 +0530",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221091442.47513-1-takshformal@gmail.com/",
+      "log_file": "logs/20261221091442.47513-1-takshformal_gmail.com.txt"
+    },
     {
       "id": "20261221034616.383731-1-fritchleybohrer@gmail.com",
       "subject": "[PATCH v2 0/2] hw/riscv/iommu: Fix MSI debug translation",

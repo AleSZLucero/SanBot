@@ -1,0 +1,153 @@
+SanBot v0.1.0 — Dynamic Sanitizer Report
+Series:  [PATCH] target/arm: GICv5 cpuif: gic_cddi_write() ppibit should be 64 bits
+Msg-ID:  <20261221093009.906084-1-shubhamachary56821@gmail.com>
+Base:    qemu.git master (efd08ac)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=aarch64-softmmu,arm-softmmu --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit suite:qtest-aarch64 suite:qtest-arm
+=================================================================
+
+=================================================================
+==40145==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 13 byte(s) in 1 object(s) allocated from:
+    #0 0x7f5524129ddf in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67
+    #1 0x7f5523ccc9a9 in g_malloc (/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x679a9) (BuildId: bbb110cd6a81e89a7b27218c2af1abd99145b174)
+    #2 0x7f5523ceb7e9 in g_strdup (/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0+0x867e9) (BuildId: bbb110cd6a81e89a7b27218c2af1abd99145b174)
+    #3 0x55bd6c467b37 in g_strdup_inline /usr/include/glib-2.0/glib/gstrfuncs.h:321
+    #4 0x55bd6c467b37 in qdev_device_add_from_qdict ../../worktree-run/system/qdev-monitor.c:729
+    #5 0x55bd6c467e1c in qdev_device_add ../../worktree-run/system/qdev-monitor.c:765
+    #6 0x55bd6c3bd13f in device_init_func ../../worktree-run/system/vl.c:1210
+    #7 0x55bd6d435700 in qemu_opts_foreach ../../worktree-run/util/qemu-option.c:1148
+    #8 0x55bd6c3c7da9 in qemu_create_cli_devices ../../worktree-run/system/vl.c:2769
+    #9 0x55bd6c3c8514 in qmp_x_exit_preconfig ../../worktree-run/system/vl.c:2829
+    #10 0x55bd6c3cecac in qemu_init ../../worktree-run/system/vl.c:3882
+    #11 0x55bd6d1a1ff9 in main ../../worktree-run/system/main.c:71
+    #12 0x7f552302a8c0  (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a8c0) (BuildId: 59404906d6b64e1a5560431434746ec88c2237dc)
+    #13 0x7f552302a9d7 in __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a9d7) (BuildId: 59404906d6b64e1a5560431434746ec88c2237dc)
+    #14 0x55bd6ac96fe4 in _start (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/qemu-system-arm+0x4c3dfe4) (BuildId: d8d93fc55c6393699f8ad4314cf5320d2e941c0c)
+
+SUMMARY: AddressSanitizer: 13 byte(s) leaked in 1 allocation(s).
+../../worktree-run/tests/qtest/libqtest.c:208: kill_qemu() detected QEMU death from signal 6 (Aborted)
+
+(test program exited with status code -6)
+
+TAP parsing error: Too few tests run (expected 175, got 61)
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+
+ 20/197 unit+slow - qemu:test-replication                                    OK                6.60s   13 subtests passed
+ 21/197 unit+slow - qemu:test-bufferiszero                                   OK               14.84s   1 subtests passed
+ 22/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/tpm-tis-device-test         OK                0.67s   5 subtests passed
+ 23/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/tpm-tis-device-swtpm-test   SKIP              0.08s   0 subtests passed
+ 24/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/xlnx-can-test               OK                4.24s   5 subtests passed
+ 25/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/fuzz-xlnx-dp-test           OK                0.86s   1 subtests passed
+ 26/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/xlnx-canfd-test             OK                4.34s   3 subtests passed
+ 27/197 qtest+qtest-arm+slow - qemu:qtest-arm/aspeed_smc-test                OK              250.80s   72 subtests passed
+ 28/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/bcm2835-dma-test            OK                0.51s   1 subtests passed
+ 29/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/bcm2835-i2c-test            OK                0.55s   3 subtests passed
+ 30/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/xlnx-versal-trng-test       OK                1.66s   5 subtests passed
+ 31/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/bcm2835-ic-test             OK                0.47s   2 subtests passed
+ 32/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/bcm2838-genet-test          OK                1.61s   2 subtests passed
+ 33/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/tpm-tis-i2c-swtpm-test      SKIP              0.05s   0 subtests passed
+ 34/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/tpm-tis-i2c-test            OK                2.15s   6 subtests passed
+ 35/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/ast2700-gpio-test           OK                3.25s   2 subtests passed
+ 36/197 qtest+qtest-aarch64+slow - qemu:qtest-aarch64/qos-test               OK              115.81s   151 subtests passed
+ 37/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/ast2700-hace-test           OK               16.01s   11 subtests passed
+ 38/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/npcm_gmac-test              OK                2.87s   4 subtests passed
+ 39/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/exynos4210_uart_fifo-test   OK                0.88s   1 subtests passed
+ 40/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/iommu-smmuv3-test           OK                2.26s   3 subtests passed
+ 41/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/ast2700-sgpio-test          OK               20.15s   3 subtests passed
+ 42/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/sbsa-gwdt-test              OK                1.13s   6 subtests passed
+ 43/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/cxl-test                    OK                0.73s   1 subtests passed
+ 44/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/ast2700-smc-test            OK               11.57s   16 subtests passed
+ 45/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/arm-cpu-features            OK                2.33s   3 subtests passed
+ 46/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/machine-none-test           OK                0.43s   1 subtests passed
+ 47/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/qtest-attrs-test            OK                2.37s   3 subtests passed
+ 48/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/numa-test                   OK                3.18s   5 subtests passed
+ 49/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/readconfig-test             OK                0.42s   1 subtests passed
+ 50/197 qtest+qtest-arm - qemu:qtest-arm/stm32f405-timer-test                OK                0.46s   5 subtests passed
+ 51/197 qtest+qtest-arm - qemu:qtest-arm/stm32f405-rcc-test                  OK                0.37s   2 subtests passed
+ 52/197 qtest+qtest-arm - qemu:qtest-arm/stm32f2xx-spi-test                  OK                0.40s   1 subtests passed
+ 53/197 qtest+qtest-arm - qemu:qtest-arm/sse-timer-test                      OK                0.76s   3 subtests passed
+ 54/197 qtest+qtest-arm - qemu:qtest-arm/cmsdk-apb-dualtimer-test            OK                0.37s   2 subtests passed
+ 55/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/qmp-test                    OK                3.49s   10 subtests passed
+ 56/197 qtest+qtest-arm - qemu:qtest-arm/cmsdk-apb-timer-test                OK                0.46s   1 subtests passed
+ 57/197 qtest+qtest-arm - qemu:qtest-arm/aspeed-acry-test                    SKIP              0.07s   0 subtests passed
+ 58/197 qtest+qtest-arm - qemu:qtest-arm/aspeed_gpio-test                    OK                0.96s   2 subtests passed
+ 59/197 qtest+qtest-arm - qemu:qtest-arm/cmsdk-apb-watchdog-test             OK                2.93s   7 subtests passed
+ 60/197 qtest+qtest-arm - qemu:qtest-arm/aspeed-sbc-test                     SKIP              0.09s   0 subtests passed
+ 61/197 qtest+qtest-aarch64 - qemu:qtest-aarch64/netdev-socket               OK                7.91s   10 subtests passed
+ 62/197 qtest+qtest-arm - qemu:qtest-arm/aspeed_scu-test                     OK                2.68s   4 subtests passed
+ 63/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_gpio-test                   OK                0.61s   18 subtests passed
+ 64/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_rng-test                    OK                0.64s   2 subtests passed
+ 65/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_sdhci-test                  OK                1.90s   3 subtests passed
+ 66/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_adc-test                    OK                6.34s   6 subtests passed
+ 67/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_timer-test                  OK                1.01s   180 subtests passed
+ 68/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_emc-test                    OK                3.48s   6 subtests passed
+ 69/197 qtest+qtest-arm - qemu:qtest-arm/xilinx-zynq-sdhci-test              OK                3.79s   1 subtests passed
+ 70/197 qtest+qtest-arm - qemu:qtest-arm/hexloader-test                      OK                0.49s   1 subtests passed
+ 71/197 qtest+qtest-arm - qemu:qtest-arm/aspeed_hace-test                    OK               19.51s   30 subtests passed
+ 72/197 qtest+qtest-arm - qemu:qtest-arm/tpm-tis-i2c-swtpm-test              SKIP              0.08s   0 subtests passed
+ 73/197 qtest+qtest-arm - qemu:qtest-arm/test-arm-mptimer                    OK                0.72s   61 subtests passed
+ 74/197 qtest+qtest-arm - qemu:qtest-arm/tpm-tis-i2c-test                    OK                2.04s   6 subtests passed
+ 75/197 qtest+qtest-arm - qemu:qtest-arm/stm32l4x5_exti-test                 OK                0.57s   9 subtests passed
+ 76/197 qtest+qtest-arm - qemu:qtest-arm/stm32l4x5_syscfg-test               OK                0.53s   10 subtests passed
+ 77/197 qtest+qtest-arm - qemu:qtest-arm/stm32l4x5_rcc-test                  OK                0.38s   5 subtests passed
+ 78/197 qtest+qtest-arm - qemu:qtest-arm/stm32l4x5_gpio-test                 OK                0.68s   14 subtests passed
+ 79/197 qtest+qtest-arm - qemu:qtest-arm/aspeed_fsi-test                     OK                0.86s   4 subtests passed
+ 80/197 qtest+qtest-arm - qemu:qtest-arm/npcm7xx_smbus-test                  OK               22.01s   40 subtests passed
+ 81/197 qtest+qtest-arm - qemu:qtest-arm/dm163-test                          OK                1.55s   3 subtests passed
+ 82/197 qtest+qtest-arm - qemu:qtest-arm/arm-cpu-features                    OK                1.24s   1 subtests passed
+ 83/197 qtest+qtest-arm - qemu:qtest-arm/qtest-attrs-test                    OK                2.47s   3 subtests passed
+ 84/197 qtest+qtest-arm - qemu:qtest-arm/microbit-test                       OK               14.64s   6 subtests passed
+ 85/197 qtest+qtest-arm - qemu:qtest-arm/machine-none-test                   OK                0.28s   1 subtests passed
+ 86/197 qtest+qtest-arm - qemu:qtest-arm/flexcan-test                        OK               13.47s   5 subtests passed
+ 87/197 qtest+qtest-arm - qemu:qtest-arm/readconfig-test                     OK                0.42s   1 subtests passed
+ 88/197 qtest+qtest-arm - qemu:qtest-arm/qmp-test                            OK                3.28s   10 subtests passed
+ 89/197 unit - qemu:check-block-qdict                                        OK                0.05s   10 subtests passed
+ 90/197 unit - qemu:check-qdict                                              OK                0.04s   15 subtests passed
+ 91/197 unit - qemu:check-qnum                                               OK                0.04s   8 subtests passed
+ 92/197 unit - qemu:check-qstring                                            OK                0.03s   4 subtests passed
+ 93/197 unit - qemu:check-qlist                                              OK                0.04s   4 subtests passed
+ 94/197 unit - qemu:check-qnull                                              OK                0.04s   2 subtests passed
+ 95/197 unit - qemu:check-qobject                                            OK                0.03s   7 subtests passed
+ 96/197 unit - qemu:check-qjson                                              OK                0.33s   31 subtests passed
+ 97/197 unit - qemu:check-json-parser                                        OK                0.04s   9 subtests passed
+ 98/197 unit - qemu:check-qlit                                               OK                0.05s   2 subtests passed
+ 99/197 unit - qemu:test-error-report                                        OK                0.21s   5 subtests passed
+100/197 unit - qemu:test-qobject-output-visitor                              OK                0.06s   16 subtests passed
+101/197 unit - qemu:test-clone-visitor                                       OK                0.07s   7 subtests passed
+102/197 unit - qemu:test-qobject-input-visitor                               OK                0.13s   42 subtests passed
+103/197 unit - qemu:test-forward-visitor                                     OK                0.08s   7 subtests passed
+104/197 unit - qemu:test-string-input-visitor                                OK                0.10s   8 subtests passed
+105/197 unit - qemu:test-string-output-visitor                               OK                0.04s   16 subtests passed
+106/197 unit - qemu:test-visitor-serialization                               OK                0.07s   156 subtests passed
+107/197 unit - qemu:test-bitmap                                              OK                0.03s   2 subtests passed
+108/197 unit - qemu:test-resv-mem                                            OK                0.04s   3 subtests passed
+109/197 unit - qemu:test-x86-topo                                            OK                0.03s   1 subtests passed
+110/197 unit - qemu:test-cutils                                              OK                0.04s   180 subtests passed
+111/197 unit - qemu:test-div128                                              OK                0.03s   2 subtests passed
+112/197 unit - qemu:test-shift128                                            OK                0.03s   2 subtests passed
+113/197 unit - qemu:test-mul64                                               OK                0.02s   2 subtests passed
+114/197 unit - qemu:test-int128                                              OK                0.06s   11 subtests passed
+115/197 unit+slow - qemu:rcutorture                                          OK                2.05s   2 subtests passed
+116/197 qtest+qtest-arm - qemu:qtest-arm/netdev-socket                       OK                6.88s   10 subtests passed
+117/197 unit+slow - qemu:test-rcu-list                                       OK                4.07s   3 subtests passed
+118/197 unit+slow - qemu:test-rcu-simpleq                                    OK                4.04s   3 subtests passed
+119/197 unit+slow - qemu:test-rcu-tailq                                      OK                4.07s   3 subtests passed
+120/197 unit - qemu:test-qdist                                               OK                0.04s   8 subtests passed
+121/197 qtest+qtest-arm - qemu:qtest-arm/allwinner-gpio-test                 OK               17.28s   56 subtests passed
+122/197 unit - qemu:test-qtree                                               OK                0.03s   4 subtests passed
+123/197 unit - qemu:test-bitops                                              OK                0.03s   6 subtests passed
+124/197 unit - qemu:test-bitcnt                                              OK                0.03s   4 subtests passed
+125/197 unit - qemu:test-qgraph                                              OK                0.03s   23 subtests passed
+126/197 unit - qemu:check-qom-interface                                      OK                0.03s   2 subtests passed
+127/197 unit - qemu:check-qom-proplist                                       OK                0.04s   13 subtests passed
+128/197 unit - qemu:test-qemu-opts                                           OK                0.04s   19 subtests passed
+129/197 unit - qemu:test-keyval                                              OK                0.04s   13 subtests passed
+130/197 unit - qemu:test-logging                                             OK                0.04s   4 subtests passed
+131/197 unit - qemu:test-qapi-util                                           OK                0.03s   2 subtests passed
+132/197 unit - qemu:test-interval-tree                                       OK                0.03s   6 subtests passed
+133/197 unit - qemu:test-fifo                                                OK                0.03s   10 subtests passed
+134/197 unit - qemu:test-envlist                                             OK                0.04s   5 subtests passed
+135/197 unit - qemu:test-9p-internals                                        OK                0.07s   3 subtests passed
+136/197 unit - qemu:test-qmp-event                                           OK  
