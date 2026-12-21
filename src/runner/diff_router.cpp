@@ -90,7 +90,7 @@ ExecutionPlan build_execution_plan(
         plan.targets.emplace_back("x86_64-softmmu");
     }
     if (plan.tests.empty()) {
-        plan.tests.emplace_back("unit/*");
+        plan.tests.emplace_back("suite:unit");
     }
 
     return plan;
