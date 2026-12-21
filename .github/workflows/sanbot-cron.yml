@@ -8,7 +8,7 @@ on:
       max_series:
         description: 'Max series to test per run'
         required: false
-        default: '5'
+        default: '3'
 
 permissions:
   contents: write
@@ -62,7 +62,7 @@ jobs:
 
       - name: Run SanBot cycle (--run-once)
         env:
-          MAX_SERIES: ${{ github.event.inputs.max_series || '5' }}
+          MAX_SERIES: ${{ github.event.inputs.max_series || '3' }}
           PATH: /usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
           CCACHE_MAXSIZE: 3G
