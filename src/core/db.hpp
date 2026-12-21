@@ -51,7 +51,7 @@ public:
 private:
     sqlite3* db_{nullptr};
 
-    [[nodiscard]] bool exec_sql(const char* sql) noexcept;
+    bool exec_sql(const char* sql) noexcept;
     [[nodiscard]] bool init_schema() noexcept;
 };
 
