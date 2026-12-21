@@ -1,0 +1,287 @@
+#include "runner/executor.hpp"
+#include "core/logger.hpp"
+#include "core/process.hpp"
+#include "runner/diff_router.hpp"
+#include "runner/sanitizer.hpp"
+
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+
+namespace sanbot::runner {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+std::string join_strings(const std::vector<std::string>& items, std::string_view sep) {
+    std::string out;
+    for (std::size_t i = 0; i < items.size(); ++i) {
+        if (i > 0) out.append(sep);
+        out.append(items[i]);
+    }
+    return out;
+}
+
+std::string read_file_str(const fs::path& p) {
+    std::ifstream ifs(p);
+    if (!ifs.is_open()) return {};
+    std::ostringstream oss;
+    oss << ifs.rdbuf();
+    return oss.str();
+}
+
+void write_file_str(const fs::path& p, std::string_view content) {
+    std::ofstream ofs(p);
+    if (ofs.is_open()) {
+        ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
+    }
+}
+
+std::string tail_lines(std::string_view text, std::size_t max_lines) {
+    std::size_t pos = text.size();
+    std::size_t count = 0;
+    while (pos > 0 && count < max_lines) {
+        pos = text.rfind('\n', pos - 1);
+        if (pos == std::string_view::npos) {
+            pos = 0;
+            break;
+        }
+        ++count;
+    }
+    if (pos > 0 && text[pos] == '\n') ++pos;
+    return std::string(text.substr(pos));
+}
+
+bool has_lld_linker() noexcept {
+    auto res = core::run_process({"ld.lld", "--version"});
+    return !res.spawn_failed && res.exit_code == 0;
+}
+
+bool ensure_qemu_worktree(const RunConfig& cfg,
+                          const fs::path& mirror_dir,
+                          const fs::path& worktree_dir) noexcept {
+    core::ProcessOptions opts;
+    opts.timeout = std::chrono::seconds(600);
+
+    if (!fs::exists(mirror_dir)) {
+        sanbot::log::info("Cloning shallow QEMU mirror (initial setup)...");
+        auto res = core::run_process(
+            {"git", "clone", "--bare", "--depth=1", cfg.qemu_url, mirror_dir.string()},
+            opts);
+        if (res.spawn_failed || res.timed_out || res.exit_code != 0) {
+            sanbot::log::error("Failed to clone QEMU mirror: " + res.stderr_data);
+            return false;
+        }
+    } else {
+        auto fetch = core::run_process(
+            {"git", "--git-dir=" + mirror_dir.string(), "fetch", "--depth=1", "origin", "master:master"},
+            opts);
+        if (fetch.spawn_failed || fetch.timed_out || fetch.exit_code != 0) {
+            sanbot::log::warn("QEMU mirror fetch warning: " + fetch.stderr_data);
+        }
+    }
+
+    if (!fs::exists(worktree_dir)) {
+        sanbot::log::info("Creating clean QEMU worktree...");
+        auto wt = core::run_process(
+            {"git", "--git-dir=" + mirror_dir.string(), "worktree", "add", "--detach", worktree_dir.string(), "HEAD"},
+            opts);
+        if (wt.spawn_failed || wt.timed_out || wt.exit_code != 0) {
+            sanbot::log::error("Failed to create QEMU worktree: " + wt.stderr_data);
+            return false;
+        }
+    }
+
+    core::ProcessOptions wt_opts;
+    wt_opts.working_dir = worktree_dir.string();
+    wt_opts.timeout = std::chrono::seconds(60);
+    auto abort_res = core::run_process({"git", "am", "--abort"}, wt_opts);
+    auto reset_res = core::run_process({"git", "reset", "--hard", "HEAD"}, wt_opts);
+    auto clean_res = core::run_process({"git", "clean", "-fdx"}, wt_opts);
+    return !reset_res.spawn_failed && reset_res.exit_code == 0 && !clean_res.spawn_failed;
+}
+
+} 
+
+SeriesRunOutcome run_mbox_series(
+    const std::string& mbox_path,
+    const std::string& series_title,
+    const std::string& message_id,
+    const std::vector<core::SubsystemRule>& rules,
+    const RunConfig& cfg) noexcept {
+    SeriesRunOutcome out;
+    const fs::path abs_mbox = fs::absolute(mbox_path);
+    if (!fs::exists(abs_mbox)) {
+        out.status = "APPLY_FAILED";
+        out.error_summary = "Mbox file not found";
+        return out;
+    }
+
+    const std::string mbox_content = read_file_str(abs_mbox);
+    const auto changed = extract_changed_files(mbox_content);
+    const auto plan = build_execution_plan(changed, rules);
+    out.targets = plan.targets;
+
+    if (plan.skip) {
+        out.status = "SKIPPED";
+        out.error_summary = "Only non-buildable files modified";
+        return out;
+    }
+
+    const fs::path root = fs::absolute(cfg.data_dir);
+    std::error_code ec;
+    fs::create_directories(root, ec);
+
+    const fs::path mirror_dir = root / "qemu-mirror.git";
+    const fs::path worktree_dir = root / "worktree-run";
+    const fs::path build_dir = root / "builds" / "asan-ubsan";
+    fs::create_directories(build_dir, ec);
+
+    if (!ensure_qemu_worktree(cfg, mirror_dir, worktree_dir)) {
+        out.status = "APPLY_FAILED";
+        out.error_summary = "Failed to prepare QEMU git worktree";
+        return out;
+    }
+
+    core::ProcessOptions wt_opts;
+    wt_opts.working_dir = worktree_dir.string();
+    wt_opts.timeout = std::chrono::seconds(60);
+
+    auto base_rev = core::run_process({"git", "rev-parse", "--short", "HEAD"}, wt_opts);
+    std::string base_hash = base_rev.stdout_data;
+    while (!base_hash.empty() && (base_hash.back() == '\n' || base_hash.back() == '\r')) {
+        base_hash.pop_back();
+    }
+
+    auto am_res = core::run_process({"git", "am", "--3way", abs_mbox.string()}, wt_opts);
+    if (am_res.spawn_failed || am_res.timed_out || am_res.exit_code != 0) {
+        auto abort_res = core::run_process({"git", "am", "--abort"}, wt_opts);
+        (void)abort_res;
+        out.status = "APPLY_FAILED";
+        out.error_summary = "git am conflict against QEMU master";
+        out.raw_log_text = "Series: " + series_title + "\nBase: " + base_hash +
+                           "\nStatus: APPLY_FAILED\n\n" + am_res.stderr_data + "\n" + am_res.stdout_data;
+        return out;
+    }
+
+    const std::string target_list = join_strings(plan.targets, ",");
+    const fs::path target_stamp = build_dir / ".sanbot-targets";
+    const std::string prev_targets = read_file_str(target_stamp);
+    const bool use_lld = has_lld_linker();
+
+    std::string configure_cmd_str =
+        "../worktree-run/configure --enable-sanitizers --enable-debug --disable-docs --target-list=" + target_list;
+    if (use_lld) {
+        configure_cmd_str += " --extra-ldflags=-fuse-ld=lld";
+    }
+
+    if (prev_targets != target_list || !fs::exists(build_dir / "build.ninja")) {
+        sanbot::log::info("Configuring QEMU sanitizers build (" + target_list + ")...");
+        core::ProcessOptions cfg_opts;
+        cfg_opts.working_dir = build_dir.string();
+        cfg_opts.timeout = std::chrono::seconds(300);
+
+        std::vector<std::string> cfg_argv = {
+            (worktree_dir / "configure").string(),
+            "--enable-sanitizers",
+            "--enable-debug",
+            "--disable-docs",
+            "--target-list=" + target_list
+        };
+        if (use_lld) {
+            cfg_argv.emplace_back("--extra-ldflags=-fuse-ld=lld");
+        }
+
+        auto cfg_res = core::run_process(cfg_argv, cfg_opts);
+        if (cfg_res.spawn_failed || cfg_res.timed_out || cfg_res.exit_code != 0) {
+            out.status = cfg_res.timed_out ? "TIMEOUT" : "BUILD_FAILED";
+            out.error_summary = "QEMU configure failed";
+            out.raw_log_text = "Series: " + series_title + "\nConfig: " + configure_cmd_str +
+                               "\n\n" + tail_lines(cfg_res.stderr_data + "\n" + cfg_res.stdout_data, 120);
+            return out;
+        }
+        write_file_str(target_stamp, target_list);
+    }
+
+    sanbot::log::info("Building QEMU with ASan+UBSan (-j" + std::to_string(cfg.jobs) + ")...");
+    core::ProcessOptions build_opts;
+    build_opts.working_dir = build_dir.string();
+    build_opts.timeout = std::chrono::seconds(cfg.build_timeout_sec);
+
+    auto build_res = core::run_process(
+        {"ninja", "-j" + std::to_string(cfg.jobs)},
+        build_opts);
+
+    if (build_res.spawn_failed || build_res.timed_out || build_res.exit_code != 0) {
+        out.status = build_res.timed_out ? "TIMEOUT" : "BUILD_FAILED";
+        out.error_summary = build_res.timed_out ? "Build timed out" : "Compilation failed under sanitizers";
+        out.raw_log_text = "Series: " + series_title + "\nBase: " + base_hash +
+                           "\nConfig: " + configure_cmd_str +
+                           "\nStatus: " + out.status + "\n\n" +
+                           tail_lines(build_res.stderr_data + "\n" + build_res.stdout_data, 150);
+        return out;
+    }
+
+    sanbot::log::info("Running targeted meson tests under ASan/LSan/UBSan...");
+    const fs::path lsan_supp = worktree_dir / "tests" / "lsan.supp";
+    const std::string lsan_env = "LSAN_OPTIONS=suppressions=" + lsan_supp.string() + ":print_suppressions=0";
+
+    std::vector<std::string> test_argv = {
+        "meson", "test", "--no-rebuild", "--print-errorlogs"
+    };
+    for (const auto& suite : plan.tests) {
+        test_argv.push_back(suite);
+    }
+
+    core::ProcessOptions test_opts;
+    test_opts.working_dir = build_dir.string();
+    test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
+    test_opts.extra_env = {
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:print_stacktrace=1:symbolize=1",
+        lsan_env,
+        "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1",
+        "MALLOC_PERTURB_=1"
+    };
+
+    auto test_res = core::run_process(test_argv, test_opts);
+    const std::string combined = test_res.stderr_data + "\n" + test_res.stdout_data;
+    const auto finding = parse_sanitizer_output(combined);
+
+    const std::string header =
+        "SanBot v0.1.0 — Dynamic Sanitizer Report\n"
+        "Series:  " + series_title + "\n"
+        "Msg-ID:  <" + message_id + ">\n"
+        "Base:    qemu.git master (" + base_hash + ")\n"
+        "Config:  " + configure_cmd_str + "\n"
+        "Tests:   " + join_strings(plan.tests, " ") + "\n"
+        "=================================================================\n\n";
+
+    if (finding.detected) {
+        out.status = "SANITIZER_ERROR";
+        out.error_summary = finding.summary;
+        out.raw_log_text = header + finding.clean_report;
+        return out;
+    }
+
+    if (test_res.timed_out) {
+        out.status = "TIMEOUT";
+        out.error_summary = "Test suite timed out";
+        out.raw_log_text = header + tail_lines(combined, 120);
+        return out;
+    }
+
+    if (test_res.exit_code != 0) {
+        out.status = "TEST_FAILED";
+        out.error_summary = "Test assertion/exit failure (no sanitizer trigger)";
+        out.raw_log_text = header + tail_lines(combined, 120);
+        return out;
+    }
+
+    out.status = "PASS";
+    out.raw_log_text = header + "All targeted tests passed cleanly under ASan/LSan/UBSan.\n\n" +
+                       tail_lines(test_res.stdout_data, 40);
+    return out;
+}
+
+} 
