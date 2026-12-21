@@ -12,7 +12,7 @@ struct RunConfig {
     std::string qemu_url{"https://gitlab.com/qemu-project/qemu"};
     int jobs{2};
     int build_timeout_sec{1200};
-    int test_timeout_sec{300};
+    int test_timeout_sec{600};
 };
 
 struct SeriesRunOutcome {
