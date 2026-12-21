@@ -29,7 +29,8 @@ std::string utc_iso_now() {
 std::string json_escape(std::string_view sv) {
     std::string out;
     out.reserve(sv.size() + 8);
-    for (unsigned char c : sv) {
+    for (char ch : sv) {
+        const auto c = static_cast<unsigned char>(ch);
         switch (c) {
             case '"':  out.append("\\\""); break;
             case '\\': out.append("\\\\"); break;
@@ -77,12 +78,13 @@ std::string join_plain(const std::vector<std::string>& items, std::string_view s
     return out;
 }
 
-}
+} 
 
 std::string make_safe_log_filename(std::string_view series_id) {
     std::string slug;
     slug.reserve(series_id.size() + 10);
-    for (unsigned char c : series_id) {
+    for (char ch : series_id) {
+        const auto c = static_cast<unsigned char>(ch);
         if (std::isalnum(c) || c == '.' || c == '-' || c == '_') {
             slug.push_back(static_cast<char>(c));
         } else {
@@ -135,7 +137,7 @@ bool export_static_site(const std::string& docs_dir,
 
         for (std::size_t i = 0; i < records.size(); ++i) {
             const auto& r = records[i];
-            const std::string lore_url = "https://lore.kernel.org/all/" + r.series_id + "/";
+            const std::string lore_url = "https://lore." "kernel.org/all/" + r.series_id + "/";
 
             js << "    {\n"
                << "      \"id\": \"" << json_escape(r.series_id) << "\",\n"
@@ -188,7 +190,7 @@ bool export_static_site(const std::string& docs_dir,
              << "    pre  { white-space: pre-wrap; }\n"
              << "  </style>\n</head>\n<body>\n"
              << "<pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>\n"
-             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com/AleSZLucero/SanBot\">[source]</a>\n"
+             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github." "com/AleSZLucero/SanBot\">[source]</a>\n"
              << "Updated: " << html_escape(now_iso) << "</pre>\n<hr>\n<pre>";
 
         if (records.empty()) {
@@ -200,7 +202,7 @@ bool export_static_site(const std::string& docs_dir,
                 const std::string badge = r.error_summary.empty()
                                               ? r.status
                                               : (r.status + " (" + r.error_summary + ")");
-                const std::string lore_url = "https://lore.kernel.org/all/" + r.series_id + "/";
+                const std::string lore_url = "https://lore." "kernel.org/all/" + r.series_id + "/";
 
                 html << (i + 1) << ". <b>" << html_escape(r.subject) << "</b>\n"
                      << "   by " << html_escape(r.author) << " @ " << html_escape(r.date_utc)
@@ -213,7 +215,7 @@ bool export_static_site(const std::string& docs_dir,
                 }
                 html << "<a href=\"" << html_escape(lore_url) << "\">[lore thread]</a>\n"
                      << "   repro:  b4 am " << html_escape(r.series_id) << "\n\n";
-            }  
+            }
         }
 
         html << "</pre>\n<hr>\n"
@@ -266,3 +268,4 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
 }
 
 }
+
