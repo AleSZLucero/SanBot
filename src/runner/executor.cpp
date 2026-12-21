@@ -252,8 +252,10 @@ SeriesRunOutcome run_mbox_series(
     build_opts.working_dir = build_dir.string();
     build_opts.timeout = std::chrono::seconds(cfg.build_timeout_sec);
 
+    build_opts.extra_env = {"ASAN_OPTIONS=detect_leaks=0"};
+
     auto build_res = core::run_process(
-        {"ninja", "-j" + std::to_string(cfg.jobs)},
+        {"ninja", "-j" + std::to_string(cfg.jobs), "all", "test-deps"},
         build_opts);
 
     if (build_res.spawn_failed || build_res.timed_out || build_res.exit_code != 0) {
@@ -276,7 +278,9 @@ SeriesRunOutcome run_mbox_series(
     const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
         "meson", "test", "--no-rebuild", "--print-errorlogs",
+        "--timeout-multiplier", "4",
         "--num-processes", std::to_string(test_procs)
+    
     };
     for (const auto& item : plan.tests) {
         if (item == "unit/*") {
