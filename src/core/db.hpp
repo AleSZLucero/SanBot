@@ -5,6 +5,7 @@
 #include <sqlite3.h>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace sanbot::core {
 
@@ -27,6 +28,26 @@ struct SeriesUpsert {
     std::string raw_subject;
 };
 
+struct QueuedSeries {
+    std::string series_id;
+    std::string subject;
+    std::string author;
+    std::string date_utc;
+    int version{1};
+};
+
+struct CompletedSeriesRecord {
+    std::string series_id;
+    std::string subject;
+    std::string author;
+    std::string date_utc;
+    std::string status;
+    std::string error_summary;
+    std::vector<std::string> targets;
+    std::vector<std::string> inboxes;
+    std::string log_rel_path;
+};
+
 class Database {
 public:
     Database() noexcept = default;
@@ -47,6 +68,16 @@ public:
     [[nodiscard]] bool ingest_patch_message(const SeriesUpsert& msg) noexcept;
     [[nodiscard]] int promote_ready_series(std::int64_t debounce_sec) noexcept;
     [[nodiscard]] int count_series_by_status(std::string_view status) noexcept;
+
+    [[nodiscard]] std::optional<QueuedSeries> pop_next_queued_series() noexcept;
+
+    [[nodiscard]] bool finish_series_run(std::string_view series_id,
+                                         std::string_view status,
+                                         std::string_view error_summary,
+                                         std::string_view targets_csv,
+                                         std::string_view log_rel_path) noexcept;
+
+    [[nodiscard]] std::vector<CompletedSeriesRecord> fetch_recent_series(int limit) noexcept;
 
 private:
     sqlite3* db_{nullptr};
