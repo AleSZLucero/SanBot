@@ -1,0 +1,72 @@
+name: SanBot Automated Sanitizer
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      max_series:
+        description: 'Max series to test per run'
+        required: false
+        default: '4'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sanbot-runner
+  cancel-in-progress: false
+
+jobs:
+  sanitize-inboxes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout SanBot repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build & QEMU dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential meson ninja-build pkg-config libsqlite3-dev \
+            git b4 python3-pip python3-venv python3-tomli \
+            libglib2.0-dev libpixman-1-dev zlib1g-dev libslirp-dev \
+            libfdt-dev lld clang llvm
+
+      - name: Restore SanBot state and QEMU mirror cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .sanbot-data/sanbot.db
+            .sanbot-data/mirrors
+            .sanbot-data/qemu-mirror.git
+          key: sanbot-state-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            sanbot-state-${{ runner.os }}-
+
+      - name: Build SanBot
+        run: |
+          meson setup build-sanbot --buildtype=release
+          ninja -C build-sanbot
+
+      - name: Run SanBot cycle (--run-once)
+        env:
+          MAX_SERIES: ${{ github.event.inputs.max_series || '4' }}
+        run: |
+          ./build-sanbot/sanbot --run-once --max-series "${MAX_SERIES}" --jobs "$(nproc)"
+
+      - name: Publish updated reports to GitHub Pages (docs/)
+        run: |
+          git config user.name "SanBot[bot]"
+          git config user.email "sanbot[bot]@github.com"
+          git add docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: update SanBot sanitizer reports"
+            git push
+          else
+            echo "No new sanitizer reports to publish."
+          fi
