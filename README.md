@@ -33,6 +33,3 @@ Follow the data through these six directories:
 5. **`src/export/`** — static dashboard and report generation.
 6. **`tests/`** — unit tests for core pipeline behavior, sanitizer parsing, and export helpers.
 
-## Contributing
-
-Pull requests that modify files under `src/` or `config/` must pass CI and include a corresponding documentation update.
