@@ -44,6 +44,7 @@ sources = files(
   'src/runner/diff_router.cpp',
   'src/runner/sanitizer.cpp',
   'src/runner/executor.cpp',
+  'src/export/web_exporter.cpp',
 )
 
 executable('sanbot',
@@ -52,5 +53,6 @@ executable('sanbot',
   dependencies: [sqlite3_dep],
   install: true
 )
+
 
 
