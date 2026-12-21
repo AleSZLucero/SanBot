@@ -1,0 +1,24 @@
+[[inbox]]
+name = "qemu-devel"
+url ="https://lore.kernel.org/qemu-devel/"
+epoch = 0
+
+[[inbox]]
+name = "qemu-arm"
+url = "https://lore.kernel.org/qemu-arm/"
+epoch = 0
+
+[[inbox]]
+name = "qemu-riscv"
+url = "https://lore.kernel.org/qemu-riscv/"
+epoch = 0
+
+[[inbox]]
+name = "qemu-trivial"
+url = "https://lore.kernel.org/qemu-trivial/"
+epoch = 0
+
+[[inbox]]
+name = "qemu-rust"
+url = "https://lore.kernel.org/qemu-rust/"
+epoch = 0
