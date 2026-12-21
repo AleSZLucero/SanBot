@@ -82,7 +82,7 @@ bool sync_all_inboxes(const std::string& data_dir,
             }
         } else {
             auto fetch_res = core::run_process(
-                {"git", "--git-dir=" + repo_dir.string(), "fetch", "--depth=25", "origin", "master:master"},
+                {"git", "--git-dir=" + repo_dir.string(), "fetch", "--depth=25", "origin", "+master:master"},
                 git_opts);
             if (fetch_res.spawn_failed || fetch_res.timed_out || fetch_res.exit_code != 0) {
                 sanbot::log::warn("Fetch failed for " + inbox.name + ": " + fetch_res.stderr_data);
