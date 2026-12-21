@@ -121,7 +121,6 @@ bool export_static_site(const std::string& docs_dir,
     const std::string now_iso = utc_iso_now();
     const auto records = db.fetch_recent_series(200);
 
-    // 1. Write docs/data.json
     {
         std::ostringstream js;
         js << "{\n"
@@ -136,7 +135,7 @@ bool export_static_site(const std::string& docs_dir,
 
         for (std::size_t i = 0; i < records.size(); ++i) {
             const auto& r = records[i];
-            const std::string lore_url = "https://kernel.org/all" + r.series_id + "/";
+            const std::string lore_url = "https://lore.kernel.org/all/" + r.series_id + "/";
 
             js << "    {\n"
                << "      \"id\": \"" << json_escape(r.series_id) << "\",\n"
@@ -189,7 +188,7 @@ bool export_static_site(const std::string& docs_dir,
              << "    pre  { white-space: pre-wrap; }\n"
              << "  </style>\n</head>\n<body>\n"
              << "<pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>\n"
-             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com\">[source]</a>\n"
+             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com/AleSZLucero/SanBot\">[source]</a>\n"
              << "Updated: " << html_escape(now_iso) << "</pre>\n<hr>\n<pre>";
 
         if (records.empty()) {
@@ -201,7 +200,7 @@ bool export_static_site(const std::string& docs_dir,
                 const std::string badge = r.error_summary.empty()
                                               ? r.status
                                               : (r.status + " (" + r.error_summary + ")");
-                const std::string lore_url = "https://kernel.org/all" + r.series_id + "/";
+                const std::string lore_url = "https://lore.kernel.org/all/" + r.series_id + "/";
 
                 html << (i + 1) << ". <b>" << html_escape(r.subject) << "</b>\n"
                      << "   by " << html_escape(r.author) << " @ " << html_escape(r.date_utc)
@@ -214,7 +213,7 @@ bool export_static_site(const std::string& docs_dir,
                 }
                 html << "<a href=\"" << html_escape(lore_url) << "\">[lore thread]</a>\n"
                      << "   repro:  b4 am " << html_escape(r.series_id) << "\n\n";
-            }
+            }  
         }
 
         html << "</pre>\n<hr>\n"
