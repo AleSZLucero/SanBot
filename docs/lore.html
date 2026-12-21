@@ -17,63 +17,93 @@
 <body>
 <pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>
 <a href="index.html">[switch to modern UI]</a> | <a href="data.json">[raw data.json]</a> | <a href="https://github.com/AleSZLucero/SanBot">[source]</a>
-Updated: 2026-12-21T13:13:40Z</pre>
+Updated: 2026-12-21T13:33:59Z</pre>
 <hr>
-<pre>1. <b>[PATCH v2] hw/riscv/cv1800b: Fix timebase frequency to match device tree</b>
+<pre>1. <b>[PATCH] hw/intc/arm_gicv3: Reject Secure ICC_SGI1R_EL1 to Group 0 when DS=0</b>
+   by Xudong Zhang &lt;boxzxd@gmail.com&gt; @ Sun, 20 Dec 2026 11:21:06 +0800 [qemu-arm]
+   status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
+   links:  <a href="logs/20261220032106.3586260-1-boxzxd_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220032106.3586260-1-boxzxd@gmail.com/">[lore thread]</a>
+   repro:  b4 am 20261220032106.3586260-1-boxzxd@gmail.com
+
+2. <b>[PATCH] target/arm: GICv5 cpuif: gic_cddi_write() ppibit should be 64 bits</b>
+   by Xudong Zhang &lt;boxzxd@gmail.com&gt; @ Sun, 20 Dec 2026 11:21:22 +0800 [qemu-arm]
+   status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
+   links:  <a href="logs/20261220032122.3594938-1-boxzxd_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220032122.3594938-1-boxzxd@gmail.com/">[lore thread]</a>
+   repro:  b4 am 20261220032122.3594938-1-boxzxd@gmail.com
+
+3. <b>[PATCH] target/arm: Transition CPU power state to PSCI_ON_PENDING before async CPU_ON</b>
+   by Xudong Zhang &lt;boxzxd@gmail.com&gt; @ Sun, 20 Dec 2026 11:20:57 +0800 [qemu-arm]
+   status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
+   links:  <a href="logs/20261220032058.3580239-1-boxzxd_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220032058.3580239-1-boxzxd@gmail.com/">[lore thread]</a>
+   repro:  b4 am 20261220032058.3580239-1-boxzxd@gmail.com
+
+4. <b>[PATCH] target/arm: Read MDCR_EL2.{HPMN, HPME} directly in pmu_counter_enabled()</b>
+   by Xudong Zhang &lt;boxzxd@gmail.com&gt; @ Sun, 20 Dec 2026 11:21:14 +0800 [qemu-arm]
+   status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
+   links:  <a href="logs/20261220032114.3591870-1-boxzxd_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220032114.3591870-1-boxzxd@gmail.com/">[lore thread]</a>
+   repro:  b4 am 20261220032114.3591870-1-boxzxd@gmail.com
+
+5. <b>[RFC PATCH] hw/arm/bcm2838: Route UART0 and mboxes interrupts to legacy controller</b>
+   by Jayesh Agarwal &lt;agarwaljayesh03@gmail.com&gt; @ Sun, 20 Dec 2026 13:08:33 +0530 [qemu-arm]
+   status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
+   links:  <a href="logs/20261220073834.11619-1-agarwaljayesh03_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220073834.11619-1-agarwaljayesh03@gmail.com/">[lore thread]</a>
+   repro:  b4 am 20261220073834.11619-1-agarwaljayesh03@gmail.com
+
+6. <b>[PATCH v2] hw/riscv/cv1800b: Fix timebase frequency to match device tree</b>
    by Munkhbaatar Enkhbaatar &lt;munkhuu0825@gmail.com&gt; @ Sun, 20 Dec 2026 15:25:42 +0800 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261220072542.22321-1-munkhuu0825_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220072542.22321-1-munkhuu0825@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261220072542.22321-1-munkhuu0825@gmail.com
 
-2. <b>[PATCH v3 0/2] hw/riscv/k230: add Kendryte K230 Reset Management Unit</b>
+7. <b>[PATCH v3 0/2] hw/riscv/k230: add Kendryte K230 Reset Management Unit</b>
    by Jack Wang &lt;163wangjack@gmail.com&gt; @ Mon, 21 Dec 2026 00:48:15 +0800 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261220164817.24633-1-163wangjack_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261220164817.24633-1-163wangjack@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261220164817.24633-1-163wangjack@gmail.com
 
-3. <b>[PATCH v2] hw/riscv: fix IOTINVAL.GVMA for nested translation</b>
+8. <b>[PATCH v2] hw/riscv: fix IOTINVAL.GVMA for nested translation</b>
    by Dmitry Kokorev via &lt;qemu-riscv@nongnu.org&gt; @ Mon, 21 Dec 2026 05:05:01 +0300 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261221020501.25281-1-domestos48_mail.ru.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261221020501.25281-1-domestos48@mail.ru/">[lore thread]</a>
    repro:  b4 am 20261221020501.25281-1-domestos48@mail.ru
 
-4. <b>[PATCH v3 0/2] hw/riscv/k230: add Kendryte K230 Reset Management Unit</b>
+9. <b>[PATCH v3 0/2] hw/riscv/k230: add Kendryte K230 Reset Management Unit</b>
    by Jack Wang &lt;163wangjack@gmail.com&gt; @ Mon, 21 Dec 2026 00:47:38 +0800 [qemu-riscv]
    status: <span class="err">APPLY_FAILED (b4 am retrieval failed)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/20261220164741.23720-1-163wangjack@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261220164741.23720-1-163wangjack@gmail.com
 
-5. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
+10. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
    by Ani Sinha &lt;anisinha@redhat.com&gt; @ Mon,  7 Dec 2026 20:24:25 +0530 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261207145431.51847-1-anisinha_redhat.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261207145431.51847-1-anisinha@redhat.com/">[lore thread]</a>
    repro:  b4 am 20261207145431.51847-1-anisinha@redhat.com
 
-6. <b>[PATCH v2 0/2] hw/riscv/iommu: Fix MSI debug translation</b>
+11. <b>[PATCH v2 0/2] hw/riscv/iommu: Fix MSI debug translation</b>
    by Zephyr Li &lt;fritchleybohrer@gmail.com&gt; @ Mon, 21 Dec 2026 11:46:15 +0800 [qemu-riscv]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261221034616.383731-1-fritchleybohrer_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261221034616.383731-1-fritchleybohrer@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261221034616.383731-1-fritchleybohrer@gmail.com
 
-7. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
+12. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:36:00 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu
    links:  <a href="logs/20261203093600.11378-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com
 
-8. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
+13. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:38:51 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu
    links:  <a href="logs/20261203093851.11510-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com
 
-9. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
+14. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
    by Stefan Weil via &lt;qemu-trivial@nongnu.org&gt; @ Fri, 11 Dec 2026 06:06:36 +0100 [qemu-trivial]
    status: <span class="skip">SKIPPED (Only non-buildable files modified)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/20261211050636.209019-1-sw@weilnetz.de/">[lore thread]</a>
    repro:  b4 am 20261211050636.209019-1-sw@weilnetz.de
 
-10. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
+15. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
    by Florian Albertz &lt;git@rlnm.net&gt; @ Sun, 13 Dec 2026 12:22:25 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95_rlnm.net.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net/">[lore thread]</a>

@@ -1,8 +1,68 @@
 {
-  "generated_at": "2026-12-21T13:13:40Z",
+  "generated_at": "2026-12-21T13:33:59Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261220032106.3586260-1-boxzxd@gmail.com",
+      "subject": "[PATCH] hw/intc/arm_gicv3: Reject Secure ICC_SGI1R_EL1 to Group 0 when DS=0",
+      "author": "Xudong Zhang <boxzxd@gmail.com>",
+      "date": "Sun, 20 Dec 2026 11:21:06 +0800",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261220032106.3586260-1-boxzxd@gmail.com/",
+      "log_file": "logs/20261220032106.3586260-1-boxzxd_gmail.com.txt"
+    },
+    {
+      "id": "20261220032122.3594938-1-boxzxd@gmail.com",
+      "subject": "[PATCH] target/arm: GICv5 cpuif: gic_cddi_write() ppibit should be 64 bits",
+      "author": "Xudong Zhang <boxzxd@gmail.com>",
+      "date": "Sun, 20 Dec 2026 11:21:22 +0800",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261220032122.3594938-1-boxzxd@gmail.com/",
+      "log_file": "logs/20261220032122.3594938-1-boxzxd_gmail.com.txt"
+    },
+    {
+      "id": "20261220032058.3580239-1-boxzxd@gmail.com",
+      "subject": "[PATCH] target/arm: Transition CPU power state to PSCI_ON_PENDING before async CPU_ON",
+      "author": "Xudong Zhang <boxzxd@gmail.com>",
+      "date": "Sun, 20 Dec 2026 11:20:57 +0800",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261220032058.3580239-1-boxzxd@gmail.com/",
+      "log_file": "logs/20261220032058.3580239-1-boxzxd_gmail.com.txt"
+    },
+    {
+      "id": "20261220032114.3591870-1-boxzxd@gmail.com",
+      "subject": "[PATCH] target/arm: Read MDCR_EL2.{HPMN, HPME} directly in pmu_counter_enabled()",
+      "author": "Xudong Zhang <boxzxd@gmail.com>",
+      "date": "Sun, 20 Dec 2026 11:21:14 +0800",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261220032114.3591870-1-boxzxd@gmail.com/",
+      "log_file": "logs/20261220032114.3591870-1-boxzxd_gmail.com.txt"
+    },
+    {
+      "id": "20261220073834.11619-1-agarwaljayesh03@gmail.com",
+      "subject": "[RFC PATCH] hw/arm/bcm2838: Route UART0 and mboxes interrupts to legacy controller",
+      "author": "Jayesh Agarwal <agarwaljayesh03@gmail.com>",
+      "date": "Sun, 20 Dec 2026 13:08:33 +0530",
+      "inboxes": ["qemu-arm"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261220073834.11619-1-agarwaljayesh03@gmail.com/",
+      "log_file": "logs/20261220073834.11619-1-agarwaljayesh03_gmail.com.txt"
+    },
     {
       "id": "20261220072542.22321-1-munkhuu0825@gmail.com",
       "subject": "[PATCH v2] hw/riscv/cv1800b: Fix timebase frequency to match device tree",
