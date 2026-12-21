@@ -61,7 +61,8 @@ bool has_lld_linker() noexcept {
 
 bool ensure_qemu_worktree(const RunConfig& cfg,
                           const fs::path& mirror_dir,
-                          const fs::path& worktree_dir) noexcept {
+                          const fs::path& worktree_dir,
+                          std::string& err_detail) noexcept {
     core::ProcessOptions opts;
     opts.timeout = std::chrono::seconds(600);
 
@@ -71,7 +72,8 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
             {"git", "clone", "--bare", "--depth=1", cfg.qemu_url, mirror_dir.string()},
             opts);
         if (res.spawn_failed || res.timed_out || res.exit_code != 0) {
-            sanbot::log::error("Failed to clone QEMU mirror: " + res.stderr_data);
+            err_detail = "Failed to clone QEMU mirror:\n" + res.stderr_data;
+            sanbot::log::error(err_detail);
             return false;
         }
     } else {
@@ -83,13 +85,19 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
         }
     }
 
+    // Limpia worktrees huérfanos registrados en el bare mirror (clave al restaurar caché en CI)
+    (void)core::run_process(
+        {"git", "--git-dir=" + mirror_dir.string(), "worktree", "prune"},
+        opts);
+
     if (!fs::exists(worktree_dir)) {
         sanbot::log::info("Creating clean QEMU worktree...");
         auto wt = core::run_process(
-            {"git", "--git-dir=" + mirror_dir.string(), "worktree", "add", "--detach", worktree_dir.string(), "HEAD"},
+            {"git", "--git-dir=" + mirror_dir.string(), "worktree", "add", "--force", "--detach", worktree_dir.string(), "HEAD"},
             opts);
         if (wt.spawn_failed || wt.timed_out || wt.exit_code != 0) {
-            sanbot::log::error("Failed to create QEMU worktree: " + wt.stderr_data);
+            err_detail = "Failed to create QEMU worktree:\n" + wt.stderr_data;
+            sanbot::log::error(err_detail);
             return false;
         }
     }
@@ -97,10 +105,29 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
     core::ProcessOptions wt_opts;
     wt_opts.working_dir = worktree_dir.string();
     wt_opts.timeout = std::chrono::seconds(60);
-    auto abort_res = core::run_process({"git", "am", "--abort"}, wt_opts);
+    (void)core::run_process({"git", "am", "--abort"}, wt_opts);
     auto reset_res = core::run_process({"git", "reset", "--hard", "HEAD"}, wt_opts);
     auto clean_res = core::run_process({"git", "clean", "-fdx"}, wt_opts);
-    return !reset_res.spawn_failed && reset_res.exit_code == 0 && !clean_res.spawn_failed;
+
+    // Si el worktree existente quedó corrupto, lo recreamos desde cero
+    if (reset_res.spawn_failed || reset_res.exit_code != 0 || clean_res.spawn_failed) {
+        sanbot::log::warn("Existing worktree corrupted, recreating...");
+        std::error_code ec;
+        fs::remove_all(worktree_dir, ec);
+        (void)core::run_process(
+            {"git", "--git-dir=" + mirror_dir.string(), "worktree", "prune"},
+            opts);
+        auto wt = core::run_process(
+            {"git", "--git-dir=" + mirror_dir.string(), "worktree", "add", "--force", "--detach", worktree_dir.string(), "HEAD"},
+            opts);
+        if (wt.spawn_failed || wt.timed_out || wt.exit_code != 0) {
+            err_detail = "Failed to recreate QEMU worktree:\n" + wt.stderr_data;
+            sanbot::log::error(err_detail);
+            return false;
+        }
+    }
+
+    return true;
 }
 
 }
@@ -139,9 +166,11 @@ SeriesRunOutcome run_mbox_series(
     const fs::path build_dir = root / "builds" / "asan-ubsan";
     fs::create_directories(build_dir, ec);
 
-    if (!ensure_qemu_worktree(cfg, mirror_dir, worktree_dir)) {
+    std::string wt_err;
+    if (!ensure_qemu_worktree(cfg, mirror_dir, worktree_dir, wt_err)) {
         out.status = "APPLY_FAILED";
         out.error_summary = "Failed to prepare QEMU git worktree";
+        out.raw_log_text = "Series: " + series_title + "\nStatus: APPLY_FAILED\n\n" + wt_err;
         return out;
     }
 
