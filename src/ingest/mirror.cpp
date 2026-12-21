@@ -41,7 +41,7 @@ int discover_latest_epoch(const std::string& base_url, int start_epoch) noexcept
     return current;
 }
 
-} 
+} // namespace
 
 bool sync_all_inboxes(const std::string& data_dir,
                       const std::vector<core::InboxConfig>& inboxes,
@@ -72,12 +72,12 @@ bool sync_all_inboxes(const std::string& data_dir,
         git_opts.timeout = std::chrono::seconds(120);
 
         if (!fs::exists(repo_dir)) {
-            core::log::info("Cloning shallow epoch mirror for " + inbox.name);
+            sanbot::log::info("Cloning shallow epoch mirror for " + inbox.name);
             auto clone_res = core::run_process(
                 {"git", "clone", "--bare", "--depth=25", remote_url, repo_dir.string()},
                 git_opts);
             if (clone_res.spawn_failed || clone_res.timed_out || clone_res.exit_code != 0) {
-                core::log::error("Failed to clone mirror for " + inbox.name + ": " + clone_res.stderr_data);
+                sanbot::log::error("Failed to clone mirror for " + inbox.name + ": " + clone_res.stderr_data);
                 continue;
             }
         } else {
@@ -85,7 +85,7 @@ bool sync_all_inboxes(const std::string& data_dir,
                 {"git", "--git-dir=" + repo_dir.string(), "fetch", "--depth=25", "origin", "master:master"},
                 git_opts);
             if (fetch_res.spawn_failed || fetch_res.timed_out || fetch_res.exit_code != 0) {
-                core::log::warn("Fetch failed for " + inbox.name + ": " + fetch_res.stderr_data);
+                sanbot::log::warn("Fetch failed for " + inbox.name + ": " + fetch_res.stderr_data);
                 continue;
             }
         }
@@ -97,7 +97,7 @@ bool sync_all_inboxes(const std::string& data_dir,
         const std::string new_head = trim_nl(head_res.stdout_data);
 
         if (new_head == last_commit) {
-            core::log::info(inbox.name + ": already up to date");
+            sanbot::log::info(inbox.name + ": already up to date");
             continue;
         }
 
@@ -150,15 +150,18 @@ bool sync_all_inboxes(const std::string& data_dir,
             }
         }
 
-        db.save_inbox_state(inbox.name, inbox.url, epoch, new_head);
-        core::log::info(inbox.name + ": ingested " + std::to_string(ingested_count) + " patch messages");
+        if (!db.save_inbox_state(inbox.name, inbox.url, epoch, new_head)) {
+            sanbot::log::warn("Failed to persist inbox state for " + inbox.name);
+        }
+        sanbot::log::info(inbox.name + ": ingested " + std::to_string(ingested_count) + " patch messages");
     }
 
     const int promoted = db.promote_ready_series(480);
     if (promoted > 0) {
-        core::log::info("Promoted " + std::to_string(promoted) + " series to QUEUED");
+        sanbot::log::info("Promoted " + std::to_string(promoted) + " series to QUEUED");
     }
     return true;
 }
 
-} 
+}
+
