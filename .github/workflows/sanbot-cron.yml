@@ -75,4 +75,3 @@ jobs:
           else
             echo "No new sanitizer reports to publish."
           fi
-
