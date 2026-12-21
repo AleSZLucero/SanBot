@@ -155,7 +155,9 @@ SeriesRunOutcome run_mbox_series(
         base_hash.pop_back();
     }
 
-    auto am_res = core::run_process({"git", "am", "--3way", abs_mbox.string()}, wt_opts);
+    auto am_res = core::run_process(
+        {"git", "-c", "user.name=SanBot", "-c", "user.email=sanbot@localhost", "am", "--3way", abs_mbox.string()},
+        wt_opts);
     if (am_res.spawn_failed || am_res.timed_out || am_res.exit_code != 0) {
         auto abort_res = core::run_process({"git", "am", "--abort"}, wt_opts);
         (void)abort_res;
@@ -300,4 +302,3 @@ SeriesRunOutcome run_mbox_series(
 }
 
 }
-
