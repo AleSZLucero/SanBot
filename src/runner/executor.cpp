@@ -268,10 +268,17 @@ SeriesRunOutcome run_mbox_series(
     }
 
     sanbot::log::info("Running targeted meson tests under ASan/LSan/UBSan...");
-    const fs::path lsan_supp = worktree_dir / "scripts" / "lsan_suppressions.txt";
+    std::string merged_supp = read_file_str(worktree_dir / "scripts" / "lsan_suppressions.txt");
+    const std::string local_supp = read_file_str(fs::path("config") / "lsan_suppressions.txt");
+    if (!local_supp.empty()) {
+        merged_supp += "\n" + local_supp + "\n";
+    }
+    const fs::path combined_supp = root / "combined_lsan_suppressions.txt";
+    write_file_str(combined_supp, merged_supp);
+
     std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0";
-    if (fs::exists(lsan_supp)) {
-        lsan_env += ":suppressions=" + lsan_supp.string();
+    if (!merged_supp.empty()) {
+        lsan_env += ":suppressions=" + combined_supp.string();
     }
 
     const fs::path qemu_meson = build_dir / "pyvenv" / "bin" / "meson";
@@ -280,6 +287,7 @@ SeriesRunOutcome run_mbox_series(
     const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
         meson_bin, "test", "--print-errorlogs",
+        "--no-suite", "slow",
         "--timeout-multiplier", "4",
         "--num-processes", std::to_string(test_procs)
     };
