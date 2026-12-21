@@ -30,6 +30,7 @@ extra_flags = [
 
 add_project_arguments(cpp.get_supported_arguments(extra_flags), language: 'cpp')
 
+sqlite3_dep = dependency('sqlite3', required: true)
 inc_dirs = include_directories('src')
 
 sources = files(
@@ -37,10 +38,15 @@ sources = files(
   'src/core/logger.cpp',
   'src/core/process.cpp',
   'src/core/config.cpp',
+  'src/core/db.cpp',
+  'src/ingest/mail_parser.cpp',
+  'src/ingest/mirror.cpp',
 )
 
 executable('sanbot',
   sources,
   include_directories: inc_dirs,
+  dependencies: [sqlite3_dep],
   install: true
 )
+
