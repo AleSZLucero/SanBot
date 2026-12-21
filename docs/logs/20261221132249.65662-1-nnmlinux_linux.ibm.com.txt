@@ -1,0 +1,7 @@
+Series: [PATCH v2 0/2] hw/intc: Reject XIVE TIMA accesses without a CPU
+Base: efd08ac
+Config: ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=x86_64-softmmu --extra-ldflags=-fuse-ld=lld
+Status: BUILD_FAILED
+
+ninja: error: unknown target 'test-deps'
+

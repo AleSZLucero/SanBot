@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-21T14:20:17Z",
+  "generated_at": "2026-12-21T14:28:19Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261221132249.65662-1-nnmlinux@linux.ibm.com",
+      "subject": "[PATCH v2 0/2] hw/intc: Reject XIVE TIMA accesses without a CPU",
+      "author": "Narayana Murty N <nnmlinux@linux.ibm.com>",
+      "date": "Mon, 21 Dec 2026 18:52:47 +0530",
+      "inboxes": ["qemu-devel"],
+      "status": "BUILD_FAILED",
+      "error_type": "Compilation failed under sanitizers",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221132249.65662-1-nnmlinux@linux.ibm.com/",
+      "log_file": "logs/20261221132249.65662-1-nnmlinux_linux.ibm.com.txt"
+    },
     {
       "id": "tencent_AFB17AE750CE2B77EDA3FB3AC88D324CDC06@qq.com",
       "subject": "[PATCH] contrib/plugins/cflow: Fix missing branches from address zero",
