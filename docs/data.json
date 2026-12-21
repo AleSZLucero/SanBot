@@ -1,31 +1,55 @@
 {
-  "generated_at": "2026-12-21T03:15:00Z",
-  "daemon_version": "0.1.0-alpha",
+  "generated_at": "2026-12-21T07:46:42Z",
+  "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
     {
-      "id": "202612210110.12345-1-dev@example.org",
-      "subject": "[PATCH 0/4] hw/arm: Add new peripheral controller model",
-      "author": "Developer A <dev@example.org>",
-      "date": "2026-12-21 01:10 UTC",
-      "inboxes": ["qemu-devel", "qemu-arm"],
-      "status": "SANITIZER_ERROR",
-      "error_type": "LSan: direct leak",
-      "targets": ["aarch64-softmmu"],
-      "lore_url": "https://kernel.org",
-      "log_file": "logs/202612210110-leak.txt"
+      "id": "20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com",
+      "subject": "[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().",
+      "author": "Drif Abdelmalek Mohamed Said <drifabdelmalekmohamedsaid@gmail.com>",
+      "date": "Thu,  3 Dec 2026 10:36:00 +0100",
+      "inboxes": ["qemu-trivial"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com/",
+      "log_file": "logs/20261203093600.11378-1-drifabdelmalekmohamedsaid_gmail.com.txt"
     },
     {
-      "id": "202612210045.98765-1-riscv@example.org",
-      "subject": "[PATCH v2 0/3] hw/riscv: Fix PLIC interrupt priority handling",
-      "author": "RISC-V Dev <riscv@example.org>",
-      "date": "2026-12-21 00:45 UTC",
-      "inboxes": ["qemu-riscv", "qemu-devel"],
-      "status": "PASS",
-      "error_type": null,
-      "targets": ["riscv64-softmmu"],
-      "lore_url": "https://kernel.org",
-      "log_file": "logs/202612210045-pass.txt"
+      "id": "20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com",
+      "subject": "[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards",
+      "author": "Drif Abdelmalek Mohamed Said <drifabdelmalekmohamedsaid@gmail.com>",
+      "date": "Thu,  3 Dec 2026 10:38:51 +0100",
+      "inboxes": ["qemu-trivial"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com/",
+      "log_file": "logs/20261203093851.11510-1-drifabdelmalekmohamedsaid_gmail.com.txt"
+    },
+    {
+      "id": "20261211050636.209019-1-sw@weilnetz.de",
+      "subject": "[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll",
+      "author": "Stefan Weil via <qemu-trivial@nongnu.org>",
+      "date": "Fri, 11 Dec 2026 06:06:36 +0100",
+      "inboxes": ["qemu-trivial"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261211050636.209019-1-sw@weilnetz.de/",
+      "log_file": "logs/20261211050636.209019-1-sw_weilnetz.de.txt"
+    },
+    {
+      "id": "20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net",
+      "subject": "[PATCH] gdbstub: avoid reporting stale register values",
+      "author": "Florian Albertz <git@rlnm.net>",
+      "date": "Sun, 13 Dec 2026 12:22:25 +0100",
+      "inboxes": ["qemu-trivial"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net/",
+      "log_file": "logs/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95_rlnm.net.txt"
     }
   ]
 }
