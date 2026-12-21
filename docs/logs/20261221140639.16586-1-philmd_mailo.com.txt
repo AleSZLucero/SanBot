@@ -1,0 +1,14 @@
+Series: [PATCH v2 0/7] lsi53c895 driver fixes
+Base: efd08ac
+Status: APPLY_FAILED
+
+error: sha1 information is lacking or useless (hw/scsi/lsi53c895a.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+
+Applying: hw/scsi/lsi53c895a: Do not reset SCSI bus on ISTAT0.SRST
+Patch failed at 0001 hw/scsi/lsi53c895a: Do not reset SCSI bus on ISTAT0.SRST

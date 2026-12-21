@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-21T14:31:13Z",
+  "generated_at": "2026-12-21T14:45:02Z",
   "daemon_version": "0.1.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261221140639.16586-1-philmd@mailo.com",
+      "subject": "[PATCH v2 0/7] lsi53c895 driver fixes",
+      "author": "=?UTF-8?q?Philippe=20Mathieu-Daud=C3=A9?= <philmd@mailo.com>",
+      "date": "Mon, 21 Dec 2026 15:06:31 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221140639.16586-1-philmd@mailo.com/",
+      "log_file": "logs/20261221140639.16586-1-philmd_mailo.com.txt"
+    },
+    {
+      "id": "20261221-igvm_leaks-v1-0-8602fee567ad@redhat.com",
+      "subject": "[PATCH 0/2] igvm: fix two memory leaks",
+      "author": "Luigi Leonardi <leonardi@redhat.com>",
+      "date": "Mon, 21 Dec 2026 15:41:33 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "BUILD_FAILED",
+      "error_type": "Compilation failed under sanitizers",
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261221-igvm_leaks-v1-0-8602fee567ad@redhat.com/",
+      "log_file": "logs/20261221-igvm_leaks-v1-0-8602fee567ad_redhat.com.txt"
+    },
     {
       "id": "20261221132249.65662-1-nnmlinux@linux.ibm.com",
       "subject": "[PATCH v2 0/2] hw/intc: Reject XIVE TIMA accesses without a CPU",
