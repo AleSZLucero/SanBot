@@ -141,7 +141,7 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
     return true;
 }
 
-} 
+}
 
 SeriesRunOutcome run_mbox_series(
     const std::string& mbox_path,
@@ -214,18 +214,24 @@ SeriesRunOutcome run_mbox_series(
     const std::string prev_targets = read_file_str(target_stamp);
     const bool use_lld = tool_available("ld.lld");
     const bool use_clang = tool_available("clang") && tool_available("clang++");
+    const bool use_ccache = tool_available("ccache");
 
     std::vector<std::string> cfg_argv = {
         (worktree_dir / "configure").string(),
         "--enable-asan",
         "--enable-ubsan",
         "--enable-debug",
+        "--enable-werror",
         "--disable-docs",
         "--target-list=" + target_list
     };
     if (use_clang) {
-        cfg_argv.emplace_back("--cc=clang");
-        cfg_argv.emplace_back("--cxx=clang++");
+        cfg_argv.emplace_back("--cc=" + std::string(use_ccache ? "ccache clang" : "clang"));
+        cfg_argv.emplace_back("--cxx=" + std::string(use_ccache ? "ccache clang++" : "clang++"));
+        cfg_argv.emplace_back("--enable-fuzzing");
+    } else if (use_ccache) {
+        cfg_argv.emplace_back("--cc=ccache cc");
+        cfg_argv.emplace_back("--cxx=ccache c++");
     }
     if (use_lld) {
         cfg_argv.emplace_back("--extra-ldflags=-fuse-ld=lld");
@@ -349,7 +355,8 @@ SeriesRunOutcome run_mbox_series(
         "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:exitcode=42:print_stacktrace=1:symbolize=1",
         lsan_env,
         "UBSAN_OPTIONS=halt_on_error=0:exitcode=42:print_stacktrace=1",
-        "MALLOC_PERTURB_=1"
+        "MALLOC_PERTURB_=1",
+        cfg.include_slow ? "SPEED=thorough" : "SPEED=quick"
     };
 
     auto test_res = core::run_process(test_argv, test_opts);
@@ -418,12 +425,12 @@ SeriesRunOutcome run_mbox_series(
 
     const std::string header =
         "SanBot v0.3.0 — Dynamic Sanitizer Report\n"
-        "Host:    " + arch + "\n"
-        "Series:  " + series_title + "\n"
-        "Msg-ID:  <" + message_id + ">\n"
-        "Base:    qemu.git master (" + base_hash + ")\n"
-        "Config:  " + configure_cmd_str + "\n"
-        "Tests:   " + join_strings(executed_labels, " ") + "\n"
+        "Host:    " + arch + "\n" +
+        "Series:  " + series_title + "\n" +
+        "Msg-ID:  <" + message_id + ">\n" +
+        "Base:    qemu.git master (" + base_hash + ")\n" +
+        "Config:  " + configure_cmd_str + "\n" +
+        "Tests:   " + join_strings(executed_labels, " ") + "\n" +
         "=================================================================\n\n";
 
     if (finding.detected) {
