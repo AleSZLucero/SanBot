@@ -48,13 +48,29 @@ void test_mail_parser() {
         "Subject: Re: [PATCH v3 2/5] hw/arm: fix memory leak in timer\n\n"
         "Looks good to me.\n";
     check(!sanbot::ingest::parse_patch_email(reply_mail).has_value(), "Re: replies must be ignored");
+
+    // RFC 2047: Q-encoding, adjacent encoded-word whitespace collapse, Base64, Latin-1 & RFC 2231 language tag
+    const std::string mime_patch =
+        "Message-ID: <20261222-mime@example.org>\n"
+        "From: =?utf-8?q?Oscar_Alejandro_S=C3=A1nchez?= =?utf-8?q?_Lucero?= <aleszlucero@gmail.com>\n"
+        "Subject: [PATCH] =?UTF-8*es?B?aHcvcGNpOiBmaXggbWVtb3J5?= =?ISO-8859-1?Q?_leaks_en_espa=F1ol?=\n\n"
+        "diff --git a/hw/pci/pci.c b/hw/pci/pci.c\n";
+
+    auto parsed_mime = sanbot::ingest::parse_patch_email(mime_patch);
+    check(parsed_mime.has_value(), "RFC 2047 patch email must parse");
+    if (parsed_mime) {
+        check(parsed_mime->author == "Oscar Alejandro Sánchez Lucero <aleszlucero@gmail.com>",
+              "RFC 2047 Q-encoding and adjacent whitespace collapse in From");
+        check(parsed_mime->clean_subject == "hw/pci: fix memory leaks en español",
+              "RFC 2047 Base64 + ISO-8859-1 + language tag in Subject");
+    }
 }
 
 void test_diff_router() {
     sanbot::core::SubsystemsConfig cfg;
     cfg.rules = {
         {"arm", {"hw/arm/"}, {"aarch64-softmmu"}, {"suite:unit", "suite:qtest-aarch64"}},
-        {"storage", {"hw/ide/"}, {"x86_64-softmmu", "aarch64-softmmu"}, {"suite:unit"}}
+        {"storage", {"hw/ide/", "hw/i2c/", "hw/virtio/"}, {"x86_64-softmmu", "aarch64-softmmu"}, {"suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"}}
     };
 
     auto doc_plan = sanbot::runner::build_execution_plan({"docs/README.rst"}, cfg, "x86_64");
@@ -70,18 +86,48 @@ void test_diff_router() {
     auto fallback_arm64 = sanbot::runner::build_execution_plan({"hw/unknown/foo.c"}, cfg, "aarch64");
     check(fallback_arm64.targets.size() == 1 && fallback_arm64.targets[0] == "aarch64-softmmu", "aarch64 fallback target");
 
-    const std::string fake_meson_list =
+    // Filtered list emitted by `meson test --list --no-suite slow` (excludes qos-test)
+    const std::string fast_meson_list =
         "qemu:unit / check-qdict\n"
         "qemu:qtest-x86_64 / ahci-test\n"
         "qemu:qtest-aarch64 / virt-test\n";
 
     auto ide_plan = sanbot::runner::build_execution_plan({"hw/ide/ahci.c"}, cfg, "x86_64");
-    sanbot::runner::augment_plan_with_meson_tests(ide_plan, {"hw/ide/ahci.c"}, fake_meson_list);
+    sanbot::runner::augment_plan_with_meson_tests(ide_plan, {"hw/ide/ahci.c"}, fast_meson_list);
     check(has_item(ide_plan.tests, "qtest-x86_64/ahci-test"), "must add registered x86_64 ahci-test");
     check(!has_item(ide_plan.tests, "qtest-aarch64/ahci-test"), "must not add unregistered aarch64 ahci-test");
 
-    sanbot::runner::augment_plan_with_meson_tests(arm_plan, {"hw/arm/virt.c"}, fake_meson_list);
+    auto pruned = sanbot::runner::filter_unavailable_meson_tests(ide_plan, fast_meson_list);
+    check(has_item(ide_plan.tests, "suite:unit"), "suite entries must remain after filtering");
+    check(has_item(ide_plan.tests, "qtest-x86_64/ahci-test"), "fast qtest must remain after filtering");
+    check(!has_item(ide_plan.tests, "qtest-x86_64/qos-test"), "slow qos-test must be pruned when absent");
+    check(has_item(pruned, "qtest-x86_64/qos-test") && has_item(pruned, "qtest-aarch64/qos-test"),
+          "pruned list must return excluded slow tests");
+
+    sanbot::runner::augment_plan_with_meson_tests(arm_plan, {"hw/arm/virt.c"}, fast_meson_list);
     check(!has_item(arm_plan.tests, "qtest-aarch64/virt-test"), "must not duplicate test when suite:qtest-aarch64 is already present");
+
+    // QGraph path resolution (`qos-test -l` format)
+    const std::string fake_qgraph_list =
+        "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci/virtio-blk/virtio-blk-tests/indirect\n"
+        "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci/virtio-blk/virtio-blk-tests/basic\n"
+        "/arm/npcm750-evb/npcm7xx-smbus/i2c-bus/pmbus-device/pmbus-tests/read-status\n"
+        "/arm/npcm750-evb/npcm7xx-smbus/i2c-bus/pca954x/pca9548/pca954x-tests/mux-select\n";
+
+    auto pmbus_paths = sanbot::runner::resolve_qgraph_subpaths({"hw/i2c/pmbus_core.c"}, fake_qgraph_list);
+    check(pmbus_paths.size() == 1 &&
+          pmbus_paths[0] == "/arm/npcm750-evb/npcm7xx-smbus/i2c-bus/pmbus-device",
+          "resolve_qgraph_subpaths should match pmbus-device node from pmbus_core.c");
+
+    auto pca_paths = sanbot::runner::resolve_qgraph_subpaths({"hw/i2c/i2c_mux_pca954x.c"}, fake_qgraph_list);
+    check(pca_paths.size() == 1 &&
+          pca_paths[0] == "/arm/npcm750-evb/npcm7xx-smbus/i2c-bus/pca954x",
+          "resolve_qgraph_subpaths should match pca954x node from i2c_mux_pca954x.c");
+
+    auto vblk_paths = sanbot::runner::resolve_qgraph_subpaths({"hw/block/virtio-blk.c"}, fake_qgraph_list);
+    check(vblk_paths.size() == 1 &&
+          vblk_paths[0] == "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci",
+          "resolve_qgraph_subpaths should deduplicate subtests to parent virtio-blk-pci node");
 }
 
 void test_sanitizer_parser() {
