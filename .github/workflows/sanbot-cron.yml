@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Checkout SanBot repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -43,7 +43,7 @@ jobs:
             libfdt-dev lld clang llvm ccache
 
       - name: Restore SanBot state and QEMU build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             .sanbot-data/sanbot.db
