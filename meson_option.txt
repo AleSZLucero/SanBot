@@ -1,0 +1,2 @@
+option('enable_fuzzers', type: 'boolean', value: false,
+  description: 'Build libFuzzer targets (requires Clang)')
