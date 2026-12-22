@@ -258,6 +258,15 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
         return false;
     }
 
+    auto pull_res = core::run_process(
+        {"git", "pull", "--rebase", "--autostash", "origin", "main"},
+        opts);
+    if (pull_res.exit_code != 0) {
+        sanbot::log::warn("git pull --rebase failed, aborting rebase: " + pull_res.stderr_data);
+        (void)core::run_process({"git", "rebase", "--abort"}, opts);
+        return false;
+    }
+
     auto push_res = core::run_process({"git", "push", "origin", "main"}, opts);
     if (push_res.exit_code != 0) {
         sanbot::log::warn("git push docs failed: " + push_res.stderr_data);
