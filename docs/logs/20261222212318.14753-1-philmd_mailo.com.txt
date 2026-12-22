@@ -1,0 +1,185 @@
+Series: [RFC PATCH v2 00/13] hw: Avoid DeviceState::id clashes with user-chosen IDs
+Host: x86_64
+Base: 096b068
+Config: ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=aarch64-softmmu,x86_64-softmmu,arm-softmmu,loongarch64-softmmu,mips64el-softmmu,ppc64-softmmu,s390x-softmmu,riscv64-softmmu,riscv32-softmmu --cc=ccache clang --cxx=ccache clang++ --enable-fuzzing --extra-ldflags=-fuse-ld=lld
+Status: BUILD_FAILED
+
+[4136/4546] Compiling C object tests/qtest/virtio-net-failover.p/migration_precopy-tests.c.o
+[4137/4546] Compiling C object tests/qtest/display-vga-test.p/display-vga-test.c.o
+[4138/4546] Compiling C object tests/qtest/ivshmem-test.p/ivshmem-test.c.o
+[4139/4546] Compiling C object tests/qtest/ivshmem-test.p/.._.._contrib_ivshmem-server_ivshmem-server.c.o
+[4140/4546] Compiling C object tests/qtest/hd-geo-test.p/hd-geo-test.c.o
+[4141/4546] Compiling C object tests/qtest/boot-order-test.p/boot-order-test.c.o
+[4142/4546] Compiling C object tests/qtest/dbus-display-test.p/meson-generated_.._.._.._ui_dbus-display1.c.o
+[4143/4546] Compiling C object tests/qtest/device-plug-test.p/device-plug-test.c.o
+[4144/4546] Compiling C object tests/qtest/dbus-vmstate-test.p/meson-generated_.._dbus-vmstate1.c.o
+[4145/4546] Compiling C object tests/qtest/drive_del-test.p/drive_del-test.c.o
+[4146/4546] Compiling C object tests/qtest/cpu-plug-test.p/cpu-plug-test.c.o
+[4147/4546] Compiling C object tests/qtest/dbus-vmstate-test.p/migration_migration-qmp.c.o
+[4148/4546] Compiling C object tests/qtest/dbus-display-test.p/dbus-display-test.c.o
+[4149/4546] Compiling C object tests/qtest/dbus-vmstate-test.p/migration_migration-util.c.o
+[4150/4546] Compiling C object tests/qtest/dbus-vmstate-test.p/dbus-vmstate-test.c.o
+[4151/4546] Compiling C object tests/qtest/stm32f405-timer-test.p/stm32f405-timer-test.c.o
+[4152/4546] Compiling C object tests/qtest/stm32f405-rcc-test.p/stm32f405-rcc-test.c.o
+[4153/4546] Compiling C object tests/qtest/stm32f2xx-spi-test.p/stm32f2xx-spi-test.c.o
+[4154/4546] Compiling C object tests/qtest/sse-timer-test.p/sse-timer-test.c.o
+[4155/4546] Compiling C object tests/qtest/cmsdk-apb-dualtimer-test.p/cmsdk-apb-dualtimer-test.c.o
+[4156/4546] Compiling C object tests/qtest/cmsdk-apb-timer-test.p/cmsdk-apb-timer-test.c.o
+[4157/4546] Compiling C object tests/qtest/cmsdk-apb-watchdog-test.p/cmsdk-apb-watchdog-test.c.o
+[4158/4546] Compiling C object tests/qtest/aspeed-acry-test.p/aspeed-acry-test.c.o
+[4159/4546] Compiling C object tests/qtest/aspeed_hace-test.p/aspeed_hace-test.c.o
+[4160/4546] Compiling C object tests/qtest/aspeed-sbc-test.p/aspeed-sbc-test.c.o
+[4161/4546] Compiling C object tests/qtest/aspeed_hace-test.p/aspeed-hace-utils.c.o
+[4162/4546] Compiling C object tests/qtest/aspeed_gpio-test.p/aspeed_gpio-test.c.o
+[4163/4546] Compiling C object tests/qtest/aspeed_scu-test.p/aspeed_scu-test.c.o
+[4164/4546] Compiling C object tests/qtest/aspeed_smc-test.p/aspeed-smc-utils.c.o
+[4165/4546] Compiling C object tests/qtest/aspeed_smc-test.p/aspeed_smc-test.c.o
+[4166/4546] Compiling C object tests/qtest/npcm7xx_adc-test.p/npcm7xx_adc-test.c.o
+[4167/4546] Compiling C object tests/qtest/npcm7xx_gpio-test.p/npcm7xx_gpio-test.c.o
+[4168/4546] Compiling C object tests/qtest/npcm7xx_pwm-test.p/npcm7xx_pwm-test.c.o
+[4169/4546] Compiling C object tests/qtest/npcm7xx_rng-test.p/npcm7xx_rng-test.c.o
+[4170/4546] Compiling C object tests/qtest/npcm7xx_timer-test.p/npcm7xx_timer-test.c.o
+[4171/4546] Compiling C object tests/qtest/npcm7xx_sdhci-test.p/npcm7xx_sdhci-test.c.o
+[4172/4546] Compiling C object tests/qtest/npcm7xx_watchdog_timer-test.p/npcm7xx_watchdog_timer-test.c.o
+[4173/4546] Compiling C object tests/qtest/npcm7xx_emc-test.p/npcm7xx_emc-test.c.o
+[4174/4546] Compiling C object tests/qtest/hexloader-test.p/hexloader-test.c.o
+[4175/4546] Compiling C object tests/qtest/xilinx-zynq-sdhci-test.p/xilinx-zynq-sdhci-test.c.o
+[4176/4546] Compiling C object tests/qtest/test-arm-mptimer.p/test-arm-mptimer.c.o
+[4177/4546] Compiling C object tests/qtest/npcm7xx_smbus-test.p/npcm7xx_smbus-test.c.o
+[4178/4546] Compiling C object tests/qtest/microbit-test.p/microbit-test.c.o
+[4179/4546] Compiling C object tests/qtest/stm32l4x5_exti-test.p/stm32l4x5_exti-test.c.o
+[4180/4546] Compiling C object tests/qtest/stm32l4x5_syscfg-test.p/stm32l4x5_syscfg-test.c.o
+[4181/4546] Compiling C object tests/qtest/stm32l4x5_gpio-test.p/stm32l4x5_gpio-test.c.o
+[4182/4546] Compiling C object tests/qtest/stm32l4x5_rcc-test.p/stm32l4x5_rcc-test.c.o
+[4183/4546] Compiling C object tests/qtest/stm32l4x5_usart-test.p/stm32l4x5_usart-test.c.o
+[4184/4546] Compiling C object tests/qtest/aspeed_fsi-test.p/aspeed_fsi-test.c.o
+[4185/4546] Compiling C object tests/qtest/dm163-test.p/dm163-test.c.o
+[4186/4546] Compiling C object tests/qtest/flexcan-test.p/flexcan-test.c.o
+[4187/4546] Compiling C object tests/qtest/allwinner-gpio-test.p/allwinner-gpio-test.c.o
+[4188/4546] Compiling C object tests/qtest/prom-env-test.p/prom-env-test.c.o
+[4189/4546] Compiling C object tests/qtest/pnv-xscom-test.p/pnv-xscom-test.c.o
+[4190/4546] Compiling C object tests/qtest/pnv-xive2-test.p/pnv-xive2-common.c.o
+[4191/4546] Compiling C object tests/qtest/pnv-xive2-test.p/pnv-xive2-test.c.o
+[4192/4546] Compiling C object tests/qtest/pnv-xive2-test.p/pnv-xive2-flush-sync.c.o
+[4193/4546] Compiling C object tests/qtest/pnv-xive2-test.p/pnv-xive2-nvpg_bar.c.o
+[4194/4546] Compiling C object tests/qtest/pnv-spi-seeprom-test.p/pnv-spi-seeprom-test.c.o
+[4195/4546] Compiling C object tests/qtest/pnv-host-i2c-test.p/pnv-host-i2c-test.c.o
+[4196/4546] Compiling C object tests/qtest/pnv-phb-test.p/pnv-phb-test.c.o
+[4197/4546] Compiling C object tests/qtest/rtas-test.p/rtas-test.c.o
+[4198/4546] Compiling C object tests/qtest/virtio-ccw-test.p/virtio-ccw-test.c.o
+[4199/4546] Compiling C object tests/qtest/riscv-csr-test.p/riscv-csr-test.c.o
+[4200/4546] Compiling C object tests/qtest/riscv-mip-test.p/riscv-mip-test.c.o
+[4201/4546] Compiling C object tests/qtest/k230-ddr-test.p/k230-ddr-test.c.o
+[4202/4546] Compiling C object tests/qtest/k230-wdt-test.p/k230-wdt-test.c.o
+[4203/4546] Compiling C object tests/qtest/k230-gsdma-test.p/k230-gsdma-test.c.o
+[4204/4546] Compiling C object tests/qtest/iommu-riscv-test.p/iommu-riscv-test.c.o
+[4205/4546] Compiling C object tests/qtest/k230-decomp-gzip-test.p/k230-decomp-gzip-test.c.o
+[4206/4546] Linking target subprojects/libvhost-user/link-test
+[4207/4546] Compiling C object tests/qtest/milkv-duo-test.p/milkv-duo-test.c.o
+[4208/4546] Generating trace/trace-events-all with a custom command (wrapped by meson to capture output)
+[4209/4546] Linking target contrib/plugins/libbbv.so
+[4210/4546] Linking target contrib/plugins/libcache.so
+[4211/4546] Compiling C object tests/qtest/k230-dwc-ssi-test.p/k230-dwc-ssi-test.c.o
+[4212/4546] Linking target contrib/plugins/libcflow.so
+[4213/4546] Linking target contrib/plugins/libdrcov.so
+[4214/4546] Linking target contrib/plugins/libexeclog.so
+[4215/4546] Linking target contrib/plugins/libhotblocks.so
+[4216/4546] Linking target contrib/plugins/libhotpages.so
+[4217/4546] Linking target contrib/plugins/libhowvec.so
+[4218/4546] Linking target contrib/plugins/libhwprofile.so
+[4219/4546] Linking target contrib/plugins/libips.so
+[4220/4546] Compiling C object tests/qtest/sifive-e-aon-watchdog-test.p/sifive-e-aon-watchdog-test.c.o
+[4221/4546] Linking target contrib/plugins/libstoptrigger.so
+[4222/4546] Linking target contrib/plugins/libtraps.so
+[4223/4546] Linking target contrib/plugins/libuftrace.so
+[4224/4546] Linking target contrib/plugins/liblockstep.so
+[4225/4546] Linking target contrib/plugins/libdlcall.so
+[4226/4546] Linking target contrib/plugins/libcpp.so
+[4227/4546] Linking target qemu-fuzz-aarch64
+FAILED: [code=1] qemu-fuzz-aarch64 
+clang -m64 @qemu-fuzz-aarch64.rsp
+ld.lld: error: undefined symbol: kvm_arm_pmu_set_irq
+>>> referenced by fsl-imx8mm.c:347 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mm.c:347)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mm.c.o:(fsl_imx8mm_realize)
+>>> referenced by fsl-imx8mp.c:386 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mp.c:386)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mp.c.o:(fsl_imx8mp_realize)
+>>> referenced by virt.c:2871 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2871)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_pmu_init
+>>> referenced by fsl-imx8mm.c:349 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mm.c:349)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mm.c.o:(fsl_imx8mm_realize)
+>>> referenced by fsl-imx8mp.c:388 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mp.c:388)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mp.c.o:(fsl_imx8mp_realize)
+>>> referenced by virt.c:2873 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2873)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_el2_supported
+>>> referenced by virt.c:3019 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3019)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_mte_supported
+>>> referenced by virt.c:3145 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3145)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_enable_mte
+>>> referenced by virt.c:3149 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3149)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_get_max_vm_ipa_size
+>>> referenced by virt.c:4063 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:4063)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_kvm_type)
+
+ld.lld: error: undefined symbol: kvm_arm_vgic_probe
+>>> referenced by virt.c:2714 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2714)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(finalize_gic_version)
+
+ld.lld: error: undefined symbol: kvm_arm_pvtime_init
+>>> referenced by virt.c:2876 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2876)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_post_load
+>>> referenced by machine.c:1290 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1290)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_post_load)
+
+ld.lld: error: undefined symbol: write_kvmstate_to_list
+>>> referenced by machine.c:1040 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1040)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_pre_save
+>>> referenced by machine.c:1049 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1049)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_print_register_name
+>>> referenced by machine.c:1126 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1126)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(print_register_name)
+
+ld.lld: error: undefined symbol: kvm_arm_steal_time_finalize
+>>> referenced by cpu.c:1815 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1815)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_finalize_features)
+
+ld.lld: error: undefined symbol: kvm_arm_add_vcpu_properties
+>>> referenced by cpu.c:1727 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1727)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_post_init)
+
+ld.lld: error: undefined symbol: kvm_arm_aarch32_supported
+>>> referenced by cpu.c:1403 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1403)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(aarch64_cpu_set_aarch64)
+
+ld.lld: error: undefined symbol: arm_cpu_kvm_set_irq
+>>> referenced by cpu.c:1276 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1276)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_initfn)
+
+ld.lld: error: undefined symbol: kvm_arm_reset_vcpu
+>>> referenced by cpu.c:680 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:680)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_reset_hold)
+
+ld.lld: error: undefined symbol: arm_gic_cap_kvm_probe
+>>> referenced by arm-qmp-cmds.c:56 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/arm-qmp-cmds.c:56)
+>>>               libsystem_arm.a.p/target_arm_arm-qmp-cmds.c.o:(qmp_query_gic_capabilities)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[4228/4546] Linking target qemu-system-x86_64
+[4229/4546] Linking target qemu-fuzz-x86_64
+[4230/4546] Linking target qemu-system-aarch64
+ninja: build stopped: subcommand failed.
+

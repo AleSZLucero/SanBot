@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-22T17:04:16Z",
+  "generated_at": "2026-12-22T21:58:24Z",
   "daemon_version": "0.4.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261222-ui-spice-dependency-clean-v1-1-57116fc904f6@gmail.com",
+      "subject": "[PATCH] ui: propagate Spice headers to UI consumers",
+      "author": "Vatsalpatni73 <vatsalpatni73@gmail.com>",
+      "date": "Tue, 22 Dec 2026 17:43:19 +0000",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222-ui-spice-dependency-clean-v1-1-57116fc904f6@gmail.com/",
+      "log_file": "logs/20261222-ui-spice-dependency-clean-v1-1-57116fc904f6_gmail.com.txt"
+    },
+    {
+      "id": "20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com",
+      "subject": "[PATCH 0/2] target/riscv: fix atomics-related feature advertisement",
+      "author": "Trevor Gamblin <tgamblin@baylibre.com>",
+      "date": "Tue, 22 Dec 2026 16:13:34 -0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com/",
+      "log_file": "logs/20261222-ziccamoc-v1-0-bbdd8cb24e8e_baylibre.com.txt"
+    },
+    {
+      "id": "20261222212318.14753-1-philmd@mailo.com",
+      "subject": "[RFC PATCH v2 00/13] hw: Avoid DeviceState::id clashes with user-chosen IDs",
+      "author": "Philippe Mathieu-Daudé <philmd@mailo.com>",
+      "date": "Tue, 22 Dec 2026 22:23:06 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "BUILD_FAILED",
+      "error_type": "Compilation failed under sanitizers",
+      "targets": ["aarch64-softmmu", "x86_64-softmmu", "arm-softmmu", "loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu", "riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222212318.14753-1-philmd@mailo.com/",
+      "log_file": "logs/20261222212318.14753-1-philmd_mailo.com.txt"
+    },
     {
       "id": "20261222144323.26979-1-a.munoz3327@gmail.com",
       "subject": "[PATCH] virtio-snd: check period_bytes is non-zero",
