@@ -61,3 +61,20 @@ unit_tests_exe = executable('sanbot_tests',
 )
 
 test('unit-tests', unit_tests_exe)
+
+if get_option('enable_fuzzers')
+  if cpp.get_id() != 'clang'
+    error('enable_fuzzers requires Clang (CXX=clang++)')
+  endif
+
+  fuzz_flags = ['-fsanitize=fuzzer,address,undefined', '-fno-omit-frame-pointer']
+  executable('sanbot_fuzz',
+    ['tests/fuzz_parsers.cpp'] + core_sources,
+    include_directories: inc_dirs,
+    dependencies: [sqlite3_dep],
+    cpp_args: fuzz_flags,
+    link_args: fuzz_flags,
+    install: false
+  )
+endif
+
