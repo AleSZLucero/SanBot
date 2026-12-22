@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-22T09:05:40Z",
+  "generated_at": "2026-12-22T09:37:13Z",
   "daemon_version": "0.3.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261222073321.82815-1-mohamed.mediouni@linaro.org",
+      "subject": "[PATCH] target/i386: emulate: fix translate_res_to_error_code",
+      "author": "Mohamed Mediouni <mohamed.mediouni@linaro.org>",
+      "date": "Tue, 22 Dec 2026 08:33:21 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222073321.82815-1-mohamed.mediouni@linaro.org/",
+      "log_file": "logs/20261222073321.82815-1-mohamed.mediouni_linaro.org.txt"
+    },
+    {
+      "id": "20261222070618.636228-1-armbru@redhat.com",
+      "subject": "[PATCH RFC 00/23] Road to nbd-server-add, nbd-server-remove removal",
+      "author": "Markus Armbruster <armbru@redhat.com>",
+      "date": "Tue, 22 Dec 2026 08:06:09 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222070618.636228-1-armbru@redhat.com/",
+      "log_file": "logs/20261222070618.636228-1-armbru_redhat.com.txt"
+    },
+    {
+      "id": "87zetxwuar.fsf@pond.sub.org",
+      "subject": "Assignments to DeviceState @id considered suspicious (was: [PATCH] hw/i2c: pca954x: do not overwrite DeviceState::id in realize)",
+      "author": "Markus Armbruster <armbru@pond.sub.org>",
+      "date": "Tue, 22 Dec 2026 10:15:08 +0100",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/87zetxwuar.fsf@pond.sub.org/",
+      "log_file": "logs/87zetxwuar.fsf_pond.sub.org.txt"
+    },
     {
       "id": "20261222074500.84259-1-mohamed.mediouni@linaro.org",
       "subject": "[PATCH v2] target/i386: emulate: fix translate_res_to_error_code",
