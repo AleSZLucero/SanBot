@@ -49,6 +49,13 @@ void test_mail_parser() {
         "Looks good to me.\n";
     check(!sanbot::ingest::parse_patch_email(reply_mail).has_value(), "Re: replies must be ignored");
 
+    const std::string discussion_mail =
+        "Message-ID: <87zetxwuar.fsf@pond.sub.org>\n"
+        "Subject: Assignments to DeviceState @id considered suspicious (was: [PATCH] hw/i2c: pca954x: do not overwrite DeviceState::id in realize)\n\n"
+        "Thoughts?\n";
+    check(!sanbot::ingest::parse_patch_email(discussion_mail).has_value(),
+          "Discussion threads with (was: [PATCH]) must be ignored");
+
     // RFC 2047: Q-encoding, adjacent encoded-word whitespace collapse, Base64, Latin-1 & RFC 2231 language tag
     const std::string mime_patch =
         "Message-ID: <20261222-mime@example.org>\n"
