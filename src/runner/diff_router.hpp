@@ -19,6 +19,7 @@ struct ExecutionPlan {
 
 [[nodiscard]] ExecutionPlan build_execution_plan(
     const std::vector<std::string>& changed_files,
-    const std::vector<core::SubsystemRule>& rules);
+    const core::SubsystemsConfig& config,
+    std::string_view host_arch = "");
 
 } 
