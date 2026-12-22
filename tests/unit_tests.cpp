@@ -46,16 +46,23 @@ void test_mail_parser() {
 }
 
 void test_diff_router() {
-    std::vector<sanbot::core::SubsystemRule> rules = {
+    sanbot::core::SubsystemsConfig cfg;
+    cfg.rules = {
         {"arm", {"hw/arm/"}, {"aarch64-softmmu"}, {"suite:unit"}}
     };
 
-    auto doc_plan = sanbot::runner::build_execution_plan({"docs/README.rst"}, rules);
+    auto doc_plan = sanbot::runner::build_execution_plan({"docs/README.rst"}, cfg, "x86_64");
     check(doc_plan.skip, "docs-only changes must be skipped");
 
-    auto arm_plan = sanbot::runner::build_execution_plan({"hw/arm/virt.c"}, rules);
+    auto arm_plan = sanbot::runner::build_execution_plan({"hw/arm/virt.c"}, cfg, "x86_64");
     check(!arm_plan.skip, "hw/arm/virt.c must not be skipped");
     check(arm_plan.targets.size() == 1 && arm_plan.targets[0] == "aarch64-softmmu", "arm target routing");
+
+    auto fallback_x86 = sanbot::runner::build_execution_plan({"hw/unknown/foo.c"}, cfg, "x86_64");
+    check(fallback_x86.targets.size() == 1 && fallback_x86.targets[0] == "x86_64-softmmu", "x86_64 fallback target");
+
+    auto fallback_arm64 = sanbot::runner::build_execution_plan({"hw/unknown/foo.c"}, cfg, "aarch64");
+    check(fallback_arm64.targets.size() == 1 && fallback_arm64.targets[0] == "aarch64-softmmu", "aarch64 fallback target");
 }
 
 void test_sanitizer_parser() {
@@ -91,6 +98,10 @@ void test_database_and_slug() {
 
     auto popped = db.pop_next_queued_series();
     check(popped.has_value() && popped->series_id == row.series_id, "pop_next_queued_series");
+    check(db.recover_stale_running_series(0) == 1, "recover_stale_running_series");
+
+    auto popped_again = db.pop_next_queued_series();
+    check(popped_again.has_value(), "pop recovered series");
     check(db.finish_series_run(row.series_id, "PASS", "", "x86_64-softmmu", "logs/test.txt"), "finish_series_run");
 
     const auto slug = sanbot::export_web::make_safe_log_filename("a/b@c:d");
