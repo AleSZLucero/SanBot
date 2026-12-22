@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-22T11:32:37Z",
+  "generated_at": "2026-12-22T12:21:41Z",
   "daemon_version": "0.3.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261222110135.3769238-1-richard.henderson@linaro.org",
+      "subject": "[PATCH v4 39/52] target/riscv: Merge riscv_cpu_debug_check_{break, watch}point",
+      "author": "Richard Henderson <richard.henderson@linaro.org>",
+      "date": "Tue, 22 Dec 2026 22:01:22 +1100",
+      "inboxes": ["qemu-arm", "qemu-devel", "qemu-riscv"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu", "aarch64-softmmu", "arm-softmmu", "loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu", "riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222110135.3769238-1-richard.henderson@linaro.org/",
+      "log_file": "logs/20261222110135.3769238-1-richard.henderson_linaro.org.txt"
+    },
     {
       "id": "20261222111852.22209-1-nnmlinux@linux.ibm.com",
       "subject": "[PATCH v5 0/2] ppc/spapr: Fix MSI-X shadow and BAR mmap handling during EEH PE reset",

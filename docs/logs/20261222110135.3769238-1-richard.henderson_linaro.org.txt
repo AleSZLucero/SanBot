@@ -1,0 +1,51 @@
+Series: [PATCH v4 39/52] target/riscv: Merge riscv_cpu_debug_check_{break, watch}point
+Base: 096b068
+Status: APPLY_FAILED
+
+Applying: cpu: Define BreakpointFlags type
+Applying: exec/breakpoint: Move BP declarations from hw/core/cpu.h
+Applying: exec/breakpoint: Merge watchpoint.h
+Applying: qemu/typedefs: Declare CPUBreakpoint and CPUWatchpoint globally
+Applying: hw/core/cpu: Remove exec/breakpoint.h include
+Applying: accel/tcg: Restrict cpu_handle_debug_exception to system mode
+Applying: exec/breakpoint: Add CPUBreakpoint.id
+Applying: exec/watchpoint: Add CPUWatchpoint.id
+Applying: accel/tcg: Pass CPUBreakpoint to debug_check_breakpoint
+Applying: target/arm: Split is_wp out of bp_wp_matches
+Applying: target/arm: Use bp argument in arm_debug_check_breakpoint
+Applying: target/arm: Use wp argument in arm_debug_check_watchpoint
+Applying: target/riscv: Use bp argument in riscv_cpu_debug_check_breakpoint
+Applying: target/riscv: Use bp argument in riscv_cpu_debug_check_watchpoint
+Applying: target/xtensa: Use bp argument in xtensa_debug_check_breakpoint
+Applying: cpu: Use interval-tree for CPUBreakpoint
+Applying: target/arm: Make check_watchpoint_in_range static
+Applying: gdbstub: Report actual watchpoint trigger address
+Applying: cpu: Use interval-tree for CPUWatchpoint
+Applying: exec/breakpoint: Return the new bp from cpu_breakpoint_insert
+Applying: system: Remove cpu_watchpoint_insert error return path
+Applying: exec/breakpoint: Return the new wp from cpu_watchpoint_insert
+Applying: system: Validate flags in cpu_watchpoint_insert
+Applying: cpu-common: Validate flags in cpu_breakpoint_insert
+Applying: exec/breakpoint: Add CPUWatchpoint.hitlast
+Applying: exec/breakpoint: Merge CPUBreakpoint and CPUWatchpoint
+Applying: accel/tcg: Pass watchpoint hit to debug_excp_handler
+Applying: accel/tcg: Pass breakpoint hit to debug_excp_handler
+Applying: target/arm: Use CPUBreakpoint arg in arm_debug_excp_handler
+Applying: target/i386: Improve debug_check_{break,watch}point
+Applying: target/i386: Use CPUBreakpoint arg in breakpoint_handler
+Applying: target/ppc: Use CPUBreakpoint arg in breakpoint_handler
+Applying: target/ppc: Simplify ppc_cpu_debug_check_breakpoint
+Applying: target/ppc: Simplify ppc_cpu_debug_check_watchpoint
+Applying: target/s390x: Use CPUBreakpoint arg in breakpoint_handler
+Applying: target/riscv: Move debug_mode check to trigger_common_match
+Applying: target/riscv: Simplify riscv_cpu_debug_excp_handler
+Applying: target/riscv: Set badaddr in riscv_cpu_debug_excp_handler
+Patch failed at 0038 target/riscv: Set badaddr in riscv_cpu_debug_excp_handler
+
+error: sha1 information is lacking or useless (target/riscv/tcg/cpu_helper.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
