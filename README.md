@@ -2,7 +2,7 @@
 
 # SanBot
 
-A lightweight C++20 service that tracks lore.kernel.org mailing lists (currently QEMU) and runs dynamic sanitizers on incoming patches and patch series.
+Hi :), SanBot is a lightweight C++20 service that tracks lore.kernel.org mailing lists (currently QEMU) and runs dynamic sanitizers on incoming patches and patch series.
 
 **Page:** [Modern dashboard](https://aleszlucero.github.io/SanBot/index.html) · [Plain-text log index](https://aleszlucero.github.io/SanBot/lore.html)
 
