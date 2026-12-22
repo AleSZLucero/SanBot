@@ -1,39 +1,43 @@
-name: CI
+name: SanBot Self-Sanitizer CI
 
 on:
   push:
     branches: [ main ]
-    paths-ignore:
-      - 'docs/**'
-      - '**.md'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'config/**'
+      - 'meson.build'
   pull_request:
     branches: [ main ]
 
 jobs:
-  build-and-test:
-    strategy:
-      matrix:
-        compiler: [g++, clang++]
+  sanitize-sanbot:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Install dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build g++ clang libsqlite3-dev git
+          sudo apt-get install -y --no-install-recommends \
+            build-essential meson ninja-build pkg-config libsqlite3-dev git
 
-      - name: Configure with ASan and UBSan
-        env:
-          CXX: ${{ matrix.compiler }}
-        run: meson setup build -Db_sanitize=address,undefined
-
-      - name: Build with -Werror
-        run: ninja -C build
-
-      - name: Run self-test and unit tests
+      - name: Configure & Build SanBot with ASan + UBSan
         run: |
-          ./build/sanbot --self-test
-          meson test -C build --print-errorlogs
+          meson setup build-sanitized \
+            -Db_sanitize=address,undefined \
+            -Dbuildtype=debug \
+            -Dwerror=true
+          ninja -C build-sanitized
+
+      - name: Run SanBot unit tests & self-test under sanitizers
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:print_stacktrace=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          ./build-sanitized/sanbot_tests
+          ./build-sanitized/sanbot --self-test
