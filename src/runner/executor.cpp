@@ -297,6 +297,17 @@ SeriesRunOutcome run_mbox_series(
     const fs::path qemu_meson = build_dir / "pyvenv" / "bin" / "meson";
     const std::string meson_bin = fs::exists(qemu_meson) ? qemu_meson.string() : "meson";
 
+    ExecutionPlan active_plan = plan;
+    {
+        core::ProcessOptions list_opts;
+        list_opts.working_dir = build_dir.string();
+        list_opts.timeout = std::chrono::seconds(30);
+        auto list_res = core::run_process({meson_bin, "test", "--list"}, list_opts);
+        if (!list_res.spawn_failed && !list_res.timed_out && list_res.exit_code == 0) {
+            augment_plan_with_meson_tests(active_plan, changed, list_res.stdout_data);
+        }
+    }
+
     const bool is_arm64 = (arch == "aarch64" || arch == "arm64");
     const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
@@ -311,7 +322,7 @@ SeriesRunOutcome run_mbox_series(
     test_argv.emplace_back("--num-processes");
     test_argv.push_back(std::to_string(test_procs));
 
-    for (const auto& item : plan.tests) {
+    for (const auto& item : active_plan.tests) {
         if (item == "unit/*") {
             test_argv.emplace_back("--suite");
             test_argv.emplace_back("unit");
@@ -338,13 +349,13 @@ SeriesRunOutcome run_mbox_series(
     const auto finding = parse_sanitizer_output(combined);
 
     const std::string header =
-        "SanBot v0.2.0 — Dynamic Sanitizer Report\n"
+        "SanBot v0.3.0 — Dynamic Sanitizer Report\n"
         "Host:    " + arch + "\n"
         "Series:  " + series_title + "\n"
         "Msg-ID:  <" + message_id + ">\n"
         "Base:    qemu.git master (" + base_hash + ")\n"
         "Config:  " + configure_cmd_str + "\n"
-        "Tests:   " + join_strings(plan.tests, " ") + "\n"
+        "Tests:   " + join_strings(active_plan.tests, " ") + "\n"
         "=================================================================\n\n";
 
     if (finding.detected) {
@@ -374,4 +385,4 @@ SeriesRunOutcome run_mbox_series(
     return out;
 }
 
-} 
+}
