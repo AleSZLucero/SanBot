@@ -32,4 +32,4 @@ struct SeriesRunOutcome {
     const core::SubsystemsConfig& subsys_cfg,
     const RunConfig& cfg) noexcept;
 
-} // namespace sanbot::runner
+}
