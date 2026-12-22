@@ -5,6 +5,7 @@
 #include "runner/sanitizer.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -140,7 +141,7 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
     return true;
 }
 
-} // namespace
+} 
 
 SeriesRunOutcome run_mbox_series(
     const std::string& mbox_path,
@@ -298,13 +299,20 @@ SeriesRunOutcome run_mbox_series(
     const std::string meson_bin = fs::exists(qemu_meson) ? qemu_meson.string() : "meson";
 
     ExecutionPlan active_plan = plan;
+    std::vector<std::string> pruned_tests;
     {
+        std::vector<std::string> list_argv = {meson_bin, "test", "--list"};
+        if (!cfg.include_slow) {
+            list_argv.emplace_back("--no-suite");
+            list_argv.emplace_back("slow");
+        }
         core::ProcessOptions list_opts;
         list_opts.working_dir = build_dir.string();
         list_opts.timeout = std::chrono::seconds(30);
-        auto list_res = core::run_process({meson_bin, "test", "--list"}, list_opts);
+        auto list_res = core::run_process(list_argv, list_opts);
         if (!list_res.spawn_failed && !list_res.timed_out && list_res.exit_code == 0) {
             augment_plan_with_meson_tests(active_plan, changed, list_res.stdout_data);
+            pruned_tests = filter_unavailable_meson_tests(active_plan, list_res.stdout_data);
         }
     }
 
@@ -345,7 +353,67 @@ SeriesRunOutcome run_mbox_series(
     };
 
     auto test_res = core::run_process(test_argv, test_opts);
-    const std::string combined = test_res.stdout_data + "\n" + test_res.stderr_data;
+    std::string combined = test_res.stdout_data + "\n" + test_res.stderr_data;
+    int final_exit_code = test_res.exit_code;
+    bool any_timeout = test_res.timed_out;
+    std::vector<std::string> executed_labels = active_plan.tests;
+
+    const fs::path qos_bin = build_dir / "tests" / "qtest" / "qos-test";
+    if (!cfg.include_slow && final_exit_code == 0 && !any_timeout && fs::exists(qos_bin)) {
+        auto remaining_budget = std::chrono::seconds(cfg.test_timeout_sec) -
+                                std::chrono::duration_cast<std::chrono::seconds>(test_res.duration);
+
+        for (const auto& pruned : pruned_tests) {
+            if (remaining_budget.count() < 15) break;
+
+            constexpr std::string_view qos_suffix = "/qos-test";
+            if (!std::string_view(pruned).starts_with("qtest-") ||
+                !std::string_view(pruned).ends_with(qos_suffix)) {
+                continue;
+            }
+            const std::string target_arch = pruned.substr(6, pruned.size() - 6 - qos_suffix.size());
+            const fs::path qemu_bin = build_dir / ("qemu-system-" + target_arch);
+            if (!fs::exists(qemu_bin)) continue;
+
+            core::ProcessOptions qlist_opts;
+            qlist_opts.working_dir = build_dir.string();
+            qlist_opts.timeout = std::chrono::seconds(20);
+            qlist_opts.extra_env = {"QTEST_QEMU_BINARY=" + qemu_bin.string()};
+            auto qlist_res = core::run_process({qos_bin.string(), "-l"}, qlist_opts);
+            if (qlist_res.spawn_failed || qlist_res.timed_out || qlist_res.exit_code != 0) {
+                continue;
+            }
+
+            const auto subpaths = resolve_qgraph_subpaths(changed, qlist_res.stdout_data);
+            if (subpaths.empty()) continue;
+
+            std::string g_args;
+            for (std::size_t i = 0; i < subpaths.size(); ++i) {
+                if (i > 0) g_args.push_back(' ');
+                g_args += "-p " + subpaths[i];
+            }
+
+            std::vector<std::string> qos_argv = {
+                meson_bin, "test", "--print-errorlogs",
+                "--timeout-multiplier", is_arm64 ? "6" : "4",
+                "--test-args=" + g_args,
+                pruned
+            };
+
+            core::ProcessOptions qos_opts = test_opts;
+            qos_opts.timeout = remaining_budget;
+
+            auto qos_res = core::run_process(qos_argv, qos_opts);
+            combined += "\n" + qos_res.stdout_data + "\n" + qos_res.stderr_data;
+            executed_labels.push_back(pruned + "[" + g_args + "]");
+
+            remaining_budget -= std::chrono::duration_cast<std::chrono::seconds>(qos_res.duration);
+            if (qos_res.timed_out) any_timeout = true;
+            if (qos_res.exit_code != 0) final_exit_code = qos_res.exit_code;
+            if (any_timeout || final_exit_code != 0) break;
+        }
+    }
+
     const auto finding = parse_sanitizer_output(combined);
 
     const std::string header =
@@ -355,7 +423,7 @@ SeriesRunOutcome run_mbox_series(
         "Msg-ID:  <" + message_id + ">\n"
         "Base:    qemu.git master (" + base_hash + ")\n"
         "Config:  " + configure_cmd_str + "\n"
-        "Tests:   " + join_strings(active_plan.tests, " ") + "\n"
+        "Tests:   " + join_strings(executed_labels, " ") + "\n"
         "=================================================================\n\n";
 
     if (finding.detected) {
@@ -365,14 +433,14 @@ SeriesRunOutcome run_mbox_series(
         return out;
     }
 
-    if (test_res.timed_out) {
+    if (any_timeout) {
         out.status = "TIMEOUT";
         out.error_summary = "Test suite timed out";
         out.raw_log_text = header + tail_lines(combined, 120);
         return out;
     }
 
-    if (test_res.exit_code != 0) {
+    if (final_exit_code != 0) {
         out.status = "TEST_FAILED";
         out.error_summary = "Test assertion/exit failure (no sanitizer trigger)";
         out.raw_log_text = header + tail_lines(combined, 120);
@@ -381,7 +449,7 @@ SeriesRunOutcome run_mbox_series(
 
     out.status = "PASS";
     out.raw_log_text = header + "All targeted tests passed cleanly under ASan/LSan/UBSan.\n\n" +
-                       tail_lines(test_res.stdout_data, 40);
+                       tail_lines(combined, 40);
     return out;
 }
 
