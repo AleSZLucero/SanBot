@@ -1,6 +1,8 @@
 #include "ingest/mail_parser.hpp"
 
+#include <array>
 #include <cctype>
+#include <cstdint>
 #include <cstdlib>
 #include <vector>
 
@@ -29,6 +31,179 @@ bool iequals(std::string_view a, std::string_view b) noexcept {
     return true;
 }
 
+int hex_val(char c) noexcept {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+}
+
+int b64_val(unsigned char c) noexcept {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+std::string decode_q_text(std::string_view text) {
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        if (text[i] == '_') {
+            out.push_back(' ');
+        } else if (text[i] == '=' && i + 2 < text.size()) {
+            const int hi = hex_val(text[i + 1]);
+            const int lo = hex_val(text[i + 2]);
+            if (hi >= 0 && lo >= 0) {
+                out.push_back(static_cast<char>((hi << 4) | lo));
+                i += 2;
+                continue;
+            }
+            out.push_back(text[i]);
+        } else {
+            out.push_back(text[i]);
+        }
+    }
+    return out;
+}
+
+std::string decode_b_text(std::string_view text) {
+    std::string out;
+    out.reserve((text.size() * 3) / 4);
+    std::uint32_t acc = 0;
+    int bits = 0;
+
+    for (char ch : text) {
+        if (ch == '=') break;
+        const int v = b64_val(static_cast<unsigned char>(ch));
+        if (v < 0) continue;
+        acc = (acc << 6) | static_cast<std::uint32_t>(v);
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            out.push_back(static_cast<char>((acc >> bits) & 0xFFu));
+        }
+    }
+    return out;
+}
+
+std::string decode_single_encoded_word(std::string_view word, bool& ok) {
+    ok = false;
+    if (!word.starts_with("=?") || !word.ends_with("?=") || word.size() < 8) {
+        return std::string(word);
+    }
+
+    std::string_view inner = word.substr(2, word.size() - 4);
+    const auto q1 = inner.find('?');
+    if (q1 == std::string_view::npos || q1 == 0) return std::string(word);
+
+    const auto q2 = inner.find('?', q1 + 1);
+    if (q2 == std::string_view::npos || q2 != q1 + 2) return std::string(word);
+
+    std::string_view charset = inner.substr(0, q1);
+    if (const auto star = charset.find('*'); star != std::string_view::npos) {
+        charset = charset.substr(0, star);
+    }
+    if (charset.empty()) return std::string(word);
+
+    const char enc = inner[q1 + 1];
+    const std::string_view payload = inner.substr(q2 + 1);
+
+    std::string decoded_bytes;
+    if (enc == 'Q' || enc == 'q') {
+        decoded_bytes = decode_q_text(payload);
+    } else if (enc == 'B' || enc == 'b') {
+        decoded_bytes = decode_b_text(payload);
+    } else {
+        return std::string(word);
+    }
+
+    if (iequals(charset, "ISO-8859-1") || iequals(charset, "LATIN1")) {
+        std::string utf8;
+        utf8.reserve(decoded_bytes.size() * 2);
+        for (char ch : decoded_bytes) {
+            const auto b = static_cast<unsigned char>(ch);
+            if (b < 0x80u) {
+                utf8.push_back(static_cast<char>(b));
+            } else {
+                utf8.push_back(static_cast<char>(0xC0u | (b >> 6)));
+                utf8.push_back(static_cast<char>(0x80u | (b & 0x3Fu)));
+            }
+        }
+        ok = true;
+        return utf8;
+    }
+
+    ok = true;
+    return decoded_bytes;
+}
+
+std::string decode_rfc2047(std::string_view input) {
+    std::string out;
+    out.reserve(input.size());
+
+    std::size_t pos = 0;
+    bool prev_was_encoded = false;
+    std::string pending_ws;
+
+    while (pos < input.size()) {
+        if (std::isspace(static_cast<unsigned char>(input[pos]))) {
+            pending_ws.push_back(input[pos]);
+            ++pos;
+            continue;
+        }
+
+        if (input.substr(pos).starts_with("=?")) {
+            const auto q1 = input.find('?', pos + 2);
+            const auto q2 = (q1 != std::string_view::npos) ? input.find('?', q1 + 1) : std::string_view::npos;
+            const auto end = (q2 != std::string_view::npos) ? input.find("?=", q2 + 1) : std::string_view::npos;
+
+            if (end != std::string_view::npos) {
+                const std::string_view candidate = input.substr(pos, (end + 2) - pos);
+                bool has_ws = false;
+                for (char c : candidate) {
+                    if (std::isspace(static_cast<unsigned char>(c))) {
+                        has_ws = true;
+                        break;
+                    }
+                }
+
+                if (!has_ws) {
+                    bool decoded_ok = false;
+                    std::string decoded = decode_single_encoded_word(candidate, decoded_ok);
+                    if (decoded_ok) {
+                        if (!prev_was_encoded) {
+                            out.append(pending_ws);
+                        }
+                        pending_ws.clear();
+                        out.append(decoded);
+                        prev_was_encoded = true;
+                        pos = end + 2;
+                        continue;
+                    }
+                }
+            }
+        }
+
+        out.append(pending_ws);
+        pending_ws.clear();
+        prev_was_encoded = false;
+
+        while (pos < input.size() && !std::isspace(static_cast<unsigned char>(input[pos]))) {
+            if (input.substr(pos).starts_with("=?")) {
+                break;
+            }
+            out.push_back(input[pos]);
+            ++pos;
+        }
+    }
+
+    out.append(pending_ws);
+    return out;
+}
+
 std::string strip_angle_brackets(std::string_view sv) {
     sv = trim(sv);
     if (sv.size() >= 2 && sv.front() == '<' && sv.back() == '>') {
@@ -51,7 +226,7 @@ std::vector<std::pair<std::string, std::string>> extract_headers(std::string_vie
             line.remove_suffix(1);
         }
         if (line.empty()) {
-            break; 
+            break;
         }
 
         if ((line.front() == ' ' || line.front() == '\t') && !headers.empty()) {
@@ -124,7 +299,7 @@ bool parse_bracket_tag(std::string_view tag, int& version, int& part, int& total
     return true;
 }
 
-} 
+}
 
 std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     auto headers = extract_headers(raw_rfc2822);
@@ -136,8 +311,8 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
 
     for (const auto& [k, v] : headers) {
         if (iequals(k, "Message-ID"))       message_id = strip_angle_brackets(v);
-        else if (iequals(k, "Subject"))     subject = v;
-        else if (iequals(k, "From"))        from = v;
+        else if (iequals(k, "Subject"))     subject = decode_rfc2047(v);
+        else if (iequals(k, "From"))        from = decode_rfc2047(v);
         else if (iequals(k, "Date"))        date = v;
         else if (iequals(k, "In-Reply-To")) in_reply_to = strip_angle_brackets(v);
     }
@@ -148,7 +323,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
 
     std::string_view subj_sv = trim(subject);
     if (subj_sv.size() >= 3 && iequals(subj_sv.substr(0, 3), "Re:")) {
-        return std::nullopt; 
+        return std::nullopt;
     }
 
     auto open_b = subj_sv.find('[');
