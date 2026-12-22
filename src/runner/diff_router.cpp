@@ -29,7 +29,7 @@ void push_unique(std::vector<std::string>& vec, const std::string& val) {
     }
 }
 
-}
+} // namespace
 
 std::vector<std::string> extract_changed_files(std::string_view diff_text) {
     std::vector<std::string> files;
@@ -62,7 +62,8 @@ std::vector<std::string> extract_changed_files(std::string_view diff_text) {
 
 ExecutionPlan build_execution_plan(
     const std::vector<std::string>& changed_files,
-    const std::vector<core::SubsystemRule>& rules) {
+    const core::SubsystemsConfig& config,
+    std::string_view host_arch) {
     ExecutionPlan plan;
 
     std::vector<std::string> relevant_files;
@@ -78,7 +79,7 @@ ExecutionPlan build_execution_plan(
     }
 
     for (const auto& file : relevant_files) {
-        for (const auto& rule : rules) {
+        for (const auto& rule : config.rules) {
             bool matched = false;
             for (const auto& pattern : rule.paths) {
                 if (pattern.empty() || std::string_view(file).starts_with(pattern)) {
@@ -94,11 +95,27 @@ ExecutionPlan build_execution_plan(
         }
     }
 
+    const bool is_arm64 = (host_arch == "aarch64" || host_arch == "arm64");
+
     if (plan.targets.empty()) {
-        plan.targets.emplace_back("x86_64-softmmu");
+        if (!config.default_targets.empty()) {
+            plan.targets = config.default_targets;
+        } else if (is_arm64) {
+            plan.targets.emplace_back("aarch64-softmmu");
+        } else {
+            plan.targets.emplace_back("x86_64-softmmu");
+        }
     }
+
     if (plan.tests.empty()) {
-        plan.tests.emplace_back("suite:unit");
+        if (!config.default_tests.empty()) {
+            plan.tests = config.default_tests;
+        } else {
+            plan.tests.emplace_back("suite:unit");
+            if (is_arm64) {
+                plan.tests.emplace_back("suite:qtest-aarch64");
+            }
+        }
     }
 
     return plan;
