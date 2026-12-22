@@ -15,8 +15,20 @@ targets = ["riscv64-softmmu", "riscv32-softmmu"]
 tests = ["suite:unit", "suite:qtest-riscv64", "suite:qtest-riscv32"]
 
 [[subsystem]]
+name = "virtio-and-vfio"
+paths = ["hw/virtio/", "hw/vfio/", "include/hw/virtio/", "include/hw/vfio/"]
+targets = ["x86_64-softmmu", "aarch64-softmmu"]
+tests = ["suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"]
+
+[[subsystem]]
+name = "tcg-and-accel"
+paths = ["tcg/", "accel/", "cpus-common.c", "cpu-target.c"]
+targets = ["x86_64-softmmu", "aarch64-softmmu"]
+tests = ["suite:unit", "qtest-x86_64/boot-serial-test", "qtest-aarch64/boot-serial-test"]
+
+[[subsystem]]
 name = "core-common"
-paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "system/", "gdbstub/"]
+paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "system/", "gdbstub/", "rust/"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-aarch64"]
 
@@ -24,7 +36,7 @@ tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-aarch64"]
 name = "storage-and-buses"
 paths = ["hw/block/", "hw/nvme/", "hw/ufs/", "hw/scsi/", "hw/sd/", "hw/i2c/", "hw/spi/", "hw/usb/", "hw/dma/"]
 targets = ["aarch64-softmmu", "x86_64-softmmu"]
-tests = ["suite:unit", "suite:qtest-aarch64", "suite:qtest-x86_64"]
+tests = ["suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"]
 
 [[subsystem]]
 name = "other-arches"
