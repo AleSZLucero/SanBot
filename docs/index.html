@@ -7,37 +7,36 @@
   <style>
     :root { --bg: #121212; --card: #000000; --border: #262626; --text: #e5e5e5; --muted: #8a8a8a; --accent: #58a6ff; --qemu: #ff6600; --red: #f85149; --green: #3fb950; --yellow: #d29922; }
     * { box-sizing: border-box; }
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 20px 16px; font-size: 13px; line-height: 1.45; }
-    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
-    h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
-    .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.85rem; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--bg); color: var(--text); max-width: 1080px; margin: 0 auto; padding: 24px 16px; font-size: 13px; line-height: 1.45; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+    .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.88rem; }
     .nav a:hover { text-decoration: underline; }
-    .stats { display: flex; gap: 14px; font-size: 0.82rem; margin-top: 6px; flex-wrap: wrap; }
+    .stats { display: flex; gap: 14px; font-size: 0.82rem; margin-top: 8px; flex-wrap: wrap; }
     .stat-btn { background: none; border: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
     .stat-btn:hover { text-decoration: underline; color: var(--text); }
     .stat-btn.active { text-decoration: underline; color: #fff; font-weight: 700; }
     .stat-btn b.ok { color: var(--green); }
     .stat-btn b.err { color: var(--red); }
     .stat-btn b.warn { color: var(--yellow); }
-    .controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 0; font-family: inherit; font-size: 0.85rem; }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 2px; font-family: inherit; font-size: 0.85rem; }
     select:focus, input:focus { outline: none; border-color: var(--qemu); }
-    #list { border-top: 1px solid var(--border); }
-    .row { border-bottom: 1px solid var(--border); padding: 10px 6px; transition: background-color 0.1s ease; }
-    .row:hover { background: #181818; }
-    .row-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-    .subject { font-weight: 600; font-size: 0.95rem; color: #fff; }
-    .badge { font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
-    .badge.err  { color: var(--red); }
-    .badge.ok   { color: var(--green); }
-    .badge.warn { color: var(--yellow); }
-    .badge.skip { color: var(--muted); }
-    .meta { color: var(--muted); font-size: 0.8rem; margin: 3px 0 5px; }
-    .tags { display: inline; }
-    .tag { color: var(--muted); font-size: 0.78rem; margin-right: 6px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 14px 16px; margin-bottom: 10px; transition: border-color 0.15s ease; }
+    .card:hover { border-color: #444c56; }
+    .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .subject { font-weight: 600; font-size: 0.98rem; color: #fff; }
+    .badge { padding: 2px 8px; border-radius: 2px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; background: #141414; border: 1px solid #333; }
+    .badge.err  { color: var(--red); border-color: var(--red); }
+    .badge.ok   { color: var(--green); border-color: var(--green); }
+    .badge.warn { color: var(--yellow); border-color: var(--yellow); }
+    .badge.skip { color: var(--muted); border-color: #3a3a3a; }
+    .meta { color: var(--muted); font-size: 0.82rem; margin: 7px 0 9px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag { background: #121212; border: 1px solid #262626; padding: 2px 6px; border-radius: 2px; font-size: 0.78rem; color: #c9d1d9; }
     .tag.target { color: #79c0ff; }
-    .actions { font-size: 0.8rem; color: var(--muted); }
-    .actions a { color: var(--accent); text-decoration: none; margin-right: 12px; }
+    .actions { font-size: 0.82rem; color: var(--muted); }
+    .actions a { color: var(--accent); text-decoration: none; margin-right: 16px; }
     .actions a:hover { text-decoration: underline; }
     .actions code { color: #b0b0b0; user-select: all; }
   </style>
@@ -45,8 +44,8 @@
 <body>
   <header>
     <div>
-      <h1>sanbot <span style="color:var(--qemu);">::</span> qemu dynamic sanitizer ci</h1>
-      <div id="updated" style="color:var(--muted);font-size:0.8rem;margin-top:3px;"></div>
+      <h1>SanBot <span style="color:var(--qemu);">::</span> QEMU Sanitizer CI</h1>
+      <div id="updated" style="color:var(--muted);font-size:0.8rem;margin-top:4px;"></div>
       <div id="stats" class="stats"></div>
     </div>
     <div class="nav">
@@ -68,7 +67,7 @@
       <option value="SKIPPED">SKIPPED</option>
       <option value="PASS">PASS</option>
     </select>
-    <input id="searchBox" type="text" placeholder="grep subject or author..." style="flex:1;min-width:200px;">
+    <input id="searchBox" type="text" placeholder="Filter subject or author..." style="flex:1;min-width:200px;">
   </div>
 
   <div id="list"></div>
@@ -78,7 +77,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let allSeries = [];
 
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(data => {
-  document.getElementById('updated').textContent = `updated ${data.generated_at} · daemon ${data.daemon_version}`;
+  document.getElementById('updated').textContent = `Last update: ${data.generated_at} (${data.daemon_version})`;
   const sel = document.getElementById('inboxFilter');
   data.inboxes.forEach(ib => {
     const o = document.createElement('option');
@@ -133,18 +132,15 @@ function render() {
     (s.subject.toLowerCase().includes(q) || s.author.toLowerCase().includes(q))
   );
   document.getElementById('list').innerHTML = filtered.map(s => {
-    const label = s.error_type ? `[${s.status}: ${s.error_type}]` : `[${s.status}]`;
-    return `<div class="row">
-      <div class="row-top">
+    return `<div class="card">
+      <div class="card-top">
         <div class="subject">${esc(s.subject)}</div>
-        <span class="badge ${badgeClass(s.status)}">${esc(label)}</span>
+        <span class="badge ${badgeClass(s.status)}">${esc(s.error_type || s.status)}</span>
       </div>
-      <div class="meta">
-        ${esc(s.author)} · ${esc(s.date)} ·
-        <span class="tags">
-          ${s.inboxes.map(i => `<span class="tag">[${esc(i)}]</span>`).join('')}
-          ${s.targets.map(t => `<span class="tag target">${esc(t)}</span>`).join('')}
-        </span>
+      <div class="meta">${esc(s.author)} · ${esc(s.date)}</div>
+      <div class="tags">
+        ${s.inboxes.map(i => `<span class="tag">${esc(i)}</span>`).join('')}
+        ${s.targets.map(t => `<span class="tag target">${esc(t)}</span>`).join('')}
       </div>
       <div class="actions">
         ${s.log_file ? `<a href="${esc(s.log_file)}">[raw log]</a>` : ''}
@@ -152,7 +148,7 @@ function render() {
         <span>repro: <code>b4 am ${esc(s.id)}</code></span>
       </div>
     </div>`;
-  }).join('') || '<p style="color:var(--muted);padding:12px 0;">No matching patch series.</p>';
+  }).join('') || '<p style="color:var(--muted);">No matching patch series.</p>';
 }
 </script>
 </body>
