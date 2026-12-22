@@ -1,0 +1,14 @@
+Series: [PATCH 0/9] Add QSPI NOR boot to Atlantis machine
+Base: 7126e44
+Status: APPLY_FAILED
+
+Applying: hw/ssi/dwc_ssi: Add support for varying frame width
+Patch failed at 0001 hw/ssi/dwc_ssi: Add support for varying frame width
+
+error: sha1 information is lacking or useless (hw/ssi/dwc_ssi.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
