@@ -22,6 +22,15 @@ Many patch series posted to `qemu-devel` and subsystem lists (`qemu-arm`, `qemu-
 
 `SanBot` automates dynamic sanitizer verification continuously against `qemu.git` `master` and publishes permanent, reproducible plain-text logs for maintainers and contributors.
 
+## Bugs caught in the wild
+
+* **pca954x DeviceState::id memory leak & tree-wide audit:** While running ARM qtests under ASan/LSan on an incoming patch series, SanBot flagged a [13-byte leak in qdev_device_add_from_qdict](https://aleszlucero.github.io/SanBot/logs/20261221093009.906084-1-shubhamachary56821_gmail.com.txt). Tracing that stacktrace uncovered that pca954x_realize() unconditionally overwrote DeviceState::id ("pca954x[...]"), leading to a [fix and a broader qemu-devel discussion](https://lore.kernel.org/all/CAHDi9to23FmjgpFRoRztBEiZE7UTEmOERz0pbAjBOxytqBNGtg@mail.gmail.com/T/#u) on suspicious DeviceState::id assignments across the tree.
+
+## Current infrastructure limits :(
+
+SanBot currently runs on free GitHub Actions runners (2 vCPUs, 6-hour job timeout, no persistent build/ccache storage across cycles), limiting execution to 2 series per run and preventing continuous `--include-slow` or TSan coverage.
+
+
 ## Architecture reading guide
 
 Follow the data through these six directories:
