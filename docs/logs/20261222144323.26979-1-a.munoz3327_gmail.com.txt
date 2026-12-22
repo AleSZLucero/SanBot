@@ -1,0 +1,185 @@
+Series: [PATCH] virtio-snd: check period_bytes is non-zero
+Host: x86_64
+Base: 096b068
+Config: ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=aarch64-softmmu,arm-softmmu,x86_64-softmmu --cc=ccache clang --cxx=ccache clang++ --enable-fuzzing --extra-ldflags=-fuse-ld=lld
+Status: BUILD_FAILED
+
+[3617/3911] Linking target contrib/plugins/libtraps.so
+[3618/3911] Linking target contrib/plugins/libuftrace.so
+[3619/3911] Linking target contrib/plugins/liblockstep.so
+[3620/3911] Linking target contrib/plugins/libdlcall.so
+[3621/3911] Linking target contrib/plugins/libcpp.so
+[3622/3911] Linking target qemu-fuzz-arm
+FAILED: [code=1] qemu-fuzz-arm 
+clang -m64 @qemu-fuzz-arm.rsp
+ld.lld: error: undefined symbol: kvm_arm_el2_supported
+>>> referenced by virt.c:3014 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3014)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_mte_supported
+>>> referenced by virt.c:3140 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3140)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_enable_mte
+>>> referenced by virt.c:3144 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3144)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_get_max_vm_ipa_size
+>>> referenced by virt.c:4058 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:4058)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_kvm_type)
+
+ld.lld: error: undefined symbol: kvm_arm_vgic_probe
+>>> referenced by virt.c:2709 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2709)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(finalize_gic_version)
+
+ld.lld: error: undefined symbol: kvm_arm_pmu_set_irq
+>>> referenced by virt.c:2866 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2866)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_pmu_init
+>>> referenced by virt.c:2868 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2868)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_pvtime_init
+>>> referenced by virt.c:2871 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2871)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: a64_translate_init
+>>> referenced by translate.c:81 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/tcg/translate.c:81)
+>>>               libsystem_arm.a.p/target_arm_tcg_translate.c.o:(arm_translate_init)
+
+ld.lld: error: undefined symbol: gen_a64_update_pc
+>>> referenced by translate.c:1068 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/tcg/translate.c:1068)
+>>>               libsystem_arm.a.p/target_arm_tcg_translate.c.o:(gen_exception_insn_el_v)
+>>> referenced by translate.c:1088 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/tcg/translate.c:1088)
+>>>               libsystem_arm.a.p/target_arm_tcg_translate.c.o:(gen_exception_insn)
+
+ld.lld: error: undefined symbol: aarch64_translate_code
+>>> referenced by translate.c:7001 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/tcg/translate.c:7001)
+>>>               libsystem_arm.a.p/target_arm_tcg_translate.c.o:(arm_translate_code)
+
+ld.lld: error: undefined symbol: aarch64_max_v8_tcg_initfn
+>>> referenced by cpu-max-v8.c
+>>>               libsystem_arm.a.p/target_arm_tcg_cpu-max-v8.c.o:(cpu_max_v8_register_type.max_v8)
+
+ld.lld: error: undefined symbol: aarch64_host_initfn
+>>> referenced by cpu-max.c:105 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu-max.c:105)
+>>>               libsystem_arm.a.p/target_arm_cpu-max.c.o:(cpu_max_initfn)
+
+ld.lld: error: undefined symbol: aarch64_max_v9_tcg_initfn
+>>> referenced by cpu-max.c:113 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu-max.c:113)
+>>>               libsystem_arm.a.p/target_arm_cpu-max.c.o:(cpu_max_initfn)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_post_load
+>>> referenced by machine.c:1290 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1290)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_post_load)
+
+ld.lld: error: undefined symbol: write_kvmstate_to_list
+>>> referenced by machine.c:1040 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1040)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_pre_save
+>>> referenced by machine.c:1049 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1049)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_print_register_name
+>>> referenced by machine.c:1126 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1126)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(print_register_name)
+
+ld.lld: error: undefined symbol: aarch64_cpu_sve_finalize
+>>> referenced by cpu.c:1789 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1789)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_finalize_features)
+
+ld.lld: error: undefined symbol: aarch64_cpu_sme_finalize
+>>> referenced by cpu.c:1795 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1795)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_finalize_features)
+
+ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[3623/3911] Linking target qemu-fuzz-aarch64
+FAILED: [code=1] qemu-fuzz-aarch64 
+clang -m64 @qemu-fuzz-aarch64.rsp
+ld.lld: error: undefined symbol: kvm_arm_pmu_set_irq
+>>> referenced by fsl-imx8mp.c:386 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mp.c:386)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mp.c.o:(fsl_imx8mp_realize)
+>>> referenced by fsl-imx8mm.c:347 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mm.c:347)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mm.c.o:(fsl_imx8mm_realize)
+>>> referenced by virt.c:2866 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2866)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_pmu_init
+>>> referenced by fsl-imx8mp.c:388 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mp.c:388)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mp.c.o:(fsl_imx8mp_realize)
+>>> referenced by fsl-imx8mm.c:349 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/fsl-imx8mm.c:349)
+>>>               libsystem_arm.a.p/hw_arm_fsl-imx8mm.c.o:(fsl_imx8mm_realize)
+>>> referenced by virt.c:2868 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2868)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_el2_supported
+>>> referenced by virt.c:3014 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3014)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_mte_supported
+>>> referenced by virt.c:3140 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3140)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_enable_mte
+>>> referenced by virt.c:3144 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:3144)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(machvirt_init)
+
+ld.lld: error: undefined symbol: kvm_arm_get_max_vm_ipa_size
+>>> referenced by virt.c:4058 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:4058)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_kvm_type)
+
+ld.lld: error: undefined symbol: kvm_arm_vgic_probe
+>>> referenced by virt.c:2709 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2709)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(finalize_gic_version)
+
+ld.lld: error: undefined symbol: kvm_arm_pvtime_init
+>>> referenced by virt.c:2871 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/hw/arm/virt.c:2871)
+>>>               libsystem_arm.a.p/hw_arm_virt.c.o:(virt_post_cpus_gic_realized)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_post_load
+>>> referenced by machine.c:1290 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1290)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_post_load)
+
+ld.lld: error: undefined symbol: write_kvmstate_to_list
+>>> referenced by machine.c:1040 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1040)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_arm_cpu_pre_save
+>>> referenced by machine.c:1049 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1049)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(cpu_pre_save)
+
+ld.lld: error: undefined symbol: kvm_print_register_name
+>>> referenced by machine.c:1126 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/machine.c:1126)
+>>>               libsystem_arm.a.p/target_arm_machine.c.o:(print_register_name)
+
+ld.lld: error: undefined symbol: arm_gic_cap_kvm_probe
+>>> referenced by arm-qmp-cmds.c:56 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/arm-qmp-cmds.c:56)
+>>>               libsystem_arm.a.p/target_arm_arm-qmp-cmds.c.o:(qmp_query_gic_capabilities)
+
+ld.lld: error: undefined symbol: kvm_arm_steal_time_finalize
+>>> referenced by cpu.c:1815 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1815)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_finalize_features)
+
+ld.lld: error: undefined symbol: kvm_arm_add_vcpu_properties
+>>> referenced by cpu.c:1727 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1727)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_post_init)
+
+ld.lld: error: undefined symbol: kvm_arm_aarch32_supported
+>>> referenced by cpu.c:1403 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1403)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(aarch64_cpu_set_aarch64)
+
+ld.lld: error: undefined symbol: arm_cpu_kvm_set_irq
+>>> referenced by cpu.c:1276 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:1276)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_initfn)
+
+ld.lld: error: undefined symbol: kvm_arm_reset_vcpu
+>>> referenced by cpu.c:680 (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/../../worktree-run/target/arm/cpu.c:680)
+>>>               libsystem_arm.a.p/target_arm_cpu.c.o:(arm_cpu_reset_hold)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+[3624/3911] Linking target qemu-system-arm
+[3625/3911] Linking target qemu-system-aarch64
+ninja: build stopped: subcommand failed.
+
