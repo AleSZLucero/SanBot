@@ -50,7 +50,7 @@ std::vector<std::string> split_csv(const std::string& csv) {
     return out;
 }
 
-} 
+}
 
 Database::~Database() noexcept {
     close();
@@ -368,6 +368,26 @@ std::optional<QueuedSeries> Database::pop_next_queued_series() noexcept {
     return item;
 }
 
+int Database::recover_stale_running_series(std::int64_t max_age_sec) noexcept {
+    const auto cutoff = unix_now() - max_age_sec;
+    const char* sql = R"SQL(
+        UPDATE series
+        SET status = 'QUEUED', updated_at = ?1
+        WHERE status = 'RUNNING' AND updated_at <= ?2;
+    )SQL";
+    sqlite3_stmt* raw = nullptr;
+    if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) != SQLITE_OK) {
+        return -1;
+    }
+    StmtGuard guard(raw);
+    sqlite3_bind_int64(raw, 1, unix_now());
+    sqlite3_bind_int64(raw, 2, cutoff);
+    if (sqlite3_step(raw) != SQLITE_DONE) {
+        return -1;
+    }
+    return sqlite3_changes(db_);
+}
+
 bool Database::finish_series_run(std::string_view series_id,
                                  std::string_view status,
                                  std::string_view error_summary,
@@ -432,4 +452,4 @@ std::vector<CompletedSeriesRecord> Database::fetch_recent_series(int limit) noex
     return results;
 }
 
-} 
+}
