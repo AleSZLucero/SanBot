@@ -1,0 +1,15 @@
+Series: [PATCH v3 0/2] hw/riscv/iommu: Fix MSI debug translation
+Base: 7126e44
+Status: APPLY_FAILED
+
+Applying: hw/riscv/iommu: Extract MSI PTE fetching
+Applying: hw/riscv/iommu: Fix MSI translation for debug requests
+Patch failed at 0002 hw/riscv/iommu: Fix MSI translation for debug requests
+
+error: sha1 information is lacking or useless (hw/riscv/riscv-iommu.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"

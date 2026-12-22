@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-22T02:13:10Z",
-  "daemon_version": "0.1.0",
+  "generated_at": "2026-12-22T03:58:33Z",
+  "daemon_version": "0.2.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261222035501.394486-1-fritchleybohrer@gmail.com",
+      "subject": "[PATCH v3 0/2] hw/riscv/iommu: Fix MSI debug translation",
+      "author": "Zephyr Li <fritchleybohrer@gmail.com>",
+      "date": "Tue, 22 Dec 2026 11:54:59 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222035501.394486-1-fritchleybohrer@gmail.com/",
+      "log_file": "logs/20261222035501.394486-1-fritchleybohrer_gmail.com.txt"
+    },
     {
       "id": "20261222012301.201324-1-portias@oss.tenstorrent.com",
       "subject": "[PATCH 0/9] Add QSPI NOR boot to Atlantis machine",
