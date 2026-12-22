@@ -70,6 +70,7 @@ public:
     [[nodiscard]] int count_series_by_status(std::string_view status) noexcept;
 
     [[nodiscard]] std::optional<QueuedSeries> pop_next_queued_series() noexcept;
+    [[nodiscard]] int recover_stale_running_series(std::int64_t max_age_sec = 3600) noexcept;
 
     [[nodiscard]] bool finish_series_run(std::string_view series_id,
                                          std::string_view status,
