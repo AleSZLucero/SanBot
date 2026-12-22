@@ -6,61 +6,69 @@
   <title>SanBot — QEMU Dynamic Sanitizer Dashboard</title>
   <style>
     :root { --bg: #121212; --card: #000000; --border: #262626; --text: #e5e5e5; --muted: #8a8a8a; --accent: #58a6ff; --qemu: #ff6600; --red: #f85149; --green: #3fb950; --yellow: #d29922; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace; background: var(--bg); color: var(--text); max-width: 1050px; margin: 0 auto; padding: 24px 16px; }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-    h1 { margin: 0; font-size: 1.4rem; }
-    .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.9rem; }
+    * { box-sizing: border-box; }
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background: var(--bg); color: var(--text); max-width: 1120px; margin: 0 auto; padding: 20px 16px; font-size: 13px; line-height: 1.45; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.85rem; }
     .nav a:hover { text-decoration: underline; }
-    .stats { display: flex; gap: 12px; font-size: 0.8rem; margin-top: 6px; flex-wrap: wrap; }
-    .stats span { color: var(--muted); }
-    .stats b.ok { color: var(--green); }
-    .stats b.err { color: var(--red); }
-    .stats b.warn { color: var(--yellow); }
-    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 4px; font-family: inherit; }
+    .stats { display: flex; gap: 14px; font-size: 0.82rem; margin-top: 6px; flex-wrap: wrap; }
+    .stat-btn { background: none; border: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
+    .stat-btn:hover { text-decoration: underline; color: var(--text); }
+    .stat-btn.active { text-decoration: underline; color: #fff; font-weight: 700; }
+    .stat-btn b.ok { color: var(--green); }
+    .stat-btn b.err { color: var(--red); }
+    .stat-btn b.warn { color: var(--yellow); }
+    .controls { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 0; font-family: inherit; font-size: 0.85rem; }
     select:focus, input:focus { outline: none; border-color: var(--qemu); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 12px; transition: border-color 0.15s ease; }
-    .card:hover { border-color: #444c56; }
-    .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-    .subject { font-weight: 600; font-size: 1.05rem; color: #fff; }
-    .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: bold; white-space: nowrap; }
-    .badge.err  { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid var(--red); }
-    .badge.ok   { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid var(--green); }
-    .badge.warn { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
-    .badge.skip { background: rgba(138,138,138,0.15); color: var(--muted); border: 1px solid #444; }
-    .meta { color: var(--muted); font-size: 0.85rem; margin: 8px 0; }
-    .tag { background: #161b22; border: 1px solid #262b33; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
-    .actions a { color: var(--accent); text-decoration: none; font-size: 0.88rem; margin-right: 16px; }
+    #list { border-top: 1px solid var(--border); }
+    .row { border-bottom: 1px solid var(--border); padding: 10px 6px; transition: background-color 0.1s ease; }
+    .row:hover { background: #181818; }
+    .row-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .subject { font-weight: 600; font-size: 0.95rem; color: #fff; }
+    .badge { font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .badge.err  { color: var(--red); }
+    .badge.ok   { color: var(--green); }
+    .badge.warn { color: var(--yellow); }
+    .badge.skip { color: var(--muted); }
+    .meta { color: var(--muted); font-size: 0.8rem; margin: 3px 0 5px; }
+    .tags { display: inline; }
+    .tag { color: var(--muted); font-size: 0.78rem; margin-right: 6px; }
+    .tag.target { color: #79c0ff; }
+    .actions { font-size: 0.8rem; color: var(--muted); }
+    .actions a { color: var(--accent); text-decoration: none; margin-right: 12px; }
     .actions a:hover { text-decoration: underline; }
+    .actions code { color: #b0b0b0; user-select: all; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>SanBot <span style="color:var(--qemu);font-weight:600;">// QEMU Sanitizer CI</span></h1>
-      <div id="updated" style="color:var(--muted);font-size:0.82rem;margin-top:4px;"></div>
+      <h1>sanbot <span style="color:var(--qemu);">::</span> qemu dynamic sanitizer ci</h1>
+      <div id="updated" style="color:var(--muted);font-size:0.8rem;margin-top:3px;"></div>
       <div id="stats" class="stats"></div>
     </div>
     <div class="nav">
-      <a href="lore.html">[lore/plain view]</a>
+      <a href="lore.html">[plain view]</a>
       <a href="data.json">[data.json]</a>
-      <a href="https://github.com/AleSZLucero/SanBot">[GitHub]</a>
+      <a href="https://github.com/AleSZLucero/SanBot">[source]</a>
     </div>
   </header>
 
   <div class="controls">
-    <select id="inboxFilter"><option value="ALL">All inboxes</option></select>
+    <select id="inboxFilter"><option value="ALL">inbox: all</option></select>
     <select id="statusFilter">
-      <option value="ALL">All statuses</option>
-      <option value="SANITIZER_ERROR">Sanitizer Errors</option>
-      <option value="TEST_FAILED">Test Failed</option>
-      <option value="BUILD_FAILED">Build Failed</option>
-      <option value="APPLY_FAILED">Apply / Setup Failed</option>
-      <option value="TIMEOUT">Timed Out</option>
-      <option value="SKIPPED">Skipped</option>
-      <option value="PASS">Passed</option>
+      <option value="ALL">status: all</option>
+      <option value="SANITIZER_ERROR">SANITIZER_ERROR</option>
+      <option value="TEST_FAILED">TEST_FAILED</option>
+      <option value="BUILD_FAILED">BUILD_FAILED</option>
+      <option value="APPLY_FAILED">APPLY_FAILED</option>
+      <option value="TIMEOUT">TIMEOUT</option>
+      <option value="SKIPPED">SKIPPED</option>
+      <option value="PASS">PASS</option>
     </select>
-    <input id="searchBox" type="text" placeholder="Filter subject or author..." style="flex:1;min-width:200px;">
+    <input id="searchBox" type="text" placeholder="grep subject or author..." style="flex:1;min-width:200px;">
   </div>
 
   <div id="list"></div>
@@ -70,28 +78,38 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let allSeries = [];
 
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(data => {
-  document.getElementById('updated').textContent = `Last update: ${data.generated_at} (${data.daemon_version})`;
+  document.getElementById('updated').textContent = `updated ${data.generated_at} · daemon ${data.daemon_version}`;
   const sel = document.getElementById('inboxFilter');
   data.inboxes.forEach(ib => {
     const o = document.createElement('option');
-    o.value = ib; o.textContent = ib; sel.appendChild(o);
+    o.value = ib; o.textContent = `inbox: ${ib}`; sel.appendChild(o);
   });
   allSeries = data.series;
   updateStats();
   render();
 });
 
+function setStatusFilter(val) {
+  document.getElementById('statusFilter').value = val;
+  updateStats();
+  render();
+}
+
 function updateStats() {
+  const cur = document.getElementById('statusFilter').value;
   const counts = { PASS: 0, SANITIZER_ERROR: 0, TEST_FAILED: 0, APPLY_FAILED: 0, BUILD_FAILED: 0, TIMEOUT: 0, SKIPPED: 0 };
   allSeries.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
-  const failed = counts.TEST_FAILED + counts.APPLY_FAILED + counts.BUILD_FAILED;
+  const btn = (val, label, num, cls = '') =>
+    `<button class="stat-btn ${cur === val ? 'active' : ''}" onclick="setStatusFilter('${val}')">${label}: <b class="${cls}">${num}</b></button>`;
+
   document.getElementById('stats').innerHTML =
-    `<span>Total: <b>${allSeries.length}</b></span>` +
-    `<span>Pass: <b class="ok">${counts.PASS}</b></span>` +
-    `<span>Sanitizer: <b class="err">${counts.SANITIZER_ERROR}</b></span>` +
-    `<span>Failed: <b class="err">${failed}</b></span>` +
-    `<span>Timeout: <b class="warn">${counts.TIMEOUT}</b></span>` +
-    `<span>Skipped: <b>${counts.SKIPPED}</b></span>`;
+    btn('ALL', 'total', allSeries.length) +
+    btn('PASS', 'pass', counts.PASS, 'ok') +
+    btn('SANITIZER_ERROR', 'sanitizer', counts.SANITIZER_ERROR, 'err') +
+    btn('TEST_FAILED', 'test_fail', counts.TEST_FAILED, 'err') +
+    btn('APPLY_FAILED', 'apply_fail', counts.APPLY_FAILED, 'err') +
+    btn('TIMEOUT', 'timeout', counts.TIMEOUT, 'warn') +
+    btn('SKIPPED', 'skipped', counts.SKIPPED);
 }
 
 function badgeClass(status) {
@@ -101,7 +119,9 @@ function badgeClass(status) {
   return 'err';
 }
 
-['inboxFilter', 'statusFilter', 'searchBox'].forEach(id => document.getElementById(id).addEventListener('input', render));
+['inboxFilter', 'statusFilter', 'searchBox'].forEach(id =>
+  document.getElementById(id).addEventListener('input', () => { updateStats(); render(); })
+);
 
 function render() {
   const ib = document.getElementById('inboxFilter').value;
@@ -113,23 +133,26 @@ function render() {
     (s.subject.toLowerCase().includes(q) || s.author.toLowerCase().includes(q))
   );
   document.getElementById('list').innerHTML = filtered.map(s => {
-    return `<div class="card">
-      <div class="card-top">
+    const label = s.error_type ? `[${s.status}: ${s.error_type}]` : `[${s.status}]`;
+    return `<div class="row">
+      <div class="row-top">
         <div class="subject">${esc(s.subject)}</div>
-        <span class="badge ${badgeClass(s.status)}">${esc(s.error_type || s.status)}</span>
+        <span class="badge ${badgeClass(s.status)}">${esc(label)}</span>
       </div>
-      <div class="meta">${esc(s.author)} · ${esc(s.date)}</div>
-      <div style="margin-bottom:10px;">
-        ${s.inboxes.map(i => `<span class="tag">${esc(i)}</span>`).join('')}
-        ${s.targets.map(t => `<span class="tag" style="color:#79c0ff;">${esc(t)}</span>`).join('')}
+      <div class="meta">
+        ${esc(s.author)} · ${esc(s.date)} ·
+        <span class="tags">
+          ${s.inboxes.map(i => `<span class="tag">[${esc(i)}]</span>`).join('')}
+          ${s.targets.map(t => `<span class="tag target">${esc(t)}</span>`).join('')}
+        </span>
       </div>
       <div class="actions">
-        ${s.log_file ? `<a href="${esc(s.log_file)}"> Raw Sanitizer Log</a>` : ''}
-        <a href="${esc(s.lore_url)}" target="_blank" rel="noopener"> lore.kernel.org Thread</a>
-        <span style="color:var(--muted);font-size:0.82rem;"><code>b4 am ${esc(s.id)}</code></span>
+        ${s.log_file ? `<a href="${esc(s.log_file)}">[raw log]</a>` : ''}
+        <a href="${esc(s.lore_url)}" target="_blank" rel="noopener">[lore thread]</a>
+        <span>repro: <code>b4 am ${esc(s.id)}</code></span>
       </div>
     </div>`;
-  }).join('') || '<p style="color:var(--muted);">No matching patch series.</p>';
+  }).join('') || '<p style="color:var(--muted);padding:12px 0;">No matching patch series.</p>';
 }
 </script>
 </body>
