@@ -20,7 +20,7 @@
 
 namespace {
 
-constexpr std::string_view kVersion = "0.1.0";
+constexpr std::string_view kVersion = "0.2.0";
 std::atomic<bool> g_stop_requested{false};
 
 extern "C" void handle_shutdown_signal(int) noexcept {
@@ -40,6 +40,7 @@ void print_usage(const char* prog) noexcept {
         "  --max-series <N>     Max series to execute per cycle (default: 2)\n"
         "  --poll-sec <N>       Daemon sleep interval in seconds (default: 300)\n"
         "  --push               Automatically git commit and push docs/ updates\n"
+        "  --include-slow       Include Meson 'slow' test suite (recommended on dedicated VPS)\n"
         "  --mbox <file>        Run sanitizers on a local .mbx patch series\n"
         "  --jobs <N>           Parallel build jobs for ninja (default: 2)\n"
         "  --self-test          Verify configuration files and POSIX process runner\n"
@@ -58,7 +59,7 @@ std::string join_csv(const std::vector<std::string>& items) {
 }
 
 void process_queued_series(sanbot::core::Database& db,
-                           const std::vector<sanbot::core::SubsystemRule>& subsystems,
+                           const sanbot::core::SubsystemsConfig& subsys_cfg,
                            const sanbot::runner::RunConfig& rcfg,
                            const std::string& docs_dir,
                            int max_series) noexcept {
@@ -93,7 +94,7 @@ void process_queued_series(sanbot::core::Database& db,
         }
 
         auto outcome = sanbot::runner::run_mbox_series(
-            mbox_out.string(), next->subject, next->series_id, subsystems, rcfg);
+            mbox_out.string(), next->subject, next->series_id, subsys_cfg, rcfg);
 
         std::string rel_log;
         if (!outcome.raw_log_text.empty()) {
@@ -129,6 +130,7 @@ int main(int argc, char** argv) {
     bool run_once = false;
     bool daemon_mode = false;
     bool auto_push = false;
+    bool include_slow = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
@@ -141,11 +143,12 @@ int main(int argc, char** argv) {
                          static_cast<int>(kVersion.size()), kVersion.data());
             return 0;
         }
-        if (arg == "--self-test") { self_test = true; continue; }
-        if (arg == "--sync")      { do_sync = true; continue; }
-        if (arg == "--run-once")  { run_once = true; continue; }
-        if (arg == "--daemon")    { daemon_mode = true; continue; }
-        if (arg == "--push")      { auto_push = true; continue; }
+        if (arg == "--self-test")    { self_test = true; continue; }
+        if (arg == "--sync")         { do_sync = true; continue; }
+        if (arg == "--run-once")     { run_once = true; continue; }
+        if (arg == "--daemon")       { daemon_mode = true; continue; }
+        if (arg == "--push")         { auto_push = true; continue; }
+        if (arg == "--include-slow") { include_slow = true; continue; }
         if (arg == "--config-dir" && i + 1 < argc) { config_dir = argv[++i]; continue; }
         if (arg == "--data-dir" && i + 1 < argc)   { data_dir = argv[++i]; continue; }
         if (arg == "--docs-dir" && i + 1 < argc)   { docs_dir = argv[++i]; continue; }
@@ -159,14 +162,16 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    const std::string host_arch = sanbot::core::detect_host_arch();
+
     auto inboxes = sanbot::core::load_inboxes(config_dir + "/inboxes.toml");
     if (!inboxes) {
         sanbot::log::error("Failed to load inboxes configuration");
         return 1;
     }
 
-    auto subsystems = sanbot::core::load_subsystems(config_dir + "/subsystems.toml");
-    if (!subsystems) {
+    auto subsys_cfg = sanbot::core::load_subsystems(config_dir + "/subsystems.toml");
+    if (!subsys_cfg) {
         sanbot::log::error("Failed to load subsystems configuration");
         return 1;
     }
@@ -179,9 +184,10 @@ int main(int argc, char** argv) {
             return 1;
         }
         std::fprintf(stdout,
-                     "OK: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
+                     "OK [host=%s]: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
+                     host_arch.c_str(),
                      inboxes->size(),
-                     subsystems->size(),
+                     subsys_cfg->rules.size(),
                      static_cast<long long>(res.duration.count()),
                      res.stdout_data.c_str());
         return 0;
@@ -189,11 +195,14 @@ int main(int argc, char** argv) {
 
     if (!mbox_file.empty()) {
         sanbot::runner::RunConfig rcfg;
+        rcfg.config_dir = config_dir;
         rcfg.data_dir = data_dir;
+        rcfg.host_arch = host_arch;
         rcfg.jobs = jobs;
+        rcfg.include_slow = include_slow;
 
         auto outcome = sanbot::runner::run_mbox_series(
-            mbox_file, mbox_file, "local-mbox", *subsystems, rcfg);
+            mbox_file, mbox_file, "local-mbox", *subsys_cfg, rcfg);
 
         std::fprintf(stdout, "Result: %s", outcome.status.c_str());
         if (!outcome.error_summary.empty()) {
@@ -220,6 +229,11 @@ int main(int argc, char** argv) {
             return 1;
         }
 
+        const int recovered = db.recover_stale_running_series(3600);
+        if (recovered > 0) {
+            sanbot::log::warn("Recovered " + std::to_string(recovered) + " stale RUNNING series back to QUEUED");
+        }
+
         if (do_sync && !run_once && !daemon_mode) {
             if (!sanbot::ingest::sync_all_inboxes(data_dir, *inboxes, db)) {
                 sanbot::log::error("Inbox synchronization encountered errors");
@@ -232,13 +246,16 @@ int main(int argc, char** argv) {
         }
 
         sanbot::runner::RunConfig rcfg;
+        rcfg.config_dir = config_dir;
         rcfg.data_dir = data_dir;
+        rcfg.host_arch = host_arch;
         rcfg.jobs = jobs;
+        rcfg.include_slow = include_slow;
 
         do {
-            sanbot::log::info("Starting SanBot cycle...");
+            sanbot::log::info("Starting SanBot cycle on host=" + host_arch + "...");
             (void)sanbot::ingest::sync_all_inboxes(data_dir, *inboxes, db);
-            process_queued_series(db, *subsystems, rcfg, docs_dir, max_series);
+            process_queued_series(db, *subsys_cfg, rcfg, docs_dir, max_series);
 
             if (!sanbot::export_web::export_static_site(docs_dir, kVersion, *inboxes, db)) {
                 sanbot::log::warn("Failed to export static web files");
@@ -260,4 +277,3 @@ int main(int argc, char** argv) {
     print_usage(argv[0]);
     return 0;
 }
-
