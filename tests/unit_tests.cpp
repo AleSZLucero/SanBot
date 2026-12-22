@@ -5,6 +5,7 @@
 #include "runner/diff_router.hpp"
 #include "runner/sanitizer.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -18,6 +19,10 @@ void check(bool cond, const char* msg) noexcept {
         std::fprintf(stderr, "[FAIL] %s\n", msg);
         ++g_failures;
     }
+}
+
+bool has_item(const std::vector<std::string>& vec, const std::string& val) noexcept {
+    return std::find(vec.begin(), vec.end(), val) != vec.end();
 }
 
 void test_mail_parser() {
@@ -48,7 +53,8 @@ void test_mail_parser() {
 void test_diff_router() {
     sanbot::core::SubsystemsConfig cfg;
     cfg.rules = {
-        {"arm", {"hw/arm/"}, {"aarch64-softmmu"}, {"suite:unit"}}
+        {"arm", {"hw/arm/"}, {"aarch64-softmmu"}, {"suite:unit", "suite:qtest-aarch64"}},
+        {"storage", {"hw/ide/"}, {"x86_64-softmmu", "aarch64-softmmu"}, {"suite:unit"}}
     };
 
     auto doc_plan = sanbot::runner::build_execution_plan({"docs/README.rst"}, cfg, "x86_64");
@@ -63,6 +69,19 @@ void test_diff_router() {
 
     auto fallback_arm64 = sanbot::runner::build_execution_plan({"hw/unknown/foo.c"}, cfg, "aarch64");
     check(fallback_arm64.targets.size() == 1 && fallback_arm64.targets[0] == "aarch64-softmmu", "aarch64 fallback target");
+
+    const std::string fake_meson_list =
+        "qemu:unit / check-qdict\n"
+        "qemu:qtest-x86_64 / ahci-test\n"
+        "qemu:qtest-aarch64 / virt-test\n";
+
+    auto ide_plan = sanbot::runner::build_execution_plan({"hw/ide/ahci.c"}, cfg, "x86_64");
+    sanbot::runner::augment_plan_with_meson_tests(ide_plan, {"hw/ide/ahci.c"}, fake_meson_list);
+    check(has_item(ide_plan.tests, "qtest-x86_64/ahci-test"), "must add registered x86_64 ahci-test");
+    check(!has_item(ide_plan.tests, "qtest-aarch64/ahci-test"), "must not add unregistered aarch64 ahci-test");
+
+    sanbot::runner::augment_plan_with_meson_tests(arm_plan, {"hw/arm/virt.c"}, fake_meson_list);
+    check(!has_item(arm_plan.tests, "qtest-aarch64/virt-test"), "must not duplicate test when suite:qtest-aarch64 is already present");
 }
 
 void test_sanitizer_parser() {
