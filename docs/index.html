@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SanBot — QEMU Dynamic Sanitizer Dashboard</title>
   <style>
-    :root { --bg: #121212; --card: #000000; --border: #262626; --text: #e5e5e5; --muted: #8a8a8a; --accent: #58a6ff; --qemu: #ff6600; --red: #f85149; --green: #3fb950; }
+    :root { --bg: #121212; --card: #000000; --border: #262626; --text: #e5e5e5; --muted: #8a8a8a; --accent: #58a6ff; --qemu: #ff6600; --red: #f85149; --green: #3fb950; --yellow: #d29922; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace; background: var(--bg); color: var(--text); max-width: 1050px; margin: 0 auto; padding: 24px 16px; }
     header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
     h1 { margin: 0; font-size: 1.4rem; }
     .nav a { color: var(--accent); text-decoration: none; margin-left: 14px; font-size: 0.9rem; }
     .nav a:hover { text-decoration: underline; }
+    .stats { display: flex; gap: 12px; font-size: 0.8rem; margin-top: 6px; flex-wrap: wrap; }
+    .stats span { color: var(--muted); }
+    .stats b.ok { color: var(--green); }
+    .stats b.err { color: var(--red); }
+    .stats b.warn { color: var(--yellow); }
     .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
     select, input { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 4px; font-family: inherit; }
     select:focus, input:focus { outline: none; border-color: var(--qemu); }
@@ -19,8 +24,10 @@
     .card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
     .subject { font-weight: 600; font-size: 1.05rem; color: #fff; }
     .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: bold; white-space: nowrap; }
-    .badge.err { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid var(--red); }
-    .badge.ok  { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid var(--green); }
+    .badge.err  { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid var(--red); }
+    .badge.ok   { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid var(--green); }
+    .badge.warn { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+    .badge.skip { background: rgba(138,138,138,0.15); color: var(--muted); border: 1px solid #444; }
     .meta { color: var(--muted); font-size: 0.85rem; margin: 8px 0; }
     .tag { background: #161b22; border: 1px solid #262b33; padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; margin-right: 6px; }
     .actions a { color: var(--accent); text-decoration: none; font-size: 0.88rem; margin-right: 16px; }
@@ -32,6 +39,7 @@
     <div>
       <h1>SanBot <span style="color:var(--qemu);font-weight:600;">// QEMU Sanitizer CI</span></h1>
       <div id="updated" style="color:var(--muted);font-size:0.82rem;margin-top:4px;"></div>
+      <div id="stats" class="stats"></div>
     </div>
     <div class="nav">
       <a href="lore.html">[lore/plain view]</a>
@@ -45,7 +53,11 @@
     <select id="statusFilter">
       <option value="ALL">All statuses</option>
       <option value="SANITIZER_ERROR">Sanitizer Errors</option>
+      <option value="TEST_FAILED">Test Failed</option>
+      <option value="BUILD_FAILED">Build Failed</option>
       <option value="APPLY_FAILED">Apply / Setup Failed</option>
+      <option value="TIMEOUT">Timed Out</option>
+      <option value="SKIPPED">Skipped</option>
       <option value="PASS">Passed</option>
     </select>
     <input id="searchBox" type="text" placeholder="Filter subject or author..." style="flex:1;min-width:200px;">
@@ -65,8 +77,29 @@ fetch('data.json?t=' + Date.now()).then(r => r.json()).then(data => {
     o.value = ib; o.textContent = ib; sel.appendChild(o);
   });
   allSeries = data.series;
+  updateStats();
   render();
 });
+
+function updateStats() {
+  const counts = { PASS: 0, SANITIZER_ERROR: 0, TEST_FAILED: 0, APPLY_FAILED: 0, BUILD_FAILED: 0, TIMEOUT: 0, SKIPPED: 0 };
+  allSeries.forEach(s => { counts[s.status] = (counts[s.status] || 0) + 1; });
+  const failed = counts.TEST_FAILED + counts.APPLY_FAILED + counts.BUILD_FAILED;
+  document.getElementById('stats').innerHTML =
+    `<span>Total: <b>${allSeries.length}</b></span>` +
+    `<span>Pass: <b class="ok">${counts.PASS}</b></span>` +
+    `<span>Sanitizer: <b class="err">${counts.SANITIZER_ERROR}</b></span>` +
+    `<span>Failed: <b class="err">${failed}</b></span>` +
+    `<span>Timeout: <b class="warn">${counts.TIMEOUT}</b></span>` +
+    `<span>Skipped: <b>${counts.SKIPPED}</b></span>`;
+}
+
+function badgeClass(status) {
+  if (status === 'PASS') return 'ok';
+  if (status === 'SKIPPED') return 'skip';
+  if (status === 'TIMEOUT') return 'warn';
+  return 'err';
+}
 
 ['inboxFilter', 'statusFilter', 'searchBox'].forEach(id => document.getElementById(id).addEventListener('input', render));
 
@@ -80,11 +113,10 @@ function render() {
     (s.subject.toLowerCase().includes(q) || s.author.toLowerCase().includes(q))
   );
   document.getElementById('list').innerHTML = filtered.map(s => {
-    const isErr = s.status !== 'PASS';
     return `<div class="card">
       <div class="card-top">
         <div class="subject">${esc(s.subject)}</div>
-        <span class="badge ${isErr ? 'err' : 'ok'}">${esc(s.error_type || s.status)}</span>
+        <span class="badge ${badgeClass(s.status)}">${esc(s.error_type || s.status)}</span>
       </div>
       <div class="meta">${esc(s.author)} · ${esc(s.date)}</div>
       <div style="margin-bottom:10px;">
