@@ -1,8 +1,11 @@
 #include "runner/diff_router.hpp"
 
 #include <algorithm>
+#include <filesystem>
 
 namespace sanbot::runner {
+
+namespace fs = std::filesystem;
 
 namespace {
 
@@ -27,6 +30,29 @@ void push_unique(std::vector<std::string>& vec, const std::string& val) {
     if (std::find(vec.begin(), vec.end(), val) == vec.end()) {
         vec.push_back(val);
     }
+}
+
+std::string_view trim_ws(std::string_view sv) noexcept {
+    while (!sv.empty() && (sv.front() == ' ' || sv.front() == '\t' || sv.front() == '\r')) {
+        sv.remove_prefix(1);
+    }
+    while (!sv.empty() && (sv.back() == ' ' || sv.back() == '\t' || sv.back() == '\r')) {
+        sv.remove_suffix(1);
+    }
+    return sv;
+}
+
+std::string normalize_meson_test_entry(std::string_view line) {
+    line = trim_ws(line);
+    if (line.starts_with("qemu:")) {
+        line.remove_prefix(5);
+    }
+    std::string out;
+    out.reserve(line.size());
+    for (char c : line) {
+        if (c != ' ') out.push_back(c);
+    }
+    return out;
 }
 
 } // namespace
@@ -119,6 +145,59 @@ ExecutionPlan build_execution_plan(
     }
 
     return plan;
+}
+
+void augment_plan_with_meson_tests(
+    ExecutionPlan& plan,
+    const std::vector<std::string>& changed_files,
+    std::string_view meson_test_list_output) {
+    if (meson_test_list_output.empty()) return;
+
+    std::vector<std::string> registered;
+    std::size_t pos = 0;
+    while (pos < meson_test_list_output.size()) {
+        std::size_t eol = meson_test_list_output.find('\n', pos);
+        std::string_view line = (eol == std::string_view::npos)
+                                    ? meson_test_list_output.substr(pos)
+                                    : meson_test_list_output.substr(pos, eol - pos);
+        std::string norm = normalize_meson_test_entry(line);
+        if (!norm.empty()) {
+            registered.push_back(std::move(norm));
+        }
+        if (eol == std::string_view::npos) break;
+        pos = eol + 1;
+    }
+    if (registered.empty()) return;
+
+    std::vector<std::string> stems;
+    for (const auto& f : changed_files) {
+        if (is_ignorable_file(f)) continue;
+        const fs::path p(f);
+        const std::string stem = p.stem().string();
+        if (stem.size() >= 3 && stem != "core" && stem != "common" && stem != "util") {
+            push_unique(stems, stem);
+        }
+    }
+    if (stems.empty()) return;
+
+    for (const auto& target : plan.targets) {
+        constexpr std::string_view suffix = "-softmmu";
+        if (!target.ends_with(suffix)) continue;
+        const std::string prefix = "qtest-" + std::string(target.substr(0, target.size() - suffix.size()));
+        if (std::find(plan.tests.begin(), plan.tests.end(), "suite:" + prefix) != plan.tests.end()) {
+            continue;
+        }
+
+        for (const auto& stem : stems) {
+            const std::string c1 = prefix + "/" + stem + "-test";
+            const std::string c2 = prefix + "/" + stem;
+            for (const auto& cand : {c1, c2}) {
+                if (std::find(registered.begin(), registered.end(), cand) != registered.end()) {
+                    push_unique(plan.tests, cand);
+                }
+            }
+        }
+    }
 }
 
 }
