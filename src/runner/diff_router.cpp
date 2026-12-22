@@ -55,7 +55,56 @@ std::string normalize_meson_test_entry(std::string_view line) {
     return out;
 }
 
-} // namespace
+std::vector<std::string> parse_registered_tests(std::string_view meson_test_list_output) {
+    std::vector<std::string> registered;
+    std::size_t pos = 0;
+    while (pos < meson_test_list_output.size()) {
+        std::size_t eol = meson_test_list_output.find('\n', pos);
+        std::string_view line = (eol == std::string_view::npos)
+                                    ? meson_test_list_output.substr(pos)
+                                    : meson_test_list_output.substr(pos, eol - pos);
+        std::string norm = normalize_meson_test_entry(line);
+        if (!norm.empty()) {
+            registered.push_back(std::move(norm));
+        }
+        if (eol == std::string_view::npos) break;
+        pos = eol + 1;
+    }
+    return registered;
+}
+
+std::vector<std::string> extract_device_tokens(const std::vector<std::string>& changed_files) {
+    std::vector<std::string> tokens;
+    for (const auto& f : changed_files) {
+        if (is_ignorable_file(f)) continue;
+        const fs::path p(f);
+        std::string stem = p.stem().string();
+        if (stem.size() < 3 || stem == "core" || stem == "common" || stem == "util") {
+            continue;
+        }
+        push_unique(tokens, stem);
+
+        std::string norm = stem;
+        for (char& c : norm) {
+            if (c == '_') c = '-';
+        }
+        push_unique(tokens, norm);
+
+        for (std::string_view suf : {"-core", "-common", "-pci", "-mmio", "-sysbus"}) {
+            if (norm.size() > suf.size() + 2 && std::string_view(norm).ends_with(suf)) {
+                push_unique(tokens, norm.substr(0, norm.size() - suf.size()));
+            }
+        }
+        for (std::string_view pre : {"i2c-mux-", "pci-", "virtio-"}) {
+            if (norm.size() > pre.size() + 2 && std::string_view(norm).starts_with(pre)) {
+                push_unique(tokens, norm.substr(pre.size()));
+            }
+        }
+    }
+    return tokens;
+}
+
+} 
 
 std::vector<std::string> extract_changed_files(std::string_view diff_text) {
     std::vector<std::string> files;
@@ -153,31 +202,10 @@ void augment_plan_with_meson_tests(
     std::string_view meson_test_list_output) {
     if (meson_test_list_output.empty()) return;
 
-    std::vector<std::string> registered;
-    std::size_t pos = 0;
-    while (pos < meson_test_list_output.size()) {
-        std::size_t eol = meson_test_list_output.find('\n', pos);
-        std::string_view line = (eol == std::string_view::npos)
-                                    ? meson_test_list_output.substr(pos)
-                                    : meson_test_list_output.substr(pos, eol - pos);
-        std::string norm = normalize_meson_test_entry(line);
-        if (!norm.empty()) {
-            registered.push_back(std::move(norm));
-        }
-        if (eol == std::string_view::npos) break;
-        pos = eol + 1;
-    }
+    const auto registered = parse_registered_tests(meson_test_list_output);
     if (registered.empty()) return;
 
-    std::vector<std::string> stems;
-    for (const auto& f : changed_files) {
-        if (is_ignorable_file(f)) continue;
-        const fs::path p(f);
-        const std::string stem = p.stem().string();
-        if (stem.size() >= 3 && stem != "core" && stem != "common" && stem != "util") {
-            push_unique(stems, stem);
-        }
-    }
+    const auto stems = extract_device_tokens(changed_files);
     if (stems.empty()) return;
 
     for (const auto& target : plan.targets) {
@@ -200,4 +228,78 @@ void augment_plan_with_meson_tests(
     }
 }
 
+std::vector<std::string> filter_unavailable_meson_tests(
+    ExecutionPlan& plan,
+    std::string_view active_meson_test_list_output) {
+    std::vector<std::string> pruned;
+    if (active_meson_test_list_output.empty()) {
+        return pruned;
+    }
+
+    const auto registered = parse_registered_tests(active_meson_test_list_output);
+    if (registered.empty()) {
+        return pruned;
+    }
+
+    std::vector<std::string> kept;
+    kept.reserve(plan.tests.size());
+
+    for (const auto& item : plan.tests) {
+        if (item == "unit/*" || std::string_view(item).starts_with("suite:")) {
+            kept.push_back(item);
+            continue;
+        }
+        if (std::find(registered.begin(), registered.end(), item) != registered.end()) {
+            kept.push_back(item);
+        } else {
+            pruned.push_back(item);
+        }
+    }
+
+    plan.tests = std::move(kept);
+    return pruned;
 }
+
+std::vector<std::string> resolve_qgraph_subpaths(
+    const std::vector<std::string>& changed_files,
+    std::string_view qos_list_output) {
+    std::vector<std::string> matched_paths;
+    if (qos_list_output.empty()) return matched_paths;
+
+    const auto tokens = extract_device_tokens(changed_files);
+    if (tokens.empty()) return matched_paths;
+
+    std::size_t pos = 0;
+    while (pos < qos_list_output.size()) {
+        std::size_t eol = qos_list_output.find('\n', pos);
+        std::string_view line = (eol == std::string_view::npos)
+                                    ? qos_list_output.substr(pos)
+                                    : qos_list_output.substr(pos, eol - pos);
+        line = trim_ws(line);
+
+        if (line.starts_with('/')) {
+            for (const auto& tok : tokens) {
+                const std::string needle = "/" + tok;
+                const auto hit = line.find(needle);
+                if (hit != std::string_view::npos) {
+                    const auto next_slash = line.find('/', hit + 1);
+                    std::string_view subpath = (next_slash == std::string_view::npos)
+                                                   ? line
+                                                   : line.substr(0, next_slash);
+                    push_unique(matched_paths, std::string(subpath));
+                    break;
+                }
+            }
+        }
+
+        if (eol == std::string_view::npos) break;
+        pos = eol + 1;
+    }
+
+    if (matched_paths.size() > 8) {
+        matched_paths.resize(8);
+    }
+    return matched_paths;
+}
+
+} 
