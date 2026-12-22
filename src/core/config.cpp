@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <string_view>
+#include <sys/utsname.h>
 
 namespace sanbot::core {
 
@@ -50,6 +51,20 @@ std::vector<std::string> parse_string_array(std::string_view sv) {
 
 }
 
+std::string detect_host_arch() noexcept {
+    struct utsname uts{};
+    if (::uname(&uts) == 0 && uts.machine[0] != '\0') {
+        return std::string(uts.machine);
+    }
+#if defined(__aarch64__)
+    return "aarch64";
+#elif defined(__x86_64__)
+    return "x86_64";
+#else
+    return "unknown";
+#endif
+}
+
 std::optional<std::vector<InboxConfig>> load_inboxes(const std::string& path) noexcept {
     std::ifstream file(path);
     if (!file.is_open()) return std::nullopt;
@@ -77,32 +92,51 @@ std::optional<std::vector<InboxConfig>> load_inboxes(const std::string& path) no
     return list;
 }
 
-std::optional<std::vector<SubsystemRule>> load_subsystems(const std::string& path) noexcept {
+std::optional<SubsystemsConfig> load_subsystems(const std::string& path) noexcept {
     std::ifstream file(path);
     if (!file.is_open()) return std::nullopt;
 
-    std::vector<SubsystemRule> rules;
+    enum class Section {
+        None,
+        Defaults,
+        Subsystem
+    };
+
+    SubsystemsConfig cfg;
+    Section current = Section::None;
     std::string line;
+
     while (std::getline(file, line)) {
         auto sv = trim(line);
         if (sv.empty() || sv.front() == '#') continue;
-        if (sv == "[[subsystem]]") {
-            rules.emplace_back();
+
+        if (sv == "[defaults]") {
+            current = Section::Defaults;
             continue;
         }
-        if (rules.empty()) continue;
+        if (sv == "[[subsystem]]") {
+            current = Section::Subsystem;
+            cfg.rules.emplace_back();
+            continue;
+        }
+        if (current == Section::None) continue;
 
         auto eq = sv.find('=');
         if (eq == std::string_view::npos) continue;
         auto key = trim(sv.substr(0, eq));
         auto val = trim(sv.substr(eq + 1));
 
-        if (key == "name")         rules.back().name = unquote(val);
-        else if (key == "paths")   rules.back().paths = parse_string_array(val);
-        else if (key == "targets") rules.back().targets = parse_string_array(val);
-        else if (key == "tests")   rules.back().tests = parse_string_array(val);
+        if (current == Section::Defaults) {
+            if (key == "targets")      cfg.default_targets = parse_string_array(val);
+            else if (key == "tests")   cfg.default_tests = parse_string_array(val);
+        } else if (current == Section::Subsystem && !cfg.rules.empty()) {
+            if (key == "name")         cfg.rules.back().name = unquote(val);
+            else if (key == "paths")   cfg.rules.back().paths = parse_string_array(val);
+            else if (key == "targets") cfg.rules.back().targets = parse_string_array(val);
+            else if (key == "tests")   cfg.rules.back().tests = parse_string_array(val);
+        }
     }
-    return rules;
+    return cfg;
 }
 
-} 
+}
