@@ -83,7 +83,7 @@ echo ""
 echo "========================================================================"
 echo "ACTION REQUIRED: Add this SSH public key as a GitHub Deploy Key"
 echo "with 'Allow write access' enabled:"
-echo "  https://github.com"
+echo "  https://github.com/AleSZLucero/SanBot/settings/keys"
 echo ""
 cat "${KEY_FILE}.pub"
 echo "========================================================================"
@@ -105,7 +105,7 @@ else
 fi
 
 sudo -u "${SERVICE_USER}" git -C "${INSTALL_DIR}" config user.name "SanBot"
-sudo -u "${SERVICE_USER}" git -C "${INSTALL_DIR}" config user.email "sanbot@github.com"
+sudo -u "${SERVICE_USER}" git -C "${INSTALL_DIR}" config user.email "AleSZLucero@github.com"
 
 mkdir -p "${INSTALL_DIR}/docs/logs" "${INSTALL_DIR}/.sanbot-data"
 chown -R "${SERVICE_USER}:${SERVICE_USER}" "${INSTALL_DIR}/docs" "${INSTALL_DIR}/.sanbot-data"
