@@ -22,4 +22,9 @@ struct ExecutionPlan {
     const core::SubsystemsConfig& config,
     std::string_view host_arch = "");
 
-} 
+void augment_plan_with_meson_tests(
+    ExecutionPlan& plan,
+    const std::vector<std::string>& changed_files,
+    std::string_view meson_test_list_output);
+
+}
