@@ -27,4 +27,12 @@ void augment_plan_with_meson_tests(
     const std::vector<std::string>& changed_files,
     std::string_view meson_test_list_output);
 
+[[nodiscard]] std::vector<std::string> filter_unavailable_meson_tests(
+    ExecutionPlan& plan,
+    std::string_view active_meson_test_list_output);
+
+[[nodiscard]] std::vector<std::string> resolve_qgraph_subpaths(
+    const std::vector<std::string>& changed_files,
+    std::string_view qos_list_output);
+
 }
