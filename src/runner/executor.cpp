@@ -54,8 +54,8 @@ std::string tail_lines(std::string_view text, std::size_t max_lines) {
     return std::string(text.substr(pos));
 }
 
-bool has_lld_linker() noexcept {
-    auto res = core::run_process({"ld.lld", "--version"});
+bool tool_available(const std::string& bin) noexcept {
+    auto res = core::run_process({bin, "--version"});
     return !res.spawn_failed && res.exit_code == 0;
 }
 
@@ -140,13 +140,13 @@ bool ensure_qemu_worktree(const RunConfig& cfg,
     return true;
 }
 
-}
+} // namespace
 
 SeriesRunOutcome run_mbox_series(
     const std::string& mbox_path,
     const std::string& series_title,
     const std::string& message_id,
-    const std::vector<core::SubsystemRule>& rules,
+    const core::SubsystemsConfig& subsys_cfg,
     const RunConfig& cfg) noexcept {
     SeriesRunOutcome out;
     const fs::path abs_mbox = fs::absolute(mbox_path);
@@ -156,9 +156,10 @@ SeriesRunOutcome run_mbox_series(
         return out;
     }
 
+    const std::string arch = cfg.host_arch.empty() ? core::detect_host_arch() : cfg.host_arch;
     const std::string mbox_content = read_file_str(abs_mbox);
     const auto changed = extract_changed_files(mbox_content);
-    const auto plan = build_execution_plan(changed, rules);
+    const auto plan = build_execution_plan(changed, subsys_cfg, arch);
     out.targets = plan.targets;
 
     if (plan.skip) {
@@ -210,37 +211,48 @@ SeriesRunOutcome run_mbox_series(
     const std::string target_list = join_strings(plan.targets, ",");
     const fs::path target_stamp = build_dir / ".sanbot-targets";
     const std::string prev_targets = read_file_str(target_stamp);
-    const bool use_lld = has_lld_linker();
+    const bool use_lld = tool_available("ld.lld");
+    const bool use_clang = tool_available("clang") && tool_available("clang++");
 
-    std::string configure_cmd_str =
-        "../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=" + target_list;
+    std::vector<std::string> cfg_argv = {
+        (worktree_dir / "configure").string(),
+        "--enable-asan",
+        "--enable-ubsan",
+        "--enable-debug",
+        "--disable-docs",
+        "--target-list=" + target_list
+    };
+    if (use_clang) {
+        cfg_argv.emplace_back("--cc=clang");
+        cfg_argv.emplace_back("--cxx=clang++");
+    }
     if (use_lld) {
-        configure_cmd_str += " --extra-ldflags=-fuse-ld=lld";
+        cfg_argv.emplace_back("--extra-ldflags=-fuse-ld=lld");
+    }
+
+    std::string configure_cmd_str = "../worktree-run/configure";
+    for (std::size_t i = 1; i < cfg_argv.size(); ++i) {
+        configure_cmd_str += " " + cfg_argv[i];
     }
 
     if (prev_targets != target_list || !fs::exists(build_dir / "build.ninja")) {
+        if (!prev_targets.empty() && prev_targets != target_list) {
+            sanbot::log::info("Target list changed (" + prev_targets + " -> " + target_list + "), resetting build dir...");
+            fs::remove_all(build_dir, ec);
+            fs::create_directories(build_dir, ec);
+        }
+
         sanbot::log::info("Configuring QEMU sanitizers build (" + target_list + ")...");
         core::ProcessOptions cfg_opts;
         cfg_opts.working_dir = build_dir.string();
         cfg_opts.timeout = std::chrono::seconds(300);
 
-        std::vector<std::string> cfg_argv = {
-            (worktree_dir / "configure").string(),
-            "--enable-asan",
-            "--enable-ubsan",
-            "--enable-debug",
-            "--disable-docs",
-            "--target-list=" + target_list
-        };
-        if (use_lld) {
-            cfg_argv.emplace_back("--extra-ldflags=-fuse-ld=lld");
-        }
-
         auto cfg_res = core::run_process(cfg_argv, cfg_opts);
         if (cfg_res.spawn_failed || cfg_res.timed_out || cfg_res.exit_code != 0) {
             out.status = cfg_res.timed_out ? "TIMEOUT" : "BUILD_FAILED";
             out.error_summary = "QEMU configure failed";
-            out.raw_log_text = "Series: " + series_title + "\nConfig: " + configure_cmd_str +
+            out.raw_log_text = "Series: " + series_title + "\nHost: " + arch +
+                               "\nConfig: " + configure_cmd_str +
                                "\n\n" + tail_lines(cfg_res.stdout_data + "\n" + cfg_res.stderr_data, 150);
             return out;
         }
@@ -260,7 +272,8 @@ SeriesRunOutcome run_mbox_series(
     if (build_res.spawn_failed || build_res.timed_out || build_res.exit_code != 0) {
         out.status = build_res.timed_out ? "TIMEOUT" : "BUILD_FAILED";
         out.error_summary = build_res.timed_out ? "Build timed out" : "Compilation failed under sanitizers";
-        out.raw_log_text = "Series: " + series_title + "\nBase: " + base_hash +
+        out.raw_log_text = "Series: " + series_title + "\nHost: " + arch +
+                           "\nBase: " + base_hash +
                            "\nConfig: " + configure_cmd_str +
                            "\nStatus: " + out.status + "\n\n" +
                            tail_lines(build_res.stdout_data + "\n" + build_res.stderr_data, 180);
@@ -269,7 +282,7 @@ SeriesRunOutcome run_mbox_series(
 
     sanbot::log::info("Running targeted meson tests under ASan/LSan/UBSan...");
     std::string merged_supp = read_file_str(worktree_dir / "scripts" / "lsan_suppressions.txt");
-    const std::string local_supp = read_file_str(fs::path("config") / "lsan_suppressions.txt");
+    const std::string local_supp = read_file_str(fs::path(cfg.config_dir) / "lsan_suppressions.txt");
     if (!local_supp.empty()) {
         merged_supp += "\n" + local_supp + "\n";
     }
@@ -284,13 +297,20 @@ SeriesRunOutcome run_mbox_series(
     const fs::path qemu_meson = build_dir / "pyvenv" / "bin" / "meson";
     const std::string meson_bin = fs::exists(qemu_meson) ? qemu_meson.string() : "meson";
 
+    const bool is_arm64 = (arch == "aarch64" || arch == "arm64");
     const int test_procs = std::max(1, std::min(cfg.jobs, 8));
     std::vector<std::string> test_argv = {
-        meson_bin, "test", "--print-errorlogs",
-        "--no-suite", "slow",
-        "--timeout-multiplier", "4",
-        "--num-processes", std::to_string(test_procs)
+        meson_bin, "test", "--print-errorlogs"
     };
+    if (!cfg.include_slow) {
+        test_argv.emplace_back("--no-suite");
+        test_argv.emplace_back("slow");
+    }
+    test_argv.emplace_back("--timeout-multiplier");
+    test_argv.emplace_back(is_arm64 ? "6" : "4");
+    test_argv.emplace_back("--num-processes");
+    test_argv.push_back(std::to_string(test_procs));
+
     for (const auto& item : plan.tests) {
         if (item == "unit/*") {
             test_argv.emplace_back("--suite");
@@ -307,9 +327,9 @@ SeriesRunOutcome run_mbox_series(
     test_opts.working_dir = build_dir.string();
     test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
     test_opts.extra_env = {
-        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:print_stacktrace=1:symbolize=1",
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:exitcode=42:print_stacktrace=1:symbolize=1",
         lsan_env,
-        "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1",
+        "UBSAN_OPTIONS=halt_on_error=0:exitcode=42:print_stacktrace=1",
         "MALLOC_PERTURB_=1"
     };
 
@@ -318,7 +338,8 @@ SeriesRunOutcome run_mbox_series(
     const auto finding = parse_sanitizer_output(combined);
 
     const std::string header =
-        "SanBot v0.1.0 — Dynamic Sanitizer Report\n"
+        "SanBot v0.2.0 — Dynamic Sanitizer Report\n"
+        "Host:    " + arch + "\n"
         "Series:  " + series_title + "\n"
         "Msg-ID:  <" + message_id + ">\n"
         "Base:    qemu.git master (" + base_hash + ")\n"
@@ -353,4 +374,4 @@ SeriesRunOutcome run_mbox_series(
     return out;
 }
 
-}
+} 
