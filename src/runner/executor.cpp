@@ -424,7 +424,7 @@ SeriesRunOutcome run_mbox_series(
     const auto finding = parse_sanitizer_output(combined);
 
     const std::string header =
-        "SanBot v0.3.0 — Dynamic Sanitizer Report\n"
+        "SanBot v0.4.0 — Dynamic Sanitizer Report\n"
         "Host:    " + arch + "\n" +
         "Series:  " + series_title + "\n" +
         "Msg-ID:  <" + message_id + ">\n" +
