@@ -322,20 +322,19 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     }
 
     std::string_view subj_sv = trim(subject);
-    if (subj_sv.size() >= 3 && iequals(subj_sv.substr(0, 3), "Re:")) {
+    if (!subj_sv.starts_with('[')) {
         return std::nullopt;
     }
 
-    auto open_b = subj_sv.find('[');
-    auto close_b = (open_b == std::string_view::npos) ? std::string_view::npos : subj_sv.find(']', open_b);
-    if (open_b == std::string_view::npos || close_b == std::string_view::npos) {
+    auto close_b = subj_sv.find(']', 1);
+    if (close_b == std::string_view::npos) {
         return std::nullopt;
     }
 
     int version = 1;
     int part = 1;
     int total = 1;
-    if (!parse_bracket_tag(subj_sv.substr(open_b + 1, close_b - open_b - 1), version, part, total)) {
+    if (!parse_bracket_tag(subj_sv.substr(1, close_b - 1), version, part, total)) {
         return std::nullopt;
     }
 
@@ -358,4 +357,4 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     return out;
 }
 
-} 
+}
