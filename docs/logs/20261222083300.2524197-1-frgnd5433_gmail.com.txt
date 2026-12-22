@@ -1,0 +1,12 @@
+SanBot v0.3.0 — Dynamic Sanitizer Report
+Host:    x86_64
+Series:  [PATCH] hw/i2c/pmbus: fix STATUS register writes wiping other bits
+Msg-ID:  <20261222083300.2524197-1-frgnd5433@gmail.com>
+Base:    qemu.git master (7126e44)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --disable-docs --target-list=aarch64-softmmu,x86_64-softmmu --cc=clang --cxx=clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit qtest-x86_64/qos-test qtest-aarch64/qos-test
+=================================================================
+
+
+ERROR: *:qtest-x86_64/qos-test test name does not match any test
+
