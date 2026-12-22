@@ -19,10 +19,18 @@ struct SubsystemRule {
     std::vector<std::string> tests;
 };
 
+struct SubsystemsConfig {
+    std::vector<std::string> default_targets;
+    std::vector<std::string> default_tests;
+    std::vector<SubsystemRule> rules;
+};
+
+[[nodiscard]] std::string detect_host_arch() noexcept;
+
 [[nodiscard]] std::optional<std::vector<InboxConfig>>
 load_inboxes(const std::string& path) noexcept;
 
-[[nodiscard]] std::optional<std::vector<SubsystemRule>>
+[[nodiscard]] std::optional<SubsystemsConfig>
 load_subsystems(const std::string& path) noexcept;
 
-} 
+}
