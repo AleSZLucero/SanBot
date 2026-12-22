@@ -92,8 +92,8 @@ function render() {
         ${s.targets.map(t => `<span class="tag" style="color:#79c0ff;">${esc(t)}</span>`).join('')}
       </div>
       <div class="actions">
-        ${s.log_file ? `<a href="${esc(s.log_file)}">📄 Raw Sanitizer Log</a>` : ''}
-        <a href="${esc(s.lore_url)}" target="_blank" rel="noopener">✉️ lore.kernel.org Thread</a>
+        ${s.log_file ? `<a href="${esc(s.log_file)}"> Raw Sanitizer Log</a>` : ''}
+        <a href="${esc(s.lore_url)}" target="_blank" rel="noopener"> lore.kernel.org Thread</a>
         <span style="color:var(--muted);font-size:0.82rem;"><code>b4 am ${esc(s.id)}</code></span>
       </div>
     </div>`;
