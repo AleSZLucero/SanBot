@@ -104,7 +104,7 @@ std::vector<std::string> extract_device_tokens(const std::vector<std::string>& c
     return tokens;
 }
 
-} 
+}
 
 std::vector<std::string> extract_changed_files(std::string_view diff_text) {
     std::vector<std::string> files;
@@ -209,19 +209,44 @@ void augment_plan_with_meson_tests(
     if (stems.empty()) return;
 
     for (const auto& target : plan.targets) {
-        constexpr std::string_view suffix = "-softmmu";
-        if (!target.ends_with(suffix)) continue;
-        const std::string prefix = "qtest-" + std::string(target.substr(0, target.size() - suffix.size()));
-        if (std::find(plan.tests.begin(), plan.tests.end(), "suite:" + prefix) != plan.tests.end()) {
-            continue;
-        }
+        constexpr std::string_view softmmu_suffix = "-softmmu";
+        constexpr std::string_view linux_user_suffix = "-linux-user";
 
-        for (const auto& stem : stems) {
-            const std::string c1 = prefix + "/" + stem + "-test";
-            const std::string c2 = prefix + "/" + stem;
-            for (const auto& cand : {c1, c2}) {
-                if (std::find(registered.begin(), registered.end(), cand) != registered.end()) {
-                    push_unique(plan.tests, cand);
+        if (target.ends_with(softmmu_suffix)) {
+            const std::string arch = target.substr(0, target.size() - softmmu_suffix.size());
+            const std::string qtest_prefix = "qtest-" + arch;
+            const std::string tcg_prefix = "tcg-" + arch + "-softmmu";
+
+            const bool has_qtest_suite =
+                std::find(plan.tests.begin(), plan.tests.end(), "suite:" + qtest_prefix) != plan.tests.end();
+
+            for (const auto& stem : stems) {
+                if (!has_qtest_suite) {
+                    const std::string c1 = qtest_prefix + "/" + stem + "-test";
+                    const std::string c2 = qtest_prefix + "/" + stem;
+                    for (const auto& cand : {c1, c2}) {
+                        if (std::find(registered.begin(), registered.end(), cand) != registered.end()) {
+                            push_unique(plan.tests, cand);
+                        }
+                    }
+                }
+                const std::string tcg_cand = tcg_prefix + "/" + stem;
+                if (std::find(registered.begin(), registered.end(), tcg_cand) != registered.end()) {
+                    push_unique(plan.tests, tcg_cand);
+                }
+            }
+        } else if (target.ends_with(linux_user_suffix)) {
+            const std::string arch = target.substr(0, target.size() - linux_user_suffix.size());
+            const std::string tcg_prefix = "tcg-" + arch + "-linux-user";
+            const std::string user_prefix = "linux-user-" + arch;
+
+            for (const auto& stem : stems) {
+                const std::string c1 = tcg_prefix + "/" + stem;
+                const std::string c2 = user_prefix + "/" + stem;
+                for (const auto& cand : {c1, c2}) {
+                    if (std::find(registered.begin(), registered.end(), cand) != registered.end()) {
+                        push_unique(plan.tests, cand);
+                    }
                 }
             }
         }
@@ -302,4 +327,4 @@ std::vector<std::string> resolve_qgraph_subpaths(
     return matched_paths;
 }
 
-} 
+}
