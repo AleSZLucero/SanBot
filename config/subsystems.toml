@@ -1,3 +1,7 @@
+[defaults]
+targets = []
+tests = []
+
 [[subsystem]]
 name = "arm"
 paths = ["hw/arm/", "target/arm/", "hw/intc/arm", "hw/timer/arm"]
@@ -16,4 +20,14 @@ paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "system/", "gdbstub
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-aarch64"]
 
+[[subsystem]]
+name = "storage-and-buses"
+paths = ["hw/block/", "hw/nvme/", "hw/ufs/", "hw/scsi/", "hw/sd/", "hw/i2c/", "hw/spi/", "hw/usb/", "hw/dma/"]
+targets = ["aarch64-softmmu", "x86_64-softmmu"]
+tests = ["suite:unit", "suite:qtest-aarch64", "suite:qtest-x86_64"]
 
+[[subsystem]]
+name = "other-arches"
+paths = ["hw/loongarch/", "target/loongarch/", "hw/mips/", "target/mips/", "hw/ppc/", "target/ppc/", "hw/s390x/", "target/s390x/"]
+targets = ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"]
+tests = ["suite:unit"]
