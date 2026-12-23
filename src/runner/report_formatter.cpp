@@ -88,7 +88,7 @@ SeriesRunOutcome format_test_report(
     out.targets = targets;
 
     const std::string header =
-        "SanBot v0.5.0 — Dynamic Sanitizer Report\n"
+        "SanBot v0.6.0 — Dynamic Sanitizer Report\n"
         "Host:    " + host_arch + "\n" +
         "Series:  " + series_title + "\n" +
         "Msg-ID:  <" + message_id + ">\n" +
