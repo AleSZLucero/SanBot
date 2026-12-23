@@ -213,6 +213,27 @@ std::string strip_angle_brackets(std::string_view sv) {
     return std::string(sv);
 }
 
+std::string extract_first_reference_id(std::string_view refs) {
+    const auto lt = refs.find('<');
+    if (lt == std::string_view::npos) {
+        return strip_angle_brackets(refs);
+    }
+    const auto gt = refs.find('>', lt + 1);
+    if (gt == std::string_view::npos || gt <= lt + 1) {
+        return {};
+    }
+    return std::string(trim(refs.substr(lt + 1, gt - lt - 1)));
+}
+
+std::string extract_email_addr(std::string_view from) {
+    const auto lt = from.find('<');
+    const auto gt = (lt != std::string_view::npos) ? from.find('>', lt + 1) : std::string_view::npos;
+    if (lt != std::string_view::npos && gt != std::string_view::npos && gt > lt + 1) {
+        return std::string(trim(from.substr(lt + 1, gt - lt - 1)));
+    }
+    return std::string(trim(from));
+}
+
 std::vector<std::pair<std::string, std::string>> extract_headers(std::string_view raw) {
     std::vector<std::pair<std::string, std::string>> headers;
     std::size_t pos = 0;
@@ -308,6 +329,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     std::string from;
     std::string date;
     std::string in_reply_to;
+    std::string references;
 
     for (const auto& [k, v] : headers) {
         if (iequals(k, "Message-ID"))       message_id = strip_angle_brackets(v);
@@ -315,6 +337,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
         else if (iequals(k, "From"))        from = decode_rfc2047(v);
         else if (iequals(k, "Date"))        date = v;
         else if (iequals(k, "In-Reply-To")) in_reply_to = strip_angle_brackets(v);
+        else if (iequals(k, "References"))  references = extract_first_reference_id(v);
     }
 
     if (message_id.empty() || subject.empty()) {
@@ -348,10 +371,18 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     out.part_index = part;
     out.total_parts = total;
 
-    if (total > 1 && part >= 1 && !in_reply_to.empty()) {
-        out.series_id = in_reply_to;
-    } else {
+    const std::string thread_root = !references.empty() ? references : in_reply_to;
+
+    if (total <= 1 || part == 0) {
         out.series_id = message_id;
+    } else if (!thread_root.empty()) {
+        out.series_id = thread_root;
+    } else if (part == 1) {
+        out.series_id = message_id;
+    } else {
+        out.series_id = "unthreaded:" + extract_email_addr(out.author) +
+                        ":v" + std::to_string(version) +
+                        ":n" + std::to_string(total);
     }
 
     return out;
