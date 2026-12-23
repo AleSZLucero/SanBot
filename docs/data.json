@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-23T15:00:49Z",
+  "generated_at": "2026-12-23T15:34:24Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261223145742.35177-1-bogorodskiy@gmail.com",
+      "subject": "[PATCH v4 00/10] fix tests on FreeBSD",
+      "author": "Roman Bogorodskiy <bogorodskiy@gmail.com>",
+      "date": "Wed, 23 Dec 2026 15:57:31 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223145742.35177-1-bogorodskiy@gmail.com/",
+      "log_file": "logs/20261223145742.35177-1-bogorodskiy_gmail.com.txt"
+    },
+    {
+      "id": "20261223143435.18141-1-me@shadow.mov",
+      "subject": "[PATCH 0/2] target/i386/tcg: fix guest hang when entering SMM from real mode",
+      "author": "ShadowMov <me@shadow.mov>",
+      "date": "Wed, 23 Dec 2026 22:45:10 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "i386-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223143435.18141-1-me@shadow.mov/",
+      "log_file": "logs/20261223143435.18141-1-me_shadow.mov.txt"
+    },
     {
       "id": "20261223103130.81198-1-philmd@mailo.com",
       "subject": "[PATCH v2 16/23] target/rx: Use 64-bit TB flags",
