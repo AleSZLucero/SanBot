@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-23T19:02:00Z",
+  "generated_at": "2026-12-23T19:30:51Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "CAG8L8Sr8b6qX2AAeYWEfxhYQF=dezOBmjVFRDyR-xKZZw3GnUQ@mail.gmail.com",
+      "subject": "[PATCH 00/12] linux-user: resend the remaining patches on current master",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:10 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "b4 am retrieval failed",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sr8b6qX2AAeYWEfxhYQF=dezOBmjVFRDyR-xKZZw3GnUQ@mail.gmail.com/",
+      "log_file": ""
+    },
+    {
+      "id": "CAG8L8Sqxtfv4UiQgpqQ=2o7zOw2bMXfc-wvrCph_8ANPH1WP5w@mail.gmail.com",
+      "subject": "[PATCH 05/12] linux-user: reject an oversized address in bind, connect and sendto",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:36 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sqxtfv4UiQgpqQ=2o7zOw2bMXfc-wvrCph_8ANPH1WP5w@mail.gmail.com/",
+      "log_file": "logs/CAG8L8Sqxtfv4UiQgpqQ_2o7zOw2bMXfc-wvrCph_8ANPH1WP5w_mail.gmail.com.txt"
+    },
     {
       "id": "CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com",
       "subject": "[PATCH 03/12] linux-user/mips: convert SI_TIMER, SI_MESGQ and SI_ASYNCIO",
