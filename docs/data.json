@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-23T15:34:24Z",
+  "generated_at": "2026-12-23T16:02:55Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org",
+      "subject": "[PATCH v4 0/2] Add partial support for SMMUv3 Root registers",
+      "author": "Jim MacArthur <jim.macarthur@linaro.org>",
+      "date": "Wed, 23 Dec 2026 15:44:48 +0000",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org/",
+      "log_file": "logs/20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6_linaro.org.txt"
+    },
     {
       "id": "20261223145742.35177-1-bogorodskiy@gmail.com",
       "subject": "[PATCH v4 00/10] fix tests on FreeBSD",
