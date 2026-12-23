@@ -1,4 +1,4 @@
-#include "export/git_publisher.hpp"
+ #include "export/git_publisher.hpp"
 #include "core/logger.hpp"
 #include "core/process.hpp"
 
@@ -10,8 +10,12 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
     core::ProcessOptions opts;
     opts.timeout = std::chrono::seconds(60);
 
+    const std::string data_json = docs_dir + "/data.json";
+    const std::string lore_html = docs_dir + "/lore.html";
+    const std::string logs_dir = docs_dir + "/logs";
+
     auto add_res = core::run_process(
-        {"git", "add", docs_dir + "/data.json", docs_dir + "/lore.html", docs_dir + "/logs"},
+        {"git", "add", "-A", data_json, lore_html, logs_dir},
         opts);
     if (add_res.exit_code != 0) {
         sanbot::log::warn("git add docs failed: " + add_res.stderr_data);
@@ -36,9 +40,18 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
         {"git", "pull", "--rebase", "--autostash", "origin", "main"},
         opts);
     if (pull_res.exit_code != 0) {
-        sanbot::log::warn("git pull --rebase failed, aborting rebase: " + pull_res.stderr_data);
-        (void)core::run_process({"git", "rebase", "--abort"}, opts);
-        return false;
+        sanbot::log::warn("git pull --rebase hit conflict, attempting docs/ resolution...");
+        (void)core::run_process({"git", "checkout", "--theirs", data_json, lore_html}, opts);
+        (void)core::run_process({"git", "add", data_json, lore_html}, opts);
+
+        core::ProcessOptions cont_opts = opts;
+        cont_opts.extra_env = {"GIT_EDITOR=true"};
+        auto cont_res = core::run_process({"git", "rebase", "--continue"}, cont_opts);
+        if (cont_res.exit_code != 0) {
+            sanbot::log::warn("git rebase --continue failed, aborting: " + cont_res.stderr_data);
+            (void)core::run_process({"git", "rebase", "--abort"}, opts);
+            return false;
+        }
     }
 
     auto push_res = core::run_process({"git", "push", "origin", "main"}, opts);
