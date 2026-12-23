@@ -1,8 +1,6 @@
 name: SanBot Automated Sanitizer
 
 on:
-  schedule:
-    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       max_series:
@@ -81,7 +79,11 @@ jobs:
           git add docs/
           if ! git diff --cached --quiet; then
             git commit -m "docs: update SanBot sanitizer reports"
-            git pull --rebase --autostash origin main
+            if ! git pull --rebase origin main; then
+              git checkout --theirs docs/data.json docs/lore.html
+              git add docs/data.json docs/lore.html
+              GIT_EDITOR=true git rebase --continue
+            fi
             git push origin main
           else
             echo "No new sanitizer reports to publish."
