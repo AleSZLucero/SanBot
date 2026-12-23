@@ -28,8 +28,7 @@ Many patch series posted to `qemu-devel` and subsystem lists (`qemu-arm`, `qemu-
 
 ## Current infrastructure limits :(
 
-SanBot currently runs on free GitHub Actions runners (2 vCPUs, 6-hour job timeout, no persistent build/ccache storage across cycles), limiting execution to 2 series per run and preventing continuous `--include-slow` or TSan coverage.
-
+SanBot currently runs on free GitHub Actions ARM runners (`ubuntu-24.04-arm`, 3-hour job timeout, 4 GB `ccache` persisted via `actions/cache`). Thanks to `ccache` and smart diff routing, it handles up to 4 series per hourly cycle, though free-tier time and cache limits still prevent continuous `--include-slow` or TSan coverage.
 
 ## Architecture reading guide
 
