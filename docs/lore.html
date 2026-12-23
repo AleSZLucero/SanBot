@@ -18,51 +18,57 @@
 <body>
 <pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>
 <a href="index.html">[switch to modern UI]</a> | <a href="data.json">[raw data.json]</a> | <a href="https://github.com/AleSZLucero/SanBot">[source]</a>
-Updated: 2026-12-23T06:00:49Z</pre>
+Updated: 2026-12-23T06:33:27Z</pre>
 <hr>
-<pre>1. <b>[PATCH 0/2] usb-host: fix SuperSpeed isochronous endpoints</b>
+<pre>1. <b>[PATCH 0/5] ppc/pseries: Add Power12 support for TCG pseries guests</b>
+   by Amit Machhiwal &lt;amachhiw@linux.ibm.com&gt; @ Wed, 23 Dec 2026 11:46:24 +0530 [qemu-devel]
+   status: <span class="ok">PASS</span> | targets: loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu
+   links:  <a href="logs/20261223061629.35016-1-amachhiw_linux.ibm.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223061629.35016-1-amachhiw@linux.ibm.com/">[lore thread]</a>
+   repro:  b4 am 20261223061629.35016-1-amachhiw@linux.ibm.com
+
+2. <b>[PATCH 0/2] usb-host: fix SuperSpeed isochronous endpoints</b>
    by Thomas Schlieter &lt;gh.thomschlie@gmx.de&gt; @ Tue, 22 Dec 2026 22:03:39 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, x86_64-softmmu
    links:  <a href="logs/20261222210340.2951606-1-gh.thomschlie_gmx.de.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222210340.2951606-1-gh.thomschlie@gmx.de/">[lore thread]</a>
    repro:  b4 am 20261222210340.2951606-1-gh.thomschlie@gmx.de
 
-2. <b>[PATCH 0/2] target/riscv: fix atomics-related feature advertisement</b>
+3. <b>[PATCH 0/2] target/riscv: fix atomics-related feature advertisement</b>
    by Trevor Gamblin &lt;tgamblin@baylibre.com&gt; @ Tue, 22 Dec 2026 16:13:36 -0500 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261222-ziccamoc-v1-0-bbdd8cb24e8e_baylibre.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com/">[lore thread]</a>
    repro:  b4 am 20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com
 
-3. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
+4. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:36:00 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261203093600.11378-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com
 
-4. <b>[PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match</b>
+5. <b>[PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match</b>
    by Richard Henderson &lt;richard.henderson@linaro.org&gt; @ Tue, 22 Dec 2026 22:01:19 +1100 [qemu-riscv]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-softmmu, aarch64-softmmu, arm-softmmu, loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu, riscv64-softmmu, riscv32-softmmu, i386-softmmu, x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/20261222110135.3769238-1-richard.henderson_linaro.org.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222110135.3769238-1-richard.henderson@linaro.org/">[lore thread]</a>
    repro:  b4 am 20261222110135.3769238-1-richard.henderson@linaro.org
 
-5. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
+6. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
    by Ani Sinha &lt;anisinha@redhat.com&gt; @ Mon,  7 Dec 2026 20:24:25 +0530 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu, aarch64-softmmu
    links:  <a href="logs/20261207145431.51847-1-anisinha_redhat.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261207145431.51847-1-anisinha@redhat.com/">[lore thread]</a>
    repro:  b4 am 20261207145431.51847-1-anisinha@redhat.com
 
-6. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
+7. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:38:51 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261203093851.11510-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
    repro:  b4 am 20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com
 
-7. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
+8. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
    by Stefan Weil via &lt;qemu-trivial@nongnu.org&gt; @ Fri, 11 Dec 2026 06:06:36 +0100 [qemu-trivial]
    status: <span class="skip">SKIPPED (Only non-buildable files modified)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/20261211050636.209019-1-sw@weilnetz.de/">[lore thread]</a>
    repro:  b4 am 20261211050636.209019-1-sw@weilnetz.de
 
-8. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
+9. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
    by Florian Albertz &lt;git@rlnm.net&gt; @ Sun, 13 Dec 2026 12:22:25 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95_rlnm.net.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net/">[lore thread]</a>
