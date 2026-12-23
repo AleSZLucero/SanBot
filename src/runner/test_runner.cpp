@@ -1,6 +1,7 @@
 #include "runner/test_runner.hpp"
 #include "core/logger.hpp"
 #include "core/process.hpp"
+#include "runner/sanitizer.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -43,6 +44,12 @@ std::string prepare_lsan_env(const TestRunConfig& cfg) {
         lsan_env += ":suppressions=" + combined_supp.string();
     }
     return lsan_env;
+}
+
+void push_unique_str(std::vector<std::string>& vec, const std::string& val) {
+    if (std::find(vec.begin(), vec.end(), val) == vec.end()) {
+        vec.push_back(val);
+    }
 }
 
 } 
@@ -120,19 +127,29 @@ TestRunResult run_sanitized_tests(
     out.executed_labels = active_plan.tests;
 
     const fs::path qos_bin = cfg.build_dir / "tests" / "qtest" / "qos-test";
-    if (!cfg.include_slow && out.exit_code == 0 && !out.timed_out && fs::exists(qos_bin)) {
+    const bool early_san_hit = parse_sanitizer_output(out.combined_log).detected;
+
+    if (!cfg.include_slow && out.exit_code == 0 && !out.timed_out && !early_san_hit && fs::exists(qos_bin)) {
+        std::vector<std::string> qos_arches;
+        constexpr std::string_view qos_suffix = "/qos-test";
+        for (const auto& pruned : pruned_tests) {
+            if (std::string_view(pruned).starts_with("qtest-") &&
+                std::string_view(pruned).ends_with(qos_suffix)) {
+                push_unique_str(qos_arches, pruned.substr(6, pruned.size() - 6 - qos_suffix.size()));
+            }
+        }
+        for (const auto& item : active_plan.tests) {
+            if (std::string_view(item).starts_with("suite:qtest-")) {
+                push_unique_str(qos_arches, item.substr(12));
+            }
+        }
+
         auto remaining_budget = std::chrono::seconds(cfg.test_timeout_sec) -
                                 std::chrono::duration_cast<std::chrono::seconds>(test_res.duration);
 
-        for (const auto& pruned : pruned_tests) {
+        for (const auto& target_arch : qos_arches) {
             if (remaining_budget.count() < 15) break;
 
-            constexpr std::string_view qos_suffix = "/qos-test";
-            if (!std::string_view(pruned).starts_with("qtest-") ||
-                !std::string_view(pruned).ends_with(qos_suffix)) {
-                continue;
-            }
-            const std::string target_arch = pruned.substr(6, pruned.size() - 6 - qos_suffix.size());
             const fs::path qemu_bin = cfg.build_dir / ("qemu-system-" + target_arch);
             if (!fs::exists(qemu_bin)) continue;
 
@@ -148,25 +165,23 @@ TestRunResult run_sanitized_tests(
             const auto subpaths = resolve_qgraph_subpaths(changed_files, qlist_res.stdout_data);
             if (subpaths.empty()) continue;
 
-            std::string g_args;
+            std::vector<std::string> qos_argv = {qos_bin.string(), "--tap", "-k"};
+            std::string label_args;
             for (std::size_t i = 0; i < subpaths.size(); ++i) {
-                if (i > 0) g_args.push_back(' ');
-                g_args += "-p " + subpaths[i];
+                qos_argv.emplace_back("-p");
+                qos_argv.push_back(subpaths[i]);
+                if (i > 0) label_args.push_back(' ');
+                label_args += "-p " + subpaths[i];
             }
-
-            std::vector<std::string> qos_argv = {
-                meson_bin, "test", "--print-errorlogs",
-                "--timeout-multiplier", is_arm64 ? "6" : "4",
-                "--test-args=" + g_args,
-                pruned
-            };
 
             core::ProcessOptions qos_opts = test_opts;
             qos_opts.timeout = remaining_budget;
+            qos_opts.extra_env.push_back("QTEST_QEMU_BINARY=" + qemu_bin.string());
 
+            sanbot::log::info("Running QGraph subtrees for qtest-" + target_arch + ": " + label_args);
             auto qos_res = core::run_process(qos_argv, qos_opts);
             out.combined_log += "\n" + qos_res.stdout_data + "\n" + qos_res.stderr_data;
-            out.executed_labels.push_back(pruned + "[" + g_args + "]");
+            out.executed_labels.push_back("qtest-" + target_arch + "/qos-test[" + label_args + "]");
 
             remaining_budget -= std::chrono::duration_cast<std::chrono::seconds>(qos_res.duration);
             if (qos_res.timed_out) out.timed_out = true;
