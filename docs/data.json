@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-23T18:30:52Z",
+  "generated_at": "2026-12-23T19:02:00Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com",
+      "subject": "[PATCH 03/12] linux-user/mips: convert SI_TIMER, SI_MESGQ and SI_ASYNCIO",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:25 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com/",
+      "log_file": "logs/CAG8L8SpdOHa_Uy5yxG572WmsMb8rzO_-ec1z25uNA0khL2fwfg_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG+YXOR57g_vHQ@mail.gmail.com",
+      "subject": "[PATCH 07/12] linux-user: allocate the control buffer of sendmsg/recvmsg on the heap",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:45 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG+YXOR57g_vHQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG_YXOR57g_vHQ_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr+8pi+_N6he+5R=w@mail.gmail.com",
+      "subject": "[PATCH 04/12] linux-user: resend a signal that reaches a thread without a CPU",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:31 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr+8pi+_N6he+5R=w@mail.gmail.com/",
+      "log_file": "logs/CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr_8pi__N6he_5R_w_mail.gmail.com.txt"
+    },
+    {
+      "id": "20261223184334.176298-1-alex@amutable.com",
+      "subject": "[PATCH] hw/nvme: clean aer_reqs on controller reset",
+      "author": "Alexander Mikhalitsyn <alex@amutable.com>",
+      "date": "Wed, 23 Dec 2026 19:43:34 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223184334.176298-1-alex@amutable.com/",
+      "log_file": "logs/20261223184334.176298-1-alex_amutable.com.txt"
+    },
     {
       "id": "CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com",
       "subject": "[PATCH 09/12] linux-user: allocate the sched_*affinity mask on the heap",
