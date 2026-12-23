@@ -228,7 +228,6 @@ SeriesRunOutcome run_mbox_series(
     if (use_clang) {
         cfg_argv.emplace_back("--cc=" + std::string(use_ccache ? "ccache clang" : "clang"));
         cfg_argv.emplace_back("--cxx=" + std::string(use_ccache ? "ccache clang++" : "clang++"));
-        cfg_argv.emplace_back("--enable-fuzzing");
     } else if (use_ccache) {
         cfg_argv.emplace_back("--cc=ccache cc");
         cfg_argv.emplace_back("--cxx=ccache c++");
