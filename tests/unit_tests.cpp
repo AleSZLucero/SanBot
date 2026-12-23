@@ -3,11 +3,16 @@
 #include "export/web_exporter.hpp"
 #include "ingest/mail_parser.hpp"
 #include "runner/diff_router.hpp"
+#include "runner/report_formatter.hpp"
 #include "runner/sanitizer.hpp"
 
 #include <algorithm>
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 namespace {
@@ -23,6 +28,14 @@ void check(bool cond, const char* msg) noexcept {
 
 bool has_item(const std::vector<std::string>& vec, const std::string& val) noexcept {
     return std::find(vec.begin(), vec.end(), val) != vec.end();
+}
+
+std::string read_file_str(const std::filesystem::path& p) {
+    std::ifstream ifs(p);
+    if (!ifs.is_open()) return {};
+    std::ostringstream oss;
+    oss << ifs.rdbuf();
+    return oss.str();
 }
 
 void test_mail_parser() {
@@ -56,7 +69,6 @@ void test_mail_parser() {
     check(!sanbot::ingest::parse_patch_email(discussion_mail).has_value(),
           "Discussion threads with (was: [PATCH]) must be ignored");
 
-    // RFC 2047: Q-encoding, adjacent encoded-word whitespace collapse, Base64, Latin-1 & RFC 2231 language tag
     const std::string mime_patch =
         "Message-ID: <20261222-mime@example.org>\n"
         "From: =?utf-8?q?Oscar_Alejandro_S=C3=A1nchez?= =?utf-8?q?_Lucero?= <aleszlucero@gmail.com>\n"
@@ -93,7 +105,6 @@ void test_diff_router() {
     auto fallback_arm64 = sanbot::runner::build_execution_plan({"hw/unknown/foo.c"}, cfg, "aarch64");
     check(fallback_arm64.targets.size() == 1 && fallback_arm64.targets[0] == "aarch64-softmmu", "aarch64 fallback target");
 
-    // Filtered list emitted by `meson test --list --no-suite slow` (excludes qos-test)
     const std::string fast_meson_list =
         "qemu:unit / check-qdict\n"
         "qemu:qtest-x86_64 / ahci-test\n"
@@ -114,7 +125,6 @@ void test_diff_router() {
     sanbot::runner::augment_plan_with_meson_tests(arm_plan, {"hw/arm/virt.c"}, fast_meson_list);
     check(!has_item(arm_plan.tests, "qtest-aarch64/virt-test"), "must not duplicate test when suite:qtest-aarch64 is already present");
 
-    // QGraph path resolution (`qos-test -l` format)
     const std::string fake_qgraph_list =
         "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci/virtio-blk/virtio-blk-tests/indirect\n"
         "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci/virtio-blk/virtio-blk-tests/basic\n"
@@ -149,13 +159,62 @@ void test_sanitizer_parser() {
     check(finding.summary.find("Direct leak of 64 byte(s)") != std::string::npos, "LSan summary detail");
 }
 
-void test_database_and_slug() {
+void test_report_formatter() {
+    const std::vector<std::string> targets = {"aarch64-softmmu"};
+
+    sanbot::runner::PatchApplyResult apply_fail;
+    apply_fail.ok = false;
+    apply_fail.base_hash = "deadbeef";
+    apply_fail.error_summary = "git am conflict against QEMU master";
+    apply_fail.raw_detail = "Patch failed at 0001";
+
+    auto apply_out = sanbot::runner::format_apply_error("[PATCH] test", targets, apply_fail);
+    check(apply_out.status == "APPLY_FAILED", "format_apply_error status");
+    check(apply_out.raw_log_text.find("Base: deadbeef") != std::string::npos, "format_apply_error base hash");
+
+    sanbot::runner::BuildOutcome build_fail;
+    build_fail.ok = false;
+    build_fail.timed_out = false;
+    build_fail.error_summary = "Compilation failed under sanitizers";
+    build_fail.configure_cmd = "../worktree-run/configure --enable-asan";
+    build_fail.raw_detail = "error: undeclared identifier";
+
+    auto build_out = sanbot::runner::format_build_error("[PATCH] test", "aarch64", "deadbeef", targets, build_fail);
+    check(build_out.status == "BUILD_FAILED", "format_build_error status");
+    check(build_out.raw_log_text.find("error: undeclared identifier") != std::string::npos, "format_build_error detail");
+
+    sanbot::runner::TestRunResult ok_tests;
+    ok_tests.exit_code = 0;
+    ok_tests.timed_out = false;
+    ok_tests.executed_labels = {"suite:unit"};
+    ok_tests.combined_log = "Ok: 97\nFail: 0\n";
+
+    sanbot::runner::SanitizerFinding no_finding;
+    auto pass_out = sanbot::runner::format_test_report(
+        "[PATCH] test", "123@example.org", "aarch64", "deadbeef",
+        "../worktree-run/configure", targets, ok_tests, no_finding);
+    check(pass_out.status == "PASS", "format_test_report PASS status");
+    check(pass_out.raw_log_text.find("SanBot v0.5.0") != std::string::npos, "format_test_report version header");
+
+    sanbot::runner::SanitizerFinding ubsan_finding;
+    ubsan_finding.detected = true;
+    ubsan_finding.summary = "UBSan: shift exponent 32 is too large";
+    ubsan_finding.clean_report = "hw/virtio/virtio.c:100: runtime error: shift exponent 32 is too large";
+
+    auto san_out = sanbot::runner::format_test_report(
+        "[PATCH] test", "123@example.org", "aarch64", "deadbeef",
+        "../worktree-run/configure", targets, ok_tests, ubsan_finding);
+    check(san_out.status == "SANITIZER_ERROR", "format_test_report SANITIZER_ERROR status");
+    check(san_out.error_summary == ubsan_finding.summary, "format_test_report sanitizer summary");
+}
+
+void test_database_and_exporter() {
     sanbot::core::Database db;
     check(db.open(":memory:"), "in-memory SQLite open");
 
     sanbot::core::SeriesUpsert row;
     row.series_id = "20261221-test@example.org";
-    row.subject = "[PATCH] test: check db";
+    row.subject = "[PATCH] test: check db & export";
     row.author = "Tester <t@example.org>";
     row.date_utc = "Mon, 21 Dec 2026 00:00:00 +0000";
     row.inbox_name = "qemu-devel";
@@ -174,10 +233,32 @@ void test_database_and_slug() {
 
     auto popped_again = db.pop_next_queued_series();
     check(popped_again.has_value(), "pop recovered series");
-    check(db.finish_series_run(row.series_id, "PASS", "", "x86_64-softmmu", "logs/test.txt"), "finish_series_run");
 
-    const auto slug = sanbot::export_web::make_safe_log_filename("a/b@c:d");
-    check(slug == "logs/a_b_c_d.txt", "safe log filename sanitization");
+    const auto slug = sanbot::export_web::make_safe_log_filename(row.series_id);
+    check(slug == "logs/20261221-test_example.org.txt", "safe log filename sanitization");
+    check(db.finish_series_run(row.series_id, "PASS", "", "x86_64-softmmu", slug), "finish_series_run");
+
+    namespace fs = std::filesystem;
+    const fs::path tmp_docs = fs::temp_directory_path() / "sanbot-unit-test-docs";
+    std::error_code ec;
+    fs::remove_all(tmp_docs, ec);
+
+    check(sanbot::export_web::write_raw_log_file(tmp_docs.string(), slug, "All tests passed\n"),
+          "write_raw_log_file");
+
+    const std::vector<sanbot::core::InboxConfig> inboxes = {
+        {"qemu-devel", "https://example.org", 0}
+    };
+    check(sanbot::export_web::export_static_site(tmp_docs.string(), "0.5.0", inboxes, db),
+          "export_static_site");
+
+    const std::string data_json = read_file_str(tmp_docs / "data.json");
+    const std::string lore_html = read_file_str(tmp_docs / "lore.html");
+    check(data_json.find("\"daemon_version\": \"0.5.0\"") != std::string::npos, "data.json version");
+    check(data_json.find("20261221-test@example.org") != std::string::npos, "data.json series id");
+    check(lore_html.find("check db &amp; export") != std::string::npos, "lore.html html escaping");
+
+    fs::remove_all(tmp_docs, ec);
 }
 
 } // namespace
@@ -186,7 +267,8 @@ int main() {
     test_mail_parser();
     test_diff_router();
     test_sanitizer_parser();
-    test_database_and_slug();
+    test_report_formatter();
+    test_database_and_exporter();
 
     if (g_failures > 0) {
         std::fprintf(stderr, "Unit tests failed: %d\n", g_failures);
