@@ -20,6 +20,4 @@ namespace sanbot::export_web {
                                       const std::vector<core::InboxConfig>& inboxes,
                                       core::Database& db) noexcept;
 
-[[nodiscard]] bool git_push_docs(const std::string& docs_dir) noexcept;
-
 } 
