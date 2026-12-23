@@ -1,7 +1,9 @@
 #include "core/config.hpp"
 #include "core/db.hpp"
 #include "core/logger.hpp"
+#include "core/pipeline.hpp"
 #include "core/process.hpp"
+#include "export/git_publisher.hpp"
 #include "export/web_exporter.hpp"
 #include "ingest/mirror.hpp"
 #include "runner/executor.hpp"
@@ -20,7 +22,7 @@
 
 namespace {
 
-constexpr std::string_view kVersion = "0.4.0";
+constexpr std::string_view kVersion = "0.5.0";
 std::atomic<bool> g_stop_requested{false};
 
 extern "C" void handle_shutdown_signal(int) noexcept {
@@ -47,69 +49,6 @@ void print_usage(const char* prog) noexcept {
         "  --version            Print version information and exit\n"
         "  --help               Show this help message and exit\n",
         prog);
-}
-
-std::string join_csv(const std::vector<std::string>& items) {
-    std::string out;
-    for (std::size_t i = 0; i < items.size(); ++i) {
-        if (i > 0) out.push_back(',');
-        out.append(items[i]);
-    }
-    return out;
-}
-
-void process_queued_series(sanbot::core::Database& db,
-                           const sanbot::core::SubsystemsConfig& subsys_cfg,
-                           const sanbot::runner::RunConfig& rcfg,
-                           const std::string& docs_dir,
-                           int max_series) noexcept {
-    namespace fs = std::filesystem;
-    const fs::path tmp_dir = fs::path(rcfg.data_dir) / "tmp-mbox";
-    std::error_code ec;
-    fs::create_directories(tmp_dir, ec);
-
-    for (int i = 0; i < max_series; ++i) {
-        if (g_stop_requested.load(std::memory_order_relaxed)) break;
-
-        auto next = db.pop_next_queued_series();
-        if (!next) {
-            sanbot::log::info("No more QUEUED series waiting.");
-            break;
-        }
-
-        sanbot::log::info("Processing queued series: " + next->subject);
-        const fs::path mbox_out = tmp_dir / "current.mbx";
-        fs::remove(mbox_out, ec);
-
-        sanbot::core::ProcessOptions b4_opts;
-        b4_opts.timeout = std::chrono::seconds(90);
-        auto b4_res = sanbot::core::run_process(
-            {"b4", "am", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", next->series_id},
-            b4_opts);
-
-        if (b4_res.spawn_failed || b4_res.timed_out || b4_res.exit_code != 0 || !fs::exists(mbox_out)) {
-            sanbot::log::warn("b4 am failed for " + next->series_id + ": " + b4_res.stderr_data);
-            (void)db.finish_series_run(next->series_id, "APPLY_FAILED", "b4 am retrieval failed", "", "");
-            continue;
-        }
-
-        auto outcome = sanbot::runner::run_mbox_series(
-            mbox_out.string(), next->subject, next->series_id, subsys_cfg, rcfg);
-
-        std::string rel_log;
-        if (!outcome.raw_log_text.empty()) {
-            rel_log = sanbot::export_web::make_safe_log_filename(next->series_id);
-            if (!sanbot::export_web::write_raw_log_file(docs_dir, rel_log, outcome.raw_log_text)) {
-                sanbot::log::warn("Failed to write raw log file for " + next->series_id);
-                rel_log.clear();
-            }
-        }
-
-        const std::string targets_csv = join_csv(outcome.targets);
-        if (!db.finish_series_run(next->series_id, outcome.status, outcome.error_summary, targets_csv, rel_log)) {
-            sanbot::log::error("Failed to record series completion in SQLite");
-        }
-    }
 }
 
 } // namespace
@@ -255,7 +194,8 @@ int main(int argc, char** argv) {
         do {
             sanbot::log::info("Starting SanBot cycle on host=" + host_arch + "...");
             (void)sanbot::ingest::sync_all_inboxes(data_dir, *inboxes, db);
-            process_queued_series(db, *subsys_cfg, rcfg, docs_dir, max_series);
+            sanbot::core::process_queued_series(
+                db, *subsys_cfg, rcfg, docs_dir, max_series, g_stop_requested);
 
             if (!sanbot::export_web::export_static_site(docs_dir, kVersion, *inboxes, db)) {
                 sanbot::log::warn("Failed to export static web files");
