@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-23T17:01:44Z",
+  "generated_at": "2026-12-23T17:32:10Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com",
+      "subject": "[PATCH] spapr: nested: restore SPURR, not PURR, on nested load",
+      "author": "\"Michael S. Tsirkin\" <mst@redhat.com>",
+      "date": "Wed, 23 Dec 2026 12:18:40 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com/",
+      "log_file": "logs/2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst_redhat.com.txt"
+    },
     {
       "id": "20261223165032.2946860-1-den@openvz.org",
       "subject": "[PULL 0/3] IDE patches",
