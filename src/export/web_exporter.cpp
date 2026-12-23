@@ -76,7 +76,7 @@ std::string join_plain(const std::vector<std::string>& items, std::string_view s
     return out;
 }
 
-}
+} 
 
 std::string make_safe_log_filename(std::string_view series_id) {
     std::string slug;
@@ -135,10 +135,14 @@ bool export_static_site(const std::string& docs_dir,
 
         for (std::size_t i = 0; i < records.size(); ++i) {
             const auto& r = records[i];
-            const std::string lore_url = "https://lore." "kernel.org/all/" + r.series_id + "/";
+            const std::string public_id =
+                std::string_view(r.series_id).starts_with("unthreaded:")
+                    ? db.resolve_fetch_message_id(r.series_id)
+                    : r.series_id;
+            const std::string lore_url = "https://lore." "kernel.org/all/" + public_id + "/";
 
             js << "    {\n"
-               << "      \"id\": \"" << json_escape(r.series_id) << "\",\n"
+               << "      \"id\": \"" << json_escape(public_id) << "\",\n"
                << "      \"subject\": \"" << json_escape(r.subject) << "\",\n"
                << "      \"author\": \"" << json_escape(r.author) << "\",\n"
                << "      \"date\": \"" << json_escape(r.date_utc) << "\",\n"
@@ -201,7 +205,11 @@ bool export_static_site(const std::string& docs_dir,
                 const std::string badge = r.error_summary.empty()
                                               ? r.status
                                               : (r.status + " (" + r.error_summary + ")");
-                const std::string lore_url = "https://lore." "kernel.org/all/" + r.series_id + "/";
+                const std::string public_id =
+                    std::string_view(r.series_id).starts_with("unthreaded:")
+                        ? db.resolve_fetch_message_id(r.series_id)
+                        : r.series_id;
+                const std::string lore_url = "https://lore." "kernel.org/all/" + public_id + "/";
 
                 html << (i + 1) << ". <b>" << html_escape(r.subject) << "</b>\n"
                      << "   by " << html_escape(r.author) << " @ " << html_escape(r.date_utc)
@@ -213,7 +221,7 @@ bool export_static_site(const std::string& docs_dir,
                     html << "<a href=\"" << html_escape(r.log_rel_path) << "\">[raw sanitizer log]</a> | ";
                 }
                 html << "<a href=\"" << html_escape(lore_url) << "\">[lore thread]</a>\n"
-                     << "   repro:  b4 am " << html_escape(r.series_id) << "\n\n";
+                     << "   repro:  b4 am '" << html_escape(public_id) << "'\n\n";
             }
         }
 
@@ -230,4 +238,4 @@ bool export_static_site(const std::string& docs_dir,
     return true;
 }
 
-}
+} 
