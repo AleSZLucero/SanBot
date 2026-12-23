@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-23T06:33:27Z",
+  "generated_at": "2026-12-23T07:03:50Z",
   "daemon_version": "0.4.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261223065233.2571085-1-tong.ho@amd.com",
+      "subject": "[PATCH] target/arm: Fix AT S1E*W + HD to permit writes to clean DBM pages",
+      "author": "Tong Ho <tong.ho@amd.com>",
+      "date": "Wed, 23 Dec 2026 06:52:33 +0000",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223065233.2571085-1-tong.ho@amd.com/",
+      "log_file": "logs/20261223065233.2571085-1-tong.ho_amd.com.txt"
+    },
     {
       "id": "20261223061629.35016-1-amachhiw@linux.ibm.com",
       "subject": "[PATCH 0/5] ppc/pseries: Add Power12 support for TCG pseries guests",
