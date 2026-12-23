@@ -1,8 +1,44 @@
 {
-  "generated_at": "2026-12-23T09:01:12Z",
-  "daemon_version": "0.4.0",
+  "generated_at": "2026-12-23T11:04:52Z",
+  "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_0DA6A1EFC009E4A403B5752056573F492C06@qq.com",
+      "subject": "[PATCH v2 0/5] hw/riscv: Add support for the SpacemiT MusePi Pro board",
+      "author": "Chunyao Li <2799485837@qq.com>",
+      "date": "Wed, 23 Dec 2026 18:31:40 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_0DA6A1EFC009E4A403B5752056573F492C06@qq.com/",
+      "log_file": "logs/tencent_0DA6A1EFC009E4A403B5752056573F492C06_qq.com.txt"
+    },
+    {
+      "id": "20261223093824.55556-1-daniel.barboza@oss.qualcomm.com",
+      "subject": "[PATCH 00/12] target/riscv: Gitlab pack 3.0",
+      "author": "Daniel Henrique Barboza <daniel.barboza@oss.qualcomm.com>",
+      "date": "Wed, 23 Dec 2026 06:38:14 -0300",
+      "inboxes": ["qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261223093824.55556-1-daniel.barboza@oss.qualcomm.com/",
+      "log_file": "logs/20261223093824.55556-1-daniel.barboza_oss.qualcomm.com.txt"
+    },
+    {
+      "id": "cover.1798018851.git.qingwei.hu@bytedance.com",
+      "subject": "[PATCH 0/3] hw/riscv/virt: Support virtio-pmem and virtio-mem on RV64",
+      "author": "Qingwei Hu <qingwei.hu@bytedance.com>",
+      "date": "Wed, 23 Dec 2026 18:04:14 +0800",
+      "inboxes": ["qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu", "x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/cover.1798018851.git.qingwei.hu@bytedance.com/",
+      "log_file": "logs/cover.1798018851.git.qingwei.hu_bytedance.com.txt"
+    },
     {
       "id": "20261223043827.2150645-1-dingelish@google.com",
       "subject": "[PATCH 0/4] hw/i386/microvm: Keep PCIe MMIO64 below TDX/SEV attribute bits",

@@ -1,0 +1,14 @@
+Series: [PATCH v2 0/5] hw/riscv: Add support for the SpacemiT MusePi Pro board
+Base: 096b068
+Status: APPLY_FAILED
+
+Applying: hw/riscv: Add the SpacemiT K1 SoC
+Patch failed at 0001 hw/riscv: Add the SpacemiT K1 SoC
+
+error: invalid object 100644 807fcaaf280eefac66870cf092a37733829b728e for 'hw/riscv/Kconfig'
+error: Repository lacks necessary blobs to fall back on 3-way merge.
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
