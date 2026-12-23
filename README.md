@@ -34,10 +34,9 @@ SanBot currently runs on free GitHub Actions ARM runners (`ubuntu-24.04-arm`, 3-
 
 Follow the data through these six directories:
 
-1. **`config/`** — inbox and subsystem definitions that control which mailing lists SanBot tracks.
-2. **`src/core/`** — shared configuration, process execution, logging, and database utilities.
-3. **`src/ingest/`** — public-inbox mirroring and parsing of incoming mail and patch series.
-4. **`src/runner/`** — patch execution, isolated worktree setup, and sanitizer builds and tests.
-5. **`src/export/`** — static dashboard and report generation.
-6. **`tests/`** — unit tests for core pipeline behavior, sanitizer parsing, and export helpers.
-
+1. **`config/`** — TOML definitions for tracked mailing lists (`inboxes.toml`), subsystem path routing (`subsystems.toml`), and LSan suppressions (`lsan_suppressions.txt`).
+2. **`src/core/`** — configuration loading (`config`), POSIX subprocess runner (`process`), structured logging (`logger`), SQLite WAL state (`db`), and series pipeline orchestration (`pipeline`).
+3. **`src/ingest/`** — public-inbox epoch mirroring (`mirror`) and RFC 2822 / RFC 2047 patch email parsing (`mail_parser`).
+4. **`src/runner/`** — diff-to-subsystem & QGraph routing (`diff_router`), isolated QEMU worktree & `git am` management (`git_workspace`), Clang/LLD/ccache builds (`builder`), sanitizer test execution (`test_runner`), sanitizer log extraction (`sanitizer`), report formatting (`report_formatter`), and stage coordination (`executor`).
+5. **`src/export/`** — static HTML/JSON dashboard generation (`web_exporter`) and automated GitHub Pages publishing (`git_publisher`).
+6. **`tests/`** — unit tests (`unit_tests.cpp`) and `libFuzzer` harnesses (`fuzz_parsers.cpp`) verified under ASan and UBSan.
