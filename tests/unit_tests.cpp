@@ -56,6 +56,41 @@ void test_mail_parser() {
         check(parsed->series_id == "202612210101.999-1-dev@example.org", "series_id should link to cover letter");
     }
 
+    const std::string refs_patch =
+        "Message-ID: <202612210101.999-3-dev@example.org>\n"
+        "References: <202612210101.999-0-dev@example.org> <202612210101.999-2-dev@example.org>\n"
+        "In-Reply-To: <202612210101.999-2-dev@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH 3/5] hw/arm: third patch\n\n"
+        "diff --git a/hw/arm/timer.c b/hw/arm/timer.c\n";
+
+    auto parsed_refs = sanbot::ingest::parse_patch_email(refs_patch);
+    check(parsed_refs.has_value(), "References header patch must parse");
+    if (parsed_refs) {
+        check(parsed_refs->series_id == "202612210101.999-0-dev@example.org",
+              "References root must take precedence over chained In-Reply-To");
+    }
+
+    const std::string no_cover_part1 =
+        "Message-ID: <part1@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 1/3] hw/net: first patch without cover\n\n"
+        "diff --git a/hw/net/e1000.c b/hw/net/e1000.c\n";
+
+    auto p1 = sanbot::ingest::parse_patch_email(no_cover_part1);
+    check(p1.has_value() && p1->series_id == "part1@example.org",
+          "Part 1 without In-Reply-To must act as series root");
+
+    const std::string orphan_part2 =
+        "Message-ID: <part2@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 2/3] hw/net: second patch without thread headers\n\n"
+        "diff --git a/hw/net/e1000.c b/hw/net/e1000.c\n";
+
+    auto p2 = sanbot::ingest::parse_patch_email(orphan_part2);
+    check(p2.has_value() && p2->series_id == "unthreaded:dev@example.org:v2:n3",
+          "Orphan part > 1 without thread headers must produce synthetic unthreaded key");
+
     const std::string reply_mail =
         "Message-ID: <reply-1@example.org>\n"
         "Subject: Re: [PATCH v3 2/5] hw/arm: fix memory leak in timer\n\n"
@@ -194,7 +229,7 @@ void test_report_formatter() {
         "[PATCH] test", "123@example.org", "aarch64", "deadbeef",
         "../worktree-run/configure", targets, ok_tests, no_finding);
     check(pass_out.status == "PASS", "format_test_report PASS status");
-    check(pass_out.raw_log_text.find("SanBot v0.5.0") != std::string::npos, "format_test_report version header");
+    check(pass_out.raw_log_text.find("SanBot v0.6.0") != std::string::npos, "format_test_report version header");
 
     sanbot::runner::SanitizerFinding ubsan_finding;
     ubsan_finding.detected = true;
@@ -238,6 +273,59 @@ void test_database_and_exporter() {
     check(slug == "logs/20261221-test_example.org.txt", "safe log filename sanitization");
     check(db.finish_series_run(row.series_id, "PASS", "", "x86_64-softmmu", slug), "finish_series_run");
 
+   
+    sanbot::core::SeriesUpsert u2;
+    u2.series_id = "unthreaded:dev@example.org:v1:n2";
+    u2.subject = "[PATCH 2/2] second part";
+    u2.author = "Dev <dev@example.org>";
+    u2.date_utc = "Mon, 21 Dec 2026 00:01:00 +0000";
+    u2.inbox_name = "qemu-devel";
+    u2.version = 1;
+    u2.part_index = 2;
+    u2.total_parts = 2;
+    u2.message_id = "msg-part2@example.org";
+    u2.raw_subject = u2.subject;
+    check(db.ingest_patch_message(u2), "ingest out-of-order orphan part 2");
+
+    sanbot::core::SeriesUpsert u1;
+    u1.series_id = "msg-part1@example.org";
+    u1.subject = "[PATCH 1/2] first part";
+    u1.author = "Dev <dev@example.org>";
+    u1.date_utc = "Mon, 21 Dec 2026 00:00:30 +0000";
+    u1.inbox_name = "qemu-devel";
+    u1.version = 1;
+    u1.part_index = 1;
+    u1.total_parts = 2;
+    u1.message_id = "msg-part1@example.org";
+    u1.raw_subject = u1.subject;
+    check(db.ingest_patch_message(u1), "ingest root part 1 and reconcile orphan");
+    check(db.promote_ready_series(600) == 1, "reconciled 2/2 series promotes immediately without debounce");
+    check(db.resolve_fetch_message_id("msg-part1@example.org") == "msg-part1@example.org",
+          "resolve_fetch_message_id returns part 1 message_id");
+
+    // Cover letter + child resolution priority test
+    sanbot::core::SeriesUpsert c0;
+    c0.series_id = "cover0@example.org";
+    c0.subject = "[PATCH 0/2] cover";
+    c0.author = "Dev2 <dev2@example.org>";
+    c0.date_utc = "Mon, 21 Dec 2026 00:02:00 +0000";
+    c0.inbox_name = "qemu-devel";
+    c0.version = 1;
+    c0.part_index = 0;
+    c0.total_parts = 2;
+    c0.message_id = "cover0@example.org";
+    c0.raw_subject = c0.subject;
+
+    sanbot::core::SeriesUpsert c1 = c0;
+    c1.subject = "[PATCH 1/2] first";
+    c1.part_index = 1;
+    c1.message_id = "child1@example.org";
+    c1.raw_subject = c1.subject;
+
+    check(db.ingest_patch_message(c0) && db.ingest_patch_message(c1), "ingest cover and child 1");
+    check(db.resolve_fetch_message_id("cover0@example.org") == "child1@example.org",
+          "resolve_fetch_message_id prefers part_index=1 over cover letter");
+
     namespace fs = std::filesystem;
     const fs::path tmp_docs = fs::temp_directory_path() / "sanbot-unit-test-docs";
     std::error_code ec;
@@ -249,19 +337,19 @@ void test_database_and_exporter() {
     const std::vector<sanbot::core::InboxConfig> inboxes = {
         {"qemu-devel", "https://example.org", 0}
     };
-    check(sanbot::export_web::export_static_site(tmp_docs.string(), "0.5.0", inboxes, db),
+    check(sanbot::export_web::export_static_site(tmp_docs.string(), "0.6.0", inboxes, db),
           "export_static_site");
 
     const std::string data_json = read_file_str(tmp_docs / "data.json");
     const std::string lore_html = read_file_str(tmp_docs / "lore.html");
-    check(data_json.find("\"daemon_version\": \"0.5.0\"") != std::string::npos, "data.json version");
+    check(data_json.find("\"daemon_version\": \"0.6.0\"") != std::string::npos, "data.json version");
     check(data_json.find("20261221-test@example.org") != std::string::npos, "data.json series id");
     check(lore_html.find("check db &amp; export") != std::string::npos, "lore.html html escaping");
 
     fs::remove_all(tmp_docs, ec);
 }
 
-} // namespace
+} 
 
 int main() {
     test_mail_parser();
