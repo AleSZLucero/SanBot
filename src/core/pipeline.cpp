@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <filesystem>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -19,6 +20,24 @@ std::string join_csv(const std::vector<std::string>& items) {
         out.append(items[i]);
     }
     return out;
+}
+
+bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
+                          const std::string& target_msg_id,
+                          ProcessResult& out_res) noexcept {
+    namespace fs = std::filesystem;
+    const fs::path mbox_out = tmp_dir / "current.mbx";
+    std::error_code ec;
+    fs::remove(mbox_out, ec);
+
+    ProcessOptions b4_opts;
+    b4_opts.timeout = std::chrono::seconds(90);
+    out_res = run_process(
+        {"b4", "am", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
+        b4_opts);
+
+    return !out_res.spawn_failed && !out_res.timed_out &&
+           out_res.exit_code == 0 && fs::exists(mbox_out);
 }
 
 } 
@@ -45,22 +64,28 @@ void process_queued_series(Database& db,
 
         sanbot::log::info("Processing queued series: " + next->subject);
         const fs::path mbox_out = tmp_dir / "current.mbx";
-        fs::remove(mbox_out, ec);
 
-        ProcessOptions b4_opts;
-        b4_opts.timeout = std::chrono::seconds(90);
-        auto b4_res = run_process(
-            {"b4", "am", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", next->series_id},
-            b4_opts);
+        const std::string fetch_id = db.resolve_fetch_message_id(next->series_id);
+        ProcessResult b4_res;
+        bool fetched = fetch_series_with_b4(tmp_dir, fetch_id, b4_res);
 
-        if (b4_res.spawn_failed || b4_res.timed_out || b4_res.exit_code != 0 || !fs::exists(mbox_out)) {
+        if (!fetched && fetch_id != next->series_id &&
+            !std::string_view(next->series_id).starts_with("unthreaded:")) {
+            sanbot::log::info("Retrying b4 am with root series_id: " + next->series_id);
+            fetched = fetch_series_with_b4(tmp_dir, next->series_id, b4_res);
+        }
+
+        if (!fetched) {
             sanbot::log::warn("b4 am failed for " + next->series_id + ": " + b4_res.stderr_data);
             (void)db.finish_series_run(next->series_id, "APPLY_FAILED", "b4 am retrieval failed", "", "");
             continue;
         }
 
+        const std::string report_msg_id =
+            std::string_view(next->series_id).starts_with("unthreaded:") ? fetch_id : next->series_id;
+
         auto outcome = runner::run_mbox_series(
-            mbox_out.string(), next->subject, next->series_id, subsys_cfg, rcfg);
+            mbox_out.string(), next->subject, report_msg_id, subsys_cfg, rcfg);
 
         std::string rel_log;
         if (!outcome.raw_log_text.empty()) {
