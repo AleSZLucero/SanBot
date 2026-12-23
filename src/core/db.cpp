@@ -50,6 +50,18 @@ std::vector<std::string> split_csv(const std::string& csv) {
     return out;
 }
 
+std::string make_unthreaded_key(std::string_view author, int version, int total_parts) {
+    std::string_view email = author;
+    const auto lt = author.find('<');
+    const auto gt = (lt != std::string_view::npos) ? author.find('>', lt + 1) : std::string_view::npos;
+    if (lt != std::string_view::npos && gt != std::string_view::npos && gt > lt + 1) {
+        email = author.substr(lt + 1, gt - lt - 1);
+    }
+    return "unthreaded:" + std::string(email) +
+           ":v" + std::to_string(version) +
+           ":n" + std::to_string(total_parts);
+}
+
 }
 
 Database::~Database() noexcept {
@@ -188,6 +200,106 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
     if (!exec_sql("BEGIN IMMEDIATE;")) return false;
     const auto now = unix_now();
 
+    std::string effective_series_id = msg.series_id;
+
+    if (msg.total_parts > 1 && std::string_view(effective_series_id).starts_with("unthreaded:")) {
+        const char* find_sql = R"SQL(
+            SELECT series_id FROM series
+            WHERE author = ?1 AND version = ?2 AND expected_parts = ?3
+              AND status IN ('COLLECTING', 'QUEUED')
+              AND series_id NOT LIKE 'unthreaded:%'
+            ORDER BY updated_at DESC
+            LIMIT 1;
+        )SQL";
+        sqlite3_stmt* raw = nullptr;
+        if (sqlite3_prepare_v2(db_, find_sql, -1, &raw, nullptr) == SQLITE_OK) {
+            StmtGuard guard(raw);
+            bind_sv(raw, 1, msg.author);
+            sqlite3_bind_int(raw, 2, msg.version);
+            sqlite3_bind_int(raw, 3, msg.total_parts);
+            if (sqlite3_step(raw) == SQLITE_ROW) {
+                std::string existing_id = col_text(raw, 0);
+                if (!existing_id.empty()) {
+                    effective_series_id = std::move(existing_id);
+                }
+            }
+        }
+    }
+
+    if (msg.total_parts > 1 && msg.part_index <= 1 &&
+        !std::string_view(effective_series_id).starts_with("unthreaded:")) {
+        const std::string synth_key = make_unthreaded_key(msg.author, msg.version, msg.total_parts);
+        bool has_synth = false;
+        {
+            const char* chk_sql = "SELECT 1 FROM series WHERE series_id = ?1 AND status IN ('COLLECTING', 'QUEUED');";
+            sqlite3_stmt* raw = nullptr;
+            if (sqlite3_prepare_v2(db_, chk_sql, -1, &raw, nullptr) == SQLITE_OK) {
+                StmtGuard guard(raw);
+                bind_sv(raw, 1, synth_key);
+                has_synth = (sqlite3_step(raw) == SQLITE_ROW);
+            }
+        }
+        if (has_synth) {
+            {
+                const char* ins_sql = R"SQL(
+                    INSERT OR IGNORE INTO series (
+                        series_id, subject, author, date_utc, version,
+                        expected_parts, received_parts, status, created_at, updated_at
+                    ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 'COLLECTING', ?7, ?7);
+                )SQL";
+                sqlite3_stmt* raw = nullptr;
+                if (sqlite3_prepare_v2(db_, ins_sql, -1, &raw, nullptr) != SQLITE_OK) {
+                    exec_sql("ROLLBACK;");
+                    return false;
+                }
+                StmtGuard guard(raw);
+                bind_sv(raw, 1, effective_series_id);
+                bind_sv(raw, 2, msg.subject);
+                bind_sv(raw, 3, msg.author);
+                bind_sv(raw, 4, msg.date_utc);
+                sqlite3_bind_int(raw, 5, msg.version);
+                sqlite3_bind_int(raw, 6, msg.total_parts);
+                sqlite3_bind_int64(raw, 7, now);
+                if (sqlite3_step(raw) != SQLITE_DONE) {
+                    exec_sql("ROLLBACK;");
+                    return false;
+                }
+            }
+            {
+                const char* mov_ib = R"SQL(
+                    INSERT OR IGNORE INTO series_inboxes (series_id, inbox_name)
+                    SELECT ?1, inbox_name FROM series_inboxes WHERE series_id = ?2;
+                )SQL";
+                sqlite3_stmt* raw = nullptr;
+                if (sqlite3_prepare_v2(db_, mov_ib, -1, &raw, nullptr) == SQLITE_OK) {
+                    StmtGuard guard(raw);
+                    bind_sv(raw, 1, effective_series_id);
+                    bind_sv(raw, 2, synth_key);
+                    (void)sqlite3_step(raw);
+                }
+            }
+            {
+                const char* mov_msg = "UPDATE series_messages SET series_id = ?1 WHERE series_id = ?2;";
+                sqlite3_stmt* raw = nullptr;
+                if (sqlite3_prepare_v2(db_, mov_msg, -1, &raw, nullptr) == SQLITE_OK) {
+                    StmtGuard guard(raw);
+                    bind_sv(raw, 1, effective_series_id);
+                    bind_sv(raw, 2, synth_key);
+                    (void)sqlite3_step(raw);
+                }
+            }
+            {
+                const char* del_syn = "DELETE FROM series WHERE series_id = ?1;";
+                sqlite3_stmt* raw = nullptr;
+                if (sqlite3_prepare_v2(db_, del_syn, -1, &raw, nullptr) == SQLITE_OK) {
+                    StmtGuard guard(raw);
+                    bind_sv(raw, 1, synth_key);
+                    (void)sqlite3_step(raw);
+                }
+            }
+        }
+    }
+
     {
         const char* sql = R"SQL(
             INSERT INTO series (
@@ -195,7 +307,7 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
                 expected_parts, received_parts, status, created_at, updated_at
             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 'COLLECTING', ?7, ?7)
             ON CONFLICT(series_id) DO UPDATE SET
-                subject = CASE WHEN ?8 = 0 THEN excluded.subject ELSE series.subject END,
+                subject = CASE WHEN ?8 <= 1 THEN excluded.subject ELSE series.subject END,
                 expected_parts = MAX(series.expected_parts, excluded.expected_parts),
                 updated_at = excluded.updated_at;
         )SQL";
@@ -205,7 +317,7 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
             return false;
         }
         StmtGuard guard(raw);
-        bind_sv(raw, 1, msg.series_id);
+        bind_sv(raw, 1, effective_series_id);
         bind_sv(raw, 2, msg.subject);
         bind_sv(raw, 3, msg.author);
         bind_sv(raw, 4, msg.date_utc);
@@ -230,7 +342,7 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
             return false;
         }
         StmtGuard guard(raw);
-        bind_sv(raw, 1, msg.series_id);
+        bind_sv(raw, 1, effective_series_id);
         bind_sv(raw, 2, msg.inbox_name);
         if (sqlite3_step(raw) != SQLITE_DONE) {
             exec_sql("ROLLBACK;");
@@ -250,7 +362,7 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
         }
         StmtGuard guard(raw);
         bind_sv(raw, 1, msg.message_id);
-        bind_sv(raw, 2, msg.series_id);
+        bind_sv(raw, 2, effective_series_id);
         sqlite3_bind_int(raw, 3, msg.part_index);
         bind_sv(raw, 4, msg.raw_subject);
         if (sqlite3_step(raw) != SQLITE_DONE) {
@@ -274,7 +386,7 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
             return false;
         }
         StmtGuard guard(raw);
-        bind_sv(raw, 1, msg.series_id);
+        bind_sv(raw, 1, effective_series_id);
         if (sqlite3_step(raw) != SQLITE_DONE) {
             exec_sql("ROLLBACK;");
             return false;
@@ -366,6 +478,29 @@ std::optional<QueuedSeries> Database::pop_next_queued_series() noexcept {
 
     if (!exec_sql("COMMIT;")) return std::nullopt;
     return item;
+}
+
+std::string Database::resolve_fetch_message_id(std::string_view series_id) noexcept {
+    const char* sql = R"SQL(
+        SELECT message_id
+        FROM series_messages
+        WHERE series_id = ?1
+        ORDER BY CASE WHEN part_index >= 1 THEN 0 ELSE 1 END ASC,
+                 part_index ASC
+        LIMIT 1;
+    )SQL";
+    sqlite3_stmt* raw = nullptr;
+    if (sqlite3_prepare_v2(db_, sql, -1, &raw, nullptr) == SQLITE_OK) {
+        StmtGuard guard(raw);
+        bind_sv(raw, 1, series_id);
+        if (sqlite3_step(raw) == SQLITE_ROW) {
+            std::string mid = col_text(raw, 0);
+            if (!mid.empty()) {
+                return mid;
+            }
+        }
+    }
+    return std::string(series_id);
 }
 
 int Database::recover_stale_running_series(std::int64_t max_age_sec) noexcept {
