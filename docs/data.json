@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-23T17:32:10Z",
+  "generated_at": "2026-12-23T18:00:57Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com",
+      "subject": "[PATCH 11/12] linux-user: validate the fd for a zero-length readv/writev",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:02:01 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8Sq1YGqfj-Xbo_ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8SpcaXjtOiJc=k7vfgwmz791zW+w=D0JhkSTE3ArfnWEMQ@mail.gmail.com",
+      "subject": "[PATCH 10/12] linux-user: allocate the pollfd array of poll/ppoll on the heap",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:57 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SpcaXjtOiJc=k7vfgwmz791zW+w=D0JhkSTE3ArfnWEMQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8SpcaXjtOiJc_k7vfgwmz791zW_w_D0JhkSTE3ArfnWEMQ_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8Sre5Lr8OF+HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ@mail.gmail.com",
+      "subject": "[PATCH 06/12] linux-user: limit msg_namelen to a sockaddr_storage in sendmsg/recvmsg",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:40 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sre5Lr8OF+HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8Sre5Lr8OF_HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8Spevog3h1XJLvXsjvyV860drz3o98kRO7ee229xB9y0Mg@mail.gmail.com",
+      "subject": "[PATCH 12/12] tests/tcg: check that a zero-length readv/writev validates the fd",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:02:05 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Spevog3h1XJLvXsjvyV860drz3o98kRO7ee229xB9y0Mg@mail.gmail.com/",
+      "log_file": ""
+    },
     {
       "id": "2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com",
       "subject": "[PATCH] spapr: nested: restore SPURR, not PURR, on nested load",
