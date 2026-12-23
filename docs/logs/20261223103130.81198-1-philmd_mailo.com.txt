@@ -1,0 +1,50 @@
+SanBot v0.5.0 — Dynamic Sanitizer Report
+Host:    aarch64
+Series:  [PATCH v2 16/23] target/rx: Use 64-bit TB flags
+Msg-ID:  <20261223103130.81198-1-philmd@mailo.com>
+Base:    qemu.git master (096b068)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=aarch64-softmmu,arm-softmmu,x86_64-softmmu,i386-softmmu,loongarch64-softmmu,mips64el-softmmu,ppc64-softmmu,s390x-softmmu,riscv64-softmmu,riscv32-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit suite:qtest-aarch64 suite:qtest-arm suite:qtest-x86_64 suite:qtest-i386 suite:qtest-riscv64 suite:qtest-riscv32
+=================================================================
+
+All targeted tests passed cleanly under ASan/LSan/UBSan.
+
+278/309 unit - qemu:test-io-channel-null                                    OK               0.04s   1 subtests passed
+279/309 unit - qemu:test-crypto-ivgen                                       OK               0.04s   9 subtests passed
+280/309 unit - qemu:test-timed-average                                      OK               0.03s   1 subtests passed
+281/309 unit - qemu:test-uuid                                               OK               0.03s   6 subtests passed
+282/309 unit - qemu:test-io-channel-websock                                 OK               0.05s   7 subtests passed
+283/309 unit - qemu:test-nested-aio-poll                                    OK               0.03s   1 subtests passed
+284/309 unit - qemu:test-image-locking                                      OK               0.08s   2 subtests passed
+285/309 unit - qemu:test-crypto-pbkdf                                       SKIP             0.03s
+286/309 unit - qemu:test-crypto-afsplit                                     OK               0.23s   4 subtests passed
+287/309 unit - qemu:ptimer-test                                             OK               0.11s   576 subtests passed
+288/309 unit - qemu:test-xs-node                                            OK               0.06s   7 subtests passed
+289/309 unit - qemu:test-virtio-dmabuf                                      OK               0.03s   6 subtests passed
+290/309 unit - qemu:test-qmp-cmds                                           OK               0.03s   10 subtests passed
+291/309 unit - qemu:test-opts-visitor                                       OK               0.46s   33 subtests passed
+292/309 unit - qemu:test-util-sockets                                       OK               0.07s   21 subtests passed
+293/309 unit - qemu:test-base64                                             OK               0.08s   4 subtests passed
+294/309 unit - qemu:test-xbzrle                                             OK               0.50s   6 subtests passed
+295/309 unit - qemu:test-vmstate                                            OK               0.10s   25 subtests passed
+296/309 unit - qemu:test-smp-parse                                          OK               0.15s   10 subtests passed
+297/309 unit - qemu:test-cpr                                                OK               0.04s   1 subtests passed
+298/309 unit - qemu:test-yank                                               OK               0.04s   6 subtests passed
+299/309 unit - qemu:test-ram-discard-manager                                OK               0.06s   18 subtests passed
+300/309 unit - qemu:test-iov                                                OK               1.01s   6 subtests passed
+301/309 unit - qemu:test-util-filemonitor                                   OK               0.15s   1 subtests passed
+302/309 unit - qemu:test-qdev                                               OK               0.07s   2 subtests passed
+303/309 unit - qemu:test-qdev-global-props                                  OK               0.16s   4 subtests passed
+304/309 unit - qemu:test-block-accounting                                   OK               2.06s   1 subtests passed
+305/309 unit+qga - qemu:qga-ssh-test                                        OK               0.03s
+306/309 unit - qemu:xml-preprocess                                          OK               0.23s
+307/309 unit - qemu:test-multi-target                                       OK               0.38s
+308/309 unit - qemu:test-char                                               OK               2.21s   40 subtests passed
+309/309 unit - qemu:test-qga                                                OK               4.17s   29 subtests passed
+
+Ok:                296 
+Fail:              0   
+Skipped:           13  
+
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt
+
