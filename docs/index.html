@@ -73,7 +73,7 @@
   <div id="list"></div>
 
 <script>
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'\x26#39;'}[c]));
 let allSeries = [];
 
 fetch('data.json?t=' + Date.now()).then(r => r.json()).then(data => {
@@ -145,7 +145,7 @@ function render() {
       <div class="actions">
         ${s.log_file ? `<a href="${esc(s.log_file)}">[raw log]</a>` : ''}
         <a href="${esc(s.lore_url)}" target="_blank" rel="noopener">[lore thread]</a>
-        <span>repro: <code>b4 am ${esc(s.id)}</code></span>
+        <span>repro: <code>b4 am '${esc(s.id)}'</code></span>
       </div>
     </div>`;
   }).join('') || '<p style="color:var(--muted);">No matching patch series.</p>';
