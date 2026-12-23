@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-23T18:00:57Z",
+  "generated_at": "2026-12-23T18:30:52Z",
   "daemon_version": "0.5.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com",
+      "subject": "[PATCH 09/12] linux-user: allocate the sched_*affinity mask on the heap",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:53 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8Sq_A3Vu-zLjF_w_iOpnsBKpWJJqUCGZ_2SjRSDr_twGLQ_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8SrJFJMm4FEw1Edm+XMJuJYWKXY_UNY3UpMP9OvJrxDPYQ@mail.gmail.com",
+      "subject": "[PATCH 02/12] linux-user/ppc: put the high word first in 32-bit semid64_ds",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:21 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SrJFJMm4FEw1Edm+XMJuJYWKXY_UNY3UpMP9OvJrxDPYQ@mail.gmail.com/",
+      "log_file": ""
+    },
+    {
+      "id": "CAG8L8SrSAJp7PmWb590Or=f7x2G1h-A5Xq0+B55DUq3tbZ5VcA@mail.gmail.com",
+      "subject": "[PATCH 01/12] linux-user: convert ipc_perm mode and __seq by their size",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:16 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SrSAJp7PmWb590Or=f7x2G1h-A5Xq0+B55DUq3tbZ5VcA@mail.gmail.com/",
+      "log_file": "logs/CAG8L8SrSAJp7PmWb590Or_f7x2G1h-A5Xq0_B55DUq3tbZ5VcA_mail.gmail.com.txt"
+    },
+    {
+      "id": "CAG8L8SqYRaBL=b4t0E5iJSWP3CPZJLGZtKYgV=EJhicni=xGkQ@mail.gmail.com",
+      "subject": "[PATCH 08/12] linux-user: limit the address buffer to a sockaddr_storage",
+      "author": "TAKANO Mitsuhiro <takano32@gmail.com>",
+      "date": "Thu, 24 Dec 2026 02:01:49 +0900",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/CAG8L8SqYRaBL=b4t0E5iJSWP3CPZJLGZtKYgV=EJhicni=xGkQ@mail.gmail.com/",
+      "log_file": "logs/CAG8L8SqYRaBL_b4t0E5iJSWP3CPZJLGZtKYgV_EJhicni_xGkQ_mail.gmail.com.txt"
+    },
     {
       "id": "CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com",
       "subject": "[PATCH 11/12] linux-user: validate the fd for a zero-length readv/writev",
