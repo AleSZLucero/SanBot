@@ -18,7 +18,7 @@ std::string trim_line_endings(std::string s) {
     return s;
 }
 
-} // namespace
+} 
 
 WorkspacePrepResult prepare_qemu_workspace(
     const std::string& qemu_url,
