@@ -56,7 +56,7 @@ jobs:
         env:
           CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
         run: |
-          ccache --max-size=4G
+          ccache --max-size=2.5G
           ccache --set-config=compression=true
           ccache --set-config=sloppiness=file_macro,time_macros
 
@@ -70,7 +70,7 @@ jobs:
           MAX_SERIES: ${{ github.event.inputs.max_series || '4' }}
           PATH: /usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
-          CCACHE_MAXSIZE: 4G
+          CCACHE_MAXSIZE: 2.5G
         run: |
           ./build-sanbot/sanbot --run-once --max-series "${MAX_SERIES}" --jobs "$(nproc)"
 
