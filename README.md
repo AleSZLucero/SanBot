@@ -11,9 +11,13 @@ Hi :), SanBot is a lightweight C++20 service that tracks lore.kernel.org mailing
 SanBot follows a simple pipeline:
 
 1. **Sync** public-inbox archives from lore.kernel.org.
+
 2. **Apply** patch series with `b4`.
+
 3. **Isolate** each run in a clean Git worktree.
+
 4. **Build and test** the patched tree with ASan, LSan, and UBSan.
+
 5. **Publish** results as a static dashboard and reproducible logs.
 
 ## Why SanBot?
@@ -35,8 +39,13 @@ SanBot currently runs on free GitHub Actions ARM runners (`ubuntu-24.04-arm`, 3-
 Follow the data through these six directories:
 
 1. **`config/`** — TOML definitions for tracked mailing lists (`inboxes.toml`), subsystem path routing (`subsystems.toml`), and LSan suppressions (`lsan_suppressions.txt`).
+
 2. **`src/core/`** — configuration loading (`config`), POSIX subprocess runner (`process`), structured logging (`logger`), SQLite WAL state (`db`), and series pipeline orchestration (`pipeline`).
+
 3. **`src/ingest/`** — public-inbox epoch mirroring (`mirror`) and RFC 2822 / RFC 2047 patch email parsing (`mail_parser`).
+
 4. **`src/runner/`** — diff-to-subsystem & QGraph routing (`diff_router`), isolated QEMU worktree & `git am` management (`git_workspace`), Clang/LLD/ccache builds (`builder`), sanitizer test execution (`test_runner`), sanitizer log extraction (`sanitizer`), report formatting (`report_formatter`), and stage coordination (`executor`).
+
 5. **`src/export/`** — static HTML/JSON dashboard generation (`web_exporter`) and automated GitHub Pages publishing (`git_publisher`).
+
 6. **`tests/`** — unit tests (`unit_tests.cpp`) and `libFuzzer` harnesses (`fuzz_parsers.cpp`) verified under ASan and UBSan.
