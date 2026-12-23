@@ -43,7 +43,9 @@ core_sources = files(
   'src/runner/diff_router.cpp',
   'src/runner/git_workspace.cpp',
   'src/runner/builder.cpp',
+  'src/runner/test_runner.cpp',
   'src/runner/sanitizer.cpp',
+  'src/runner/report_formatter.cpp',
   'src/runner/executor.cpp',
   'src/export/web_exporter.cpp',
 )
