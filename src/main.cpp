@@ -22,7 +22,7 @@
 
 namespace {
 
-constexpr std::string_view kVersion = "0.5.0";
+constexpr std::string_view kVersion = "0.6.0";
 std::atomic<bool> g_stop_requested{false};
 
 extern "C" void handle_shutdown_signal(int) noexcept {
