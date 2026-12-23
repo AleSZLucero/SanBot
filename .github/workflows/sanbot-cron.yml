@@ -2,13 +2,13 @@ name: SanBot Automated Sanitizer
 
 on:
   schedule:
-    - cron: '*/17 * * * *'
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       max_series:
         description: 'Max series to test per run'
         required: false
-        default: '3'
+        default: '4'
 
 permissions:
   contents: write
@@ -19,8 +19,8 @@ concurrency:
 
 jobs:
   sanitize-inboxes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
 
     steps:
       - name: Checkout SanBot repository
@@ -49,11 +49,18 @@ jobs:
             .sanbot-data/sanbot.db
             .sanbot-data/mirrors
             .sanbot-data/qemu-mirror.git
-            .sanbot-data/builds
             .sanbot-data/ccache
-          key: sanbot-state-${{ runner.os }}-${{ github.run_id }}
+          key: sanbot-state-${{ runner.arch }}-${{ github.run_id }}
           restore-keys: |
-            sanbot-state-${{ runner.os }}-
+            sanbot-state-${{ runner.arch }}-
+
+      - name: Configure ccache
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
+        run: |
+          ccache --max-size=4G
+          ccache --set-config=compression=true
+          ccache --set-config=sloppiness=file_macro,time_macros
 
       - name: Build SanBot
         run: |
@@ -62,10 +69,10 @@ jobs:
 
       - name: Run SanBot cycle (--run-once)
         env:
-          MAX_SERIES: ${{ github.event.inputs.max_series || '3' }}
+          MAX_SERIES: ${{ github.event.inputs.max_series || '4' }}
           PATH: /usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
-          CCACHE_MAXSIZE: 3G
+          CCACHE_MAXSIZE: 4G
         run: |
           ./build-sanbot/sanbot --run-once --max-series "${MAX_SERIES}" --jobs "$(nproc)"
 
@@ -74,7 +81,7 @@ jobs:
           git add docs/
           if ! git diff --cached --quiet; then
             git commit -m "docs: update SanBot sanitizer reports"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin main
           else
             echo "No new sanitizer reports to publish."
