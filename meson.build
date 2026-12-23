@@ -38,6 +38,7 @@ core_sources = files(
   'src/core/process.cpp',
   'src/core/config.cpp',
   'src/core/db.cpp',
+  'src/core/pipeline.cpp',
   'src/ingest/mail_parser.cpp',
   'src/ingest/mirror.cpp',
   'src/runner/diff_router.cpp',
@@ -48,6 +49,7 @@ core_sources = files(
   'src/runner/report_formatter.cpp',
   'src/runner/executor.cpp',
   'src/export/web_exporter.cpp',
+  'src/export/git_publisher.cpp',
 )
 
 executable('sanbot',
