@@ -1,0 +1,50 @@
+SanBot v0.5.0 — Dynamic Sanitizer Report
+Host:    aarch64
+Series:  [PATCH 0/3] block: fix block nodes inactivation order
+Msg-ID:  <20261223204317.36139-1-andrey.drobyshev@virtuozzo.com>
+Base:    qemu.git master (096b068)
+Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=x86_64-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit suite:qapi-schema suite:block
+=================================================================
+
+All targeted tests passed cleanly under ASan/LSan/UBSan.
+
+209/240 block - qemu:io-qcow2-252                                            OK                0.55s   1 subtests passed
+210/240 block - qemu:io-qcow2-256                                            OK                0.97s   1 subtests passed
+211/240 block - qemu:io-qcow2-265                                            OK                0.56s   1 subtests passed
+212/240 block - qemu:io-qcow2-268                                            OK                0.27s   1 subtests passed
+213/240 block - qemu:io-qcow2-267                                            OK                6.07s   1 subtests passed
+214/240 block - qemu:io-qcow2-283                                            OK                1.14s   1 subtests passed
+215/240 block - qemu:io-qcow2-191                                            OK               21.37s   1 subtests passed
+216/240 block - qemu:io-qcow2-287                                            OK                1.36s   1 subtests passed
+217/240 block - qemu:io-qcow2-292                                            OK                0.52s   1 subtests passed
+218/240 block - qemu:io-qcow2-290                                            OK                1.50s   1 subtests passed
+219/240 block - qemu:io-qcow2-299                                            OK                0.61s   1 subtests passed
+220/240 block - qemu:io-qcow2-313                                            OK                0.48s   1 subtests passed
+221/240 block - qemu:io-qcow2-315                                            OK                0.39s   1 subtests passed
+222/240 block - qemu:io-qcow2-314                                            OK                4.07s   1 subtests passed
+223/240 block - qemu:io-qcow2-detect-zeroes-registered-buf                   OK                0.23s   1 subtests passed
+224/240 block - qemu:io-qcow2-iothreads-commit-active                        OK                0.82s   1 subtests passed
+225/240 block - qemu:io-qcow2-iothreads-resize                               OK                0.43s   1 subtests passed
+226/240 block - qemu:io-qcow2-copy-before-write                              OK                5.29s   1 subtests passed
+227/240 block - qemu:io-qcow2-mirror-discard                                 OK                0.77s   1 subtests passed
+228/240 block - qemu:io-qcow2-iothreads-stream                               OK                0.98s   1 subtests passed
+229/240 block - qemu:io-qcow2-nbd-client-query                               OK                3.68s   1 subtests passed
+230/240 block - qemu:io-qcow2-mirror-sparse                                  OK                3.73s   1 subtests passed
+231/240 block - qemu:io-qcow2-nbd-multiconn                                  SKIP              0.26s   0 subtests passed
+232/240 block - qemu:io-qcow2-nbd-commands                                   SKIP              0.29s   0 subtests passed
+233/240 block - qemu:io-qcow2-nbd-qemu-allocation                            OK                0.56s   1 subtests passed
+234/240 block - qemu:io-qcow2-nbd-robustness                                 OK                0.88s   1 subtests passed
+235/240 block - qemu:io-qcow2-qsd-jobs                                       OK                0.35s   1 subtests passed
+236/240 block - qemu:io-qcow2-regression-vhdx-log                            OK                0.77s   1 subtests passed
+237/240 qapi-schema+qapi-frontend - qemu:QAPI schema regression tests        OK                0.12s
+238/240 block - qemu:io-qcow2-271                                            OK               23.37s   1 subtests passed
+239/240 block - qemu:io-qcow2-qemu-img-close-errors                          OK                2.97s   1 subtests passed
+240/240 block - qemu:io-qcow2-159                                            OK               53.52s   1 subtests passed
+
+Ok:                230 
+Fail:              0   
+Skipped:           10  
+
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt
+
