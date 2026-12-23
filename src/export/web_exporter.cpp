@@ -1,6 +1,4 @@
 #include "export/web_exporter.hpp"
-#include "core/logger.hpp"
-#include "core/process.hpp"
 
 #include <cctype>
 #include <chrono>
@@ -231,10 +229,6 @@ bool export_static_site(const std::string& docs_dir,
 
     return true;
 }
-
-bool git_push_docs(const std::string& docs_dir) noexcept {
-    core::ProcessOptions opts;
-    opts.timeout = std::chrono::seconds(60);
 
     auto add_res = core::run_process(
         {"git", "add", docs_dir + "/data.json", docs_dir + "/lore.html", docs_dir + "/logs"},
