@@ -20,4 +20,4 @@ struct ParsedPatchMail {
 
 [[nodiscard]] std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822);
 
-} 
+}
