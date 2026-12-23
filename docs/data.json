@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-23T01:19:41Z",
+  "generated_at": "2026-12-23T01:29:50Z",
   "daemon_version": "0.4.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com",
+      "subject": "[PATCH 0/2] target/riscv: fix atomics-related feature advertisement",
+      "author": "Trevor Gamblin <tgamblin@baylibre.com>",
+      "date": "Tue, 22 Dec 2026 16:13:36 -0500",
+      "inboxes": ["qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com/",
+      "log_file": "logs/20261222-ziccamoc-v1-0-bbdd8cb24e8e_baylibre.com.txt"
+    },
+    {
+      "id": "20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com",
+      "subject": "[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().",
+      "author": "Drif Abdelmalek Mohamed Said <drifabdelmalekmohamedsaid@gmail.com>",
+      "date": "Thu,  3 Dec 2026 10:36:00 +0100",
+      "inboxes": ["qemu-trivial"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "i386-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com/",
+      "log_file": "logs/20261203093600.11378-1-drifabdelmalekmohamedsaid_gmail.com.txt"
+    },
+    {
+      "id": "20261222110135.3769238-1-richard.henderson@linaro.org",
+      "subject": "[PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match",
+      "author": "Richard Henderson <richard.henderson@linaro.org>",
+      "date": "Tue, 22 Dec 2026 22:01:19 +1100",
+      "inboxes": ["qemu-riscv"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu", "aarch64-softmmu", "arm-softmmu", "loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu", "riscv64-softmmu", "riscv32-softmmu", "i386-softmmu", "x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/20261222110135.3769238-1-richard.henderson@linaro.org/",
+      "log_file": "logs/20261222110135.3769238-1-richard.henderson_linaro.org.txt"
+    },
+    {
+      "id": "20261207145431.51847-1-anisinha@redhat.com",
+      "subject": "[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state",
+      "author": "Ani Sinha <anisinha@redhat.com>",
+      "date": "Mon,  7 Dec 2026 20:24:25 +0530",
+      "inboxes": ["qemu-trivial"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "i386-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261207145431.51847-1-anisinha@redhat.com/",
+      "log_file": "logs/20261207145431.51847-1-anisinha_redhat.com.txt"
+    },
     {
       "id": "20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com",
       "subject": "[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards",

@@ -1,4 +1,4 @@
-Series: [PATCH v4 39/52] target/riscv: Merge riscv_cpu_debug_check_{break, watch}point
+Series: [PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match
 Base: 096b068
 Status: APPLY_FAILED
 
