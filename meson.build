@@ -1,5 +1,5 @@
 project('sanbot', 'cpp',
-  version: '0.4.0',
+  version: '0.5.0',
   license: 'GPL-2.0-or-later',
   default_options: [
     'cpp_std=c++20',
@@ -41,6 +41,8 @@ core_sources = files(
   'src/ingest/mail_parser.cpp',
   'src/ingest/mirror.cpp',
   'src/runner/diff_router.cpp',
+  'src/runner/git_workspace.cpp',
+  'src/runner/builder.cpp',
   'src/runner/sanitizer.cpp',
   'src/runner/executor.cpp',
   'src/export/web_exporter.cpp',
@@ -77,4 +79,3 @@ if get_option('enable_fuzzers')
     install: false
   )
 endif
-
