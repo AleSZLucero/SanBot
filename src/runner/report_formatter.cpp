@@ -2,6 +2,10 @@
 
 #include <string_view>
 
+#ifndef SANBOT_VERSION
+#define SANBOT_VERSION "0.0.0-dev"
+#endif
+
 namespace sanbot::runner {
 
 namespace {
@@ -88,7 +92,7 @@ SeriesRunOutcome format_test_report(
     out.targets = targets;
 
     const std::string header =
-        "SanBot v0.6.0 — Dynamic Sanitizer Report\n"
+        std::string("SanBot v") + SANBOT_VERSION + " — Dynamic Sanitizer Report\n"
         "Host:    " + host_arch + "\n" +
         "Series:  " + series_title + "\n" +
         "Msg-ID:  <" + message_id + ">\n" +
