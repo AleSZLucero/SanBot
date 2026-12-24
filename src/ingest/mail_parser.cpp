@@ -320,31 +320,46 @@ bool parse_bracket_tag(std::string_view tag, int& version, int& part, int& total
         if ((tag[i] == 'v' || tag[i] == 'V') && i + 1 < tag.size() &&
             std::isdigit(static_cast<unsigned char>(tag[i + 1]))) {
             int v = 0;
+            bool overflow = false;
             std::size_t j = i + 1;
             while (j < tag.size() && std::isdigit(static_cast<unsigned char>(tag[j]))) {
-                v = v * 10 + (tag[j] - '0');
+                if (v > 100000) {
+                    overflow = true;
+                } else {
+                    v = v * 10 + (tag[j] - '0');
+                }
                 ++j;
             }
-            if (v > 0) version = v;
+            if (!overflow && v > 0) version = v;
             i = j;
             continue;
         }
         if (std::isdigit(static_cast<unsigned char>(tag[i]))) {
             int lhs = 0;
+            bool lhs_overflow = false;
             std::size_t j = i;
             while (j < tag.size() && std::isdigit(static_cast<unsigned char>(tag[j]))) {
-                lhs = lhs * 10 + (tag[j] - '0');
+                if (lhs > 100000) {
+                    lhs_overflow = true;
+                } else {
+                    lhs = lhs * 10 + (tag[j] - '0');
+                }
                 ++j;
             }
             if (j < tag.size() && tag[j] == '/' && j + 1 < tag.size() &&
                 std::isdigit(static_cast<unsigned char>(tag[j + 1]))) {
                 int rhs = 0;
+                bool rhs_overflow = false;
                 std::size_t k = j + 1;
                 while (k < tag.size() && std::isdigit(static_cast<unsigned char>(tag[k]))) {
-                    rhs = rhs * 10 + (tag[k] - '0');
+                    if (rhs > 100000) {
+                        rhs_overflow = true;
+                    } else {
+                        rhs = rhs * 10 + (tag[k] - '0');
+                    }
                     ++k;
                 }
-                if (rhs > 0 && lhs <= rhs) {
+                if (!lhs_overflow && !rhs_overflow && rhs > 0 && lhs <= rhs) {
                     part = lhs;
                     total = rhs;
                 }
