@@ -118,13 +118,13 @@ PatchApplyResult apply_mbox_patch(
     out.base_hash = trim_line_endings(base_rev.stdout_data);
 
     auto am_res = core::run_process(
-        {"git", "-c", "user.name=SanBot", "-c", "user.email=sanbot@localhost", "am", "--3way", abs_mbox.string()},
+        {"git", "-c", "user.name=SanBot", "-c", "user.email=sanbot@localhost", "am", "--3way", "--", abs_mbox.string()},
         wt_opts);
 
     if (am_res.spawn_failed || am_res.timed_out || am_res.exit_code != 0) {
         (void)core::run_process({"git", "am", "--abort"}, wt_opts);
         auto retry_res = core::run_process(
-            {"git", "-c", "user.name=SanBot", "-c", "user.email=sanbot@localhost", "am", "--3way", "--ignore-space-change", abs_mbox.string()},
+            {"git", "-c", "user.name=SanBot", "-c", "user.email=sanbot@localhost", "am", "--3way", "--ignore-space-change", "--", abs_mbox.string()},
             wt_opts);
         if (!retry_res.spawn_failed && !retry_res.timed_out && retry_res.exit_code == 0) {
             out.ok = true;
@@ -143,4 +143,4 @@ PatchApplyResult apply_mbox_patch(
     return out;
 }
 
-} 
+}
