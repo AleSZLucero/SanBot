@@ -1,5 +1,5 @@
 project('sanbot', 'cpp',
-  version: '0.6.0',
+  version: '0.7.0',
   license: 'GPL-2.0-or-later',
   default_options: [
     'cpp_std=c++20',
@@ -29,6 +29,7 @@ extra_flags = [
 ]
 
 add_project_arguments(cpp.get_supported_arguments(extra_flags), language: 'cpp')
+add_project_arguments('-DSANBOT_VERSION="' + meson.project_version() + '"', language: 'cpp')
 
 sqlite3_dep = dependency('sqlite3', required: true)
 inc_dirs = include_directories('src')
