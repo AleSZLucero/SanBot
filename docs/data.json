@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-24T08:31:06Z",
+  "generated_at": "2026-12-24T09:02:49Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261224085907.3257824-1-iush.wrk@gmail.com",
+      "subject": "[PATCH v2 1/2] target/sparc: Fix directed rounding in FNADD and FNHADD",
+      "author": "ahhyoushh <iush.wrk@gmail.com>",
+      "date": "Thu, 24 Dec 2026 14:29:05 +0530",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224085907.3257824-1-iush.wrk@gmail.com/",
+      "log_file": "logs/20261224085907.3257824-1-iush.wrk_gmail.com.txt"
+    },
     {
       "id": "25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com",
       "subject": "[PATCH] linux-user/i386: Fix incorrect vDSO signal trampoline unwind metadata",
