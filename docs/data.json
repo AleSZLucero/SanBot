@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-24T16:01:17Z",
+  "generated_at": "2026-12-24T16:33:42Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261224162454.29493-1-philmd@mailo.com",
+      "subject": "[PULL 01/14] target/arm: Constify CPUARMState for various cpu_*() getters",
+      "author": "Philippe Mathieu-Daudé <philmd@mailo.com>",
+      "date": "Thu, 24 Dec 2026 17:24:39 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224162454.29493-1-philmd@mailo.com/",
+      "log_file": "logs/20261224162454.29493-1-philmd_mailo.com.txt"
+    },
     {
       "id": "20261224132750.461565-1-eashurov@redhat.com",
       "subject": "[PATCH v4 0/1] qga: add security info to guest-get-osinfo",
