@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-24T17:31:08Z",
+  "generated_at": "2026-12-24T18:02:51Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261224173518.217121-1-danielpaziyski@gmail.com",
+      "subject": "[PATCH 1/2] libqos/qgraph: allow qobject extra_device_opts",
+      "author": "Daniel Paziyski <danielpaziyski@gmail.com>",
+      "date": "Thu, 24 Dec 2026 18:35:16 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224173518.217121-1-danielpaziyski@gmail.com/",
+      "log_file": "logs/20261224173518.217121-1-danielpaziyski_gmail.com.txt"
+    },
     {
       "id": "20261224162454.29493-1-philmd@mailo.com",
       "subject": "[PULL 01/14] target/arm: Constify CPUARMState for various cpu_*() getters",
