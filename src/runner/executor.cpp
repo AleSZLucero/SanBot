@@ -6,9 +6,11 @@
 #include "runner/sanitizer.hpp"
 #include "runner/test_runner.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <string_view>
 #include <system_error>
 
 namespace sanbot::runner {
@@ -25,7 +27,7 @@ std::string read_file_str(const fs::path& p) {
     return oss.str();
 }
 
-} 
+}
 
 SeriesRunOutcome run_mbox_series(
     const std::string& mbox_path,
@@ -51,8 +53,8 @@ SeriesRunOutcome run_mbox_series(
     fs::create_directories(root, ec);
 
     const WorkspacePaths ws_paths{root / "qemu-mirror.git", root / "worktree-run"};
-    const fs::path build_dir = root / "builds" / "asan-ubsan";
-    fs::create_directories(build_dir, ec);
+    const fs::path builds_root = root / "builds";
+    fs::create_directories(builds_root, ec);
 
     const auto ws_res = prepare_qemu_workspace(cfg.qemu_url, ws_paths);
     if (!ws_res.ok) {
@@ -64,8 +66,12 @@ SeriesRunOutcome run_mbox_series(
         return format_apply_error(series_title, plan.targets, apply_res);
     }
 
+    const bool touches_rust = std::any_of(changed.begin(), changed.end(), [](const std::string& f) {
+        return std::string_view(f).starts_with("rust/");
+    });
+
     const auto build_res = configure_and_build_qemu(
-        ws_paths.worktree_dir, build_dir, plan.targets, cfg.jobs, cfg.build_timeout_sec);
+        ws_paths.worktree_dir, builds_root, plan.targets, touches_rust, cfg.jobs, cfg.build_timeout_sec);
     if (!build_res.ok) {
         return format_build_error(series_title, arch, apply_res.base_hash, plan.targets, build_res);
     }
@@ -74,7 +80,7 @@ SeriesRunOutcome run_mbox_series(
         cfg.config_dir,
         root,
         ws_paths.worktree_dir,
-        build_dir,
+        build_res.resolved_build_dir,
         arch,
         cfg.jobs,
         cfg.test_timeout_sec,
