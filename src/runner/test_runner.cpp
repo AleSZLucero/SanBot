@@ -77,7 +77,7 @@ bool meson_supports_max_lines(const std::string& meson_bin) noexcept {
     return (major > 1) || (major == 1 && minor >= 5);
 }
 
-}
+} 
 
 TestRunResult run_sanitized_tests(
     const TestRunConfig& cfg,
@@ -145,7 +145,7 @@ TestRunResult run_sanitized_tests(
         lsan_env,
         "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
         "MALLOC_PERTURB_=1",
-        cfg.include_slow ? "SPEED=thorough" : "SPEED=quick"
+        cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
     };
 
     auto test_res = core::run_process(test_argv, test_opts);
@@ -221,4 +221,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-}
+} 
