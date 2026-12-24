@@ -59,8 +59,8 @@ std::string make_profile_dir_name(const std::vector<std::string>& targets, bool 
     }
 
     std::uint64_t hash = 14695981039346656037ULL;
-    for (unsigned char c : key) {
-        hash ^= static_cast<std::uint64_t>(c);
+    for (char ch : key) {
+        hash ^= static_cast<std::uint64_t>(static_cast<unsigned char>(ch));
         hash *= 1099511628211ULL;
     }
 
@@ -120,7 +120,7 @@ void prune_stale_build_dirs(const fs::path& builds_root, const fs::path& active_
     }
 }
 
-}
+} 
 
 BuildOutcome configure_and_build_qemu(
     const fs::path& worktree_dir,
@@ -179,7 +179,7 @@ BuildOutcome configure_and_build_qemu(
         cfg_argv.emplace_back("--extra-ldflags=-fuse-ld=lld");
     }
 
-    out.configure_cmd = "../worktree-run/configure";
+    out.configure_cmd = "../../worktree-run/configure";
     for (std::size_t i = 1; i < cfg_argv.size(); ++i) {
         out.configure_cmd += " " + cfg_argv[i];
     }
@@ -229,4 +229,4 @@ BuildOutcome configure_and_build_qemu(
     return out;
 }
 
-}
+} 
