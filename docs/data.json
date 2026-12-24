@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-24T09:31:16Z",
+  "generated_at": "2026-12-24T10:03:36Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261224-b4-virtio-fixes-v2-0-3ba57d4dc0d0@gmail.com",
+      "subject": "[PATCH v2 0/3] packed virtqueue validation fixes",
+      "author": "Oscar Alejandro Sánchez Lucero <aleszlucero@gmail.com>",
+      "date": "Thu, 24 Dec 2026 09:40:26 +0000",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224-b4-virtio-fixes-v2-0-3ba57d4dc0d0@gmail.com/",
+      "log_file": "logs/20261224-b4-virtio-fixes-v2-0-3ba57d4dc0d0_gmail.com.txt"
+    },
+    {
+      "id": "20261224-fix-riscv-memory-ordering-20261211-v2-0-f0d2318dd7fa@gmail.com",
+      "subject": "[PATCH v2 0/5] target/riscv: Fix memory ordering for Ztso and Zalasr",
+      "author": "WX Chen <wxchen0913@gmail.com>",
+      "date": "Thu, 24 Dec 2026 17:49:24 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224-fix-riscv-memory-ordering-20261211-v2-0-f0d2318dd7fa@gmail.com/",
+      "log_file": "logs/20261224-fix-riscv-memory-ordering-20261211-v2-0-f0d2318dd7fa_gmail.com.txt"
+    },
     {
       "id": "20261224085907.3257824-1-iush.wrk@gmail.com",
       "subject": "[PATCH v2 1/2] target/sparc: Fix directed rounding in FNADD and FNHADD",
