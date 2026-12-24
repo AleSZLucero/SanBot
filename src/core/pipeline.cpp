@@ -34,7 +34,7 @@ bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
     ProcessOptions b4_opts;
     b4_opts.timeout = std::chrono::seconds(90);
     out_res = run_process(
-        {"b4", "am", "-C", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
+        {"b4", "am", "-C", "--no-cover", "--no-parent", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
         b4_opts);
 
     return !out_res.spawn_failed && !out_res.timed_out &&
@@ -66,7 +66,7 @@ std::string format_b4_failure_log(std::string_view series_title,
     return log_text;
 }
 
-}
+} 
 
 void process_queued_series(Database& db,
                            const SubsystemsConfig& subsys_cfg,
@@ -137,4 +137,4 @@ void process_queued_series(Database& db,
     }
 }
 
-}
+} 
