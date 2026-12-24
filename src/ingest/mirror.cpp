@@ -156,7 +156,7 @@ bool sync_all_inboxes(const std::string& data_dir,
         sanbot::log::info(inbox.name + ": ingested " + std::to_string(ingested_count) + " patch messages");
     }
 
-    const int promoted = db.promote_ready_series(480);
+    const int promoted = db.promote_ready_series(1200);
     if (promoted > 0) {
         sanbot::log::info("Promoted " + std::to_string(promoted) + " series to QUEUED");
     }
