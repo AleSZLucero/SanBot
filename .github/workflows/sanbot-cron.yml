@@ -36,9 +36,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential meson ninja-build pkg-config libsqlite3-dev \
-            git b4 python3-pip python3-venv python3-tomli \
+            git b4 curl ca-certificates python3-pip python3-venv python3-tomli \
             libglib2.0-dev libpixman-1-dev zlib1g-dev libslirp-dev \
-            libfdt-dev lld clang llvm ccache
+            libfdt-dev lld clang llvm libclang-dev ccache
 
       - name: Restore SanBot state and QEMU build cache
         uses: actions/cache@v5
@@ -48,9 +48,26 @@ jobs:
             .sanbot-data/mirrors
             .sanbot-data/qemu-mirror.git
             .sanbot-data/ccache
+            .sanbot-data/rustup
+            .sanbot-data/cargo/bin
           key: sanbot-state-${{ runner.arch }}-${{ github.run_id }}
           restore-keys: |
             sanbot-state-${{ runner.arch }}-
+
+      - name: Install Rust toolchain & bindgen for QEMU Rust patches
+        env:
+          RUSTUP_HOME: ${{ github.workspace }}/.sanbot-data/rustup
+          CARGO_HOME: ${{ github.workspace }}/.sanbot-data/cargo
+        run: |
+          export PATH="${CARGO_HOME}/bin:${PATH}"
+          if ! command -v rustc >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          else
+            rustup update stable --no-self-update
+          fi
+          if ! command -v bindgen >/dev/null 2>&1; then
+            cargo install --locked bindgen-cli
+          fi
 
       - name: Configure ccache
         env:
@@ -68,7 +85,9 @@ jobs:
       - name: Run SanBot cycle (--run-once)
         env:
           MAX_SERIES: ${{ github.event.inputs.max_series || '4' }}
-          PATH: /usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+          RUSTUP_HOME: ${{ github.workspace }}/.sanbot-data/rustup
+          CARGO_HOME: ${{ github.workspace }}/.sanbot-data/cargo
+          PATH: ${{ github.workspace }}/.sanbot-data/cargo/bin:/usr/lib/ccache:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
           CCACHE_DIR: ${{ github.workspace }}/.sanbot-data/ccache
           CCACHE_MAXSIZE: 2.5G
         run: |
