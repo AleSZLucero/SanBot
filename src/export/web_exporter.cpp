@@ -24,26 +24,73 @@ std::string utc_iso_now() {
     return std::string(buf);
 }
 
+std::size_t valid_utf8_seq_len(std::string_view sv, std::size_t pos) noexcept {
+    const auto b0 = static_cast<unsigned char>(sv[pos]);
+    if (b0 < 0x80u) return 1;
+
+    if ((b0 & 0xE0u) == 0xC0u) {
+        if (pos + 1 >= sv.size()) return 0;
+        const auto b1 = static_cast<unsigned char>(sv[pos + 1]);
+        if ((b1 & 0xC0u) != 0x80u || b0 < 0xC2u) return 0;
+        return 2;
+    }
+
+    if ((b0 & 0xF0u) == 0xE0u) {
+        if (pos + 2 >= sv.size()) return 0;
+        const auto b1 = static_cast<unsigned char>(sv[pos + 1]);
+        const auto b2 = static_cast<unsigned char>(sv[pos + 2]);
+        if ((b1 & 0xC0u) != 0x80u || (b2 & 0xC0u) != 0x80u) return 0;
+        if (b0 == 0xE0u && b1 < 0xA0u) return 0;
+        if (b0 == 0xEDu && b1 >= 0xA0u) return 0;
+        return 3;
+    }
+
+    if ((b0 & 0xF8u) == 0xF0u) {
+        if (pos + 3 >= sv.size()) return 0;
+        const auto b1 = static_cast<unsigned char>(sv[pos + 1]);
+        const auto b2 = static_cast<unsigned char>(sv[pos + 2]);
+        const auto b3 = static_cast<unsigned char>(sv[pos + 3]);
+        if ((b1 & 0xC0u) != 0x80u || (b2 & 0xC0u) != 0x80u || (b3 & 0xC0u) != 0x80u) return 0;
+        if (b0 == 0xF0u && b1 < 0x90u) return 0;
+        if (b0 > 0xF4u || (b0 == 0xF4u && b1 >= 0x90u)) return 0;
+        return 4;
+    }
+
+    return 0;
+}
+
 std::string json_escape(std::string_view sv) {
     std::string out;
     out.reserve(sv.size() + 8);
-    for (char ch : sv) {
-        const auto c = static_cast<unsigned char>(ch);
+    std::size_t i = 0;
+    while (i < sv.size()) {
+        const auto c = static_cast<unsigned char>(sv[i]);
         switch (c) {
-            case '"':  out.append("\\\""); break;
-            case '\\': out.append("\\\\"); break;
-            case '\b': out.append("\\b"); break;
-            case '\f': out.append("\\f"); break;
-            case '\n': out.append("\\n"); break;
-            case '\r': out.append("\\r"); break;
-            case '\t': out.append("\\t"); break;
+            case '"':  out.append("\\\""); ++i; break;
+            case '\\': out.append("\\\\"); ++i; break;
+            case '\b': out.append("\\b"); ++i; break;
+            case '\f': out.append("\\f"); ++i; break;
+            case '\n': out.append("\\n"); ++i; break;
+            case '\r': out.append("\\r"); ++i; break;
+            case '\t': out.append("\\t"); ++i; break;
             default:
-                if (c < 0x20) {
+                if (c < 0x20u) {
                     char hex[8]{};
                     std::snprintf(hex, sizeof(hex), "\\u%04x", static_cast<unsigned int>(c));
                     out.append(hex);
-                } else {
+                    ++i;
+                } else if (c < 0x80u) {
                     out.push_back(static_cast<char>(c));
+                    ++i;
+                } else {
+                    const std::size_t seq_len = valid_utf8_seq_len(sv, i);
+                    if (seq_len > 0) {
+                        out.append(sv.substr(i, seq_len));
+                        i += seq_len;
+                    } else {
+                        out.append("\\ufffd");
+                        ++i;
+                    }
                 }
                 break;
         }
@@ -238,4 +285,4 @@ bool export_static_site(const std::string& docs_dir,
     return true;
 }
 
-} 
+}
