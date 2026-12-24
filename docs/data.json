@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-24T20:31:24Z",
+  "generated_at": "2026-12-24T21:01:13Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "ZJ2ywxPE_FQURCLZL3PdY3CIh1a1AnH21KSE9-Gl7FkNQbg59BpKmw6JuS7bQLOMa-FvzdzRSP34z-sp2c2kMO7QrhMcjGM9deG7xaqcTlw=@proton.me",
+      "subject": "[PATCH] hw/display: advertise blob alignment to guest",
+      "author": "chieokure <chieokure@proton.me>",
+      "date": "Thu, 24 Dec 2026 20:02:17 +0000",
+      "inboxes": ["qemu-devel", "qemu-trivial"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["aarch64-softmmu", "arm-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/ZJ2ywxPE_FQURCLZL3PdY3CIh1a1AnH21KSE9-Gl7FkNQbg59BpKmw6JuS7bQLOMa-FvzdzRSP34z-sp2c2kMO7QrhMcjGM9deG7xaqcTlw=@proton.me/",
+      "log_file": "logs/ZJ2ywxPE_FQURCLZL3PdY3CIh1a1AnH21KSE9-Gl7FkNQbg59BpKmw6JuS7bQLOMa-FvzdzRSP34z-sp2c2kMO7QrhMcjGM9deG7xaqcTlw__proton.me.txt"
+    },
     {
       "id": "20261224173518.217121-1-danielpaziyski@gmail.com",
       "subject": "[PATCH 1/2] libqos/qgraph: allow qobject extra_device_opts",
