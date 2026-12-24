@@ -41,9 +41,9 @@ WorkspacePrepResult prepare_qemu_workspace(
     }
 
     if (!mirror_ok) {
-        sanbot::log::info("Cloning shallow QEMU mirror (depth=300 for 3-way merge blobs)...");
+        sanbot::log::info("Cloning shallow QEMU mirror (depth=2500 for 3-way merge blobs)...");
         auto res = core::run_process(
-            {"git", "clone", "--bare", "--depth=300", qemu_url, paths.mirror_dir.string()},
+            {"git", "clone", "--bare", "--depth=2500", qemu_url, paths.mirror_dir.string()},
             opts);
         if (res.spawn_failed || res.timed_out || res.exit_code != 0) {
             out.error_summary = "Failed to prepare QEMU git worktree";
@@ -54,7 +54,7 @@ WorkspacePrepResult prepare_qemu_workspace(
     }
 
     auto fetch = core::run_process(
-        {"git", "--git-dir=" + paths.mirror_dir.string(), "fetch", "--depth=300", "origin", "+refs/heads/master:refs/heads/master"},
+        {"git", "--git-dir=" + paths.mirror_dir.string(), "fetch", "--depth=2500", "origin", "+refs/heads/master:refs/heads/master"},
         opts);
     if (fetch.spawn_failed || fetch.timed_out || fetch.exit_code != 0) {
         sanbot::log::warn("QEMU mirror fetch warning: " + fetch.stderr_data);
@@ -133,6 +133,9 @@ PatchApplyResult apply_mbox_patch(
         (void)core::run_process({"git", "am", "--abort"}, wt_opts);
         out.error_summary = "git am conflict against QEMU master";
         out.raw_detail = am_res.stdout_data + "\n" + am_res.stderr_data;
+        if (!retry_res.stderr_data.empty()) {
+            out.raw_detail += "\n--- retry (--ignore-space-change) ---\n" + retry_res.stderr_data;
+        }
         return out;
     }
 
