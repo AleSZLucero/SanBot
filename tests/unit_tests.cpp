@@ -15,6 +15,10 @@
 #include <system_error>
 #include <vector>
 
+#ifndef SANBOT_VERSION
+#define SANBOT_VERSION "0.0.0-dev"
+#endif
+
 namespace {
 
 int g_failures = 0;
@@ -277,7 +281,8 @@ void test_report_formatter() {
         "[PATCH] test", "123@example.org", "aarch64", "deadbeef",
         "../worktree-run/configure", targets, ok_tests, no_finding);
     check(pass_out.status == "PASS", "format_test_report PASS status");
-    check(pass_out.raw_log_text.find("SanBot v0.6.0") != std::string::npos, "format_test_report version header");
+    const std::string expected_header = std::string("SanBot v") + SANBOT_VERSION;
+    check(pass_out.raw_log_text.find(expected_header) != std::string::npos, "format_test_report version header");
 
     sanbot::runner::SanitizerFinding ubsan_finding;
     ubsan_finding.detected = true;
@@ -321,7 +326,6 @@ void test_database_and_exporter() {
     check(slug == "logs/20261221-test_example.org.txt", "safe log filename sanitization");
     check(db.finish_series_run(row.series_id, "PASS", "", "x86_64-softmmu", slug), "finish_series_run");
 
-   
     sanbot::core::SeriesUpsert u2;
     u2.series_id = "unthreaded:dev@example.org:v1:n2";
     u2.subject = "[PATCH 2/2] second part";
@@ -385,19 +389,20 @@ void test_database_and_exporter() {
     const std::vector<sanbot::core::InboxConfig> inboxes = {
         {"qemu-devel", "https://example.org", 0}
     };
-    check(sanbot::export_web::export_static_site(tmp_docs.string(), "0.6.0", inboxes, db),
+    check(sanbot::export_web::export_static_site(tmp_docs.string(), SANBOT_VERSION, inboxes, db),
           "export_static_site");
 
     const std::string data_json = read_file_str(tmp_docs / "data.json");
     const std::string lore_html = read_file_str(tmp_docs / "lore.html");
-    check(data_json.find("\"daemon_version\": \"0.6.0\"") != std::string::npos, "data.json version");
+    const std::string expected_json_ver = std::string("\"daemon_version\": \"") + SANBOT_VERSION + "\"";
+    check(data_json.find(expected_json_ver) != std::string::npos, "data.json version");
     check(data_json.find("20261221-test@example.org") != std::string::npos, "data.json series id");
     check(lore_html.find("check db &amp; export") != std::string::npos, "lore.html html escaping");
 
     fs::remove_all(tmp_docs, ec);
 }
 
-} 
+} // namespace
 
 int main() {
     test_mail_parser();
