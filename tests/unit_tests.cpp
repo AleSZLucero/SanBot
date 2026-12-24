@@ -71,6 +71,42 @@ void test_mail_parser() {
               "References root must take precedence over chained In-Reply-To");
     }
 
+    const std::string v2_cover =
+        "Message-ID: <v2-cover@example.org>\n"
+        "In-Reply-To: <v1-cover@example.org>\n"
+        "References: <v1-cover@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 0/2] hw/arm: follow-up series\n\n"
+        "Cover letter\n";
+
+    auto p_v2_0 = sanbot::ingest::parse_patch_email(v2_cover);
+    check(p_v2_0.has_value() && p_v2_0->series_id == "v2-cover@example.org",
+          "v2 cover letter replying to v1 must start a new series_id");
+
+    const std::string v2_part1 =
+        "Message-ID: <v2-part1@example.org>\n"
+        "In-Reply-To: <v2-cover@example.org>\n"
+        "References: <v1-cover@example.org> <v2-cover@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 1/2] hw/arm: first patch\n\n"
+        "diff --git a/hw/arm/timer.c b/hw/arm/timer.c\n";
+
+    auto p_v2_1 = sanbot::ingest::parse_patch_email(v2_part1);
+    check(p_v2_1.has_value() && p_v2_1->series_id == "v2-cover@example.org",
+          "v2 1/2 must link to v2 cover rather than v1 root");
+
+    const std::string v2_part2 =
+        "Message-ID: <v2-part2@example.org>\n"
+        "In-Reply-To: <v2-cover@example.org>\n"
+        "References: <v1-cover@example.org> <v2-cover@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 2/2] hw/arm: second patch\n\n"
+        "diff --git a/hw/arm/timer.c b/hw/arm/timer.c\n";
+
+    auto p_v2_2 = sanbot::ingest::parse_patch_email(v2_part2);
+    check(p_v2_2.has_value() && p_v2_2->series_id == "v2-cover@example.org",
+          "v2 2/2 must link to v2 cover rather than v1 root");
+
     const std::string no_cover_part1 =
         "Message-ID: <part1@example.org>\n"
         "From: Dev <dev@example.org>\n"
@@ -192,6 +228,18 @@ void test_sanitizer_parser() {
     auto finding = sanbot::runner::parse_sanitizer_output(lsan_log);
     check(finding.detected, "LSan leak must be detected");
     check(finding.summary.find("Direct leak of 64 byte(s)") != std::string::npos, "LSan summary detail");
+
+    const std::string false_positive_log =
+        "qemu-system-x86_64: runtime error: invalid device configuration\n"
+        "Ok: 95\n";
+    auto no_ub = sanbot::runner::parse_sanitizer_output(false_positive_log);
+    check(!no_ub.detected, "Plain 'runtime error:' without file:line:col must not trigger UBSan");
+
+    const std::string real_ubsan_log =
+        "../../worktree-run/hw/virtio/virtio.c:104:12: runtime error: shift exponent 32 is too large\n";
+    auto ub_finding = sanbot::runner::parse_sanitizer_output(real_ubsan_log);
+    check(ub_finding.detected, "Anchored UBSan file:line:col: runtime error must be detected");
+    check(ub_finding.summary.find("shift exponent 32") != std::string::npos, "UBSan summary detail");
 }
 
 void test_report_formatter() {
