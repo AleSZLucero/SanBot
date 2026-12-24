@@ -18,241 +18,247 @@
 <body>
 <pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>
 <a href="index.html">[switch to modern UI]</a> | <a href="data.json">[raw data.json]</a> | <a href="https://github.com/AleSZLucero/SanBot">[source]</a>
-Updated: 2026-12-23T23:00:53Z</pre>
+Updated: 2026-12-24T00:00:56Z</pre>
 <hr>
-<pre>1. <b>[PATCH 00/10] parallels: fix data and metadata corruptions</b>
+<pre>1. <b>[PATCH] linux-user/i386: Fix incorrect vDSO signal trampoline unwind metadata</b>
+   by Erik Rogers &lt;ewrogers@gmail.com&gt; @ Wed, 23 Dec 2026 17:46:34 -0500 [qemu-devel]
+   status: <span class="err">APPLY_FAILED (b4 am retrieval failed)</span> | targets: 
+   links:  <a href="https://lore.kernel.org/all/25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com/">[lore thread]</a>
+   repro:  b4 am '25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com'
+
+2. <b>[PATCH 00/10] parallels: fix data and metadata corruptions</b>
    by Andrey Drobyshev &lt;andrey.drobyshev@virtuozzo.com&gt; @ Wed, 23 Dec 2026 22:42:53 +0200 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu
    links:  <a href="logs/20261223204303.35939-1-andrey.drobyshev_virtuozzo.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223204303.35939-1-andrey.drobyshev@virtuozzo.com/">[lore thread]</a>
-   repro:  b4 am 20261223204303.35939-1-andrey.drobyshev@virtuozzo.com
+   repro:  b4 am '20261223204303.35939-1-andrey.drobyshev@virtuozzo.com'
 
-2. <b>[PATCH 0/3] block: fix block nodes inactivation order</b>
+3. <b>[PATCH 0/3] block: fix block nodes inactivation order</b>
    by Andrey Drobyshev &lt;andrey.drobyshev@virtuozzo.com&gt; @ Wed, 23 Dec 2026 22:43:17 +0200 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu
    links:  <a href="logs/20261223204317.36139-1-andrey.drobyshev_virtuozzo.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223204317.36139-1-andrey.drobyshev@virtuozzo.com/">[lore thread]</a>
-   repro:  b4 am 20261223204317.36139-1-andrey.drobyshev@virtuozzo.com
+   repro:  b4 am '20261223204317.36139-1-andrey.drobyshev@virtuozzo.com'
 
-3. <b>[PATCH] hw/nvme: remove assert on empty or full CQ after nvme_post_cqes</b>
+4. <b>[PATCH] hw/nvme: remove assert on empty or full CQ after nvme_post_cqes</b>
    by Alexander Mikhalitsyn &lt;alex@amutable.com&gt; @ Wed, 23 Dec 2026 21:11:38 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, x86_64-softmmu
    links:  <a href="logs/20261223201138.195023-1-alex_amutable.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223201138.195023-1-alex@amutable.com/">[lore thread]</a>
-   repro:  b4 am 20261223201138.195023-1-alex@amutable.com
+   repro:  b4 am '20261223201138.195023-1-alex@amutable.com'
 
-4. <b>[PATCH 00/12] linux-user: resend the remaining patches on current master</b>
+5. <b>[PATCH 00/12] linux-user: resend the remaining patches on current master</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:10 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (b4 am retrieval failed)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/CAG8L8Sr8b6qX2AAeYWEfxhYQF=dezOBmjVFRDyR-xKZZw3GnUQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sr8b6qX2AAeYWEfxhYQF=dezOBmjVFRDyR-xKZZw3GnUQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sr8b6qX2AAeYWEfxhYQF=dezOBmjVFRDyR-xKZZw3GnUQ@mail.gmail.com'
 
-5. <b>[PATCH 05/12] linux-user: reject an oversized address in bind, connect and sendto</b>
+6. <b>[PATCH 05/12] linux-user: reject an oversized address in bind, connect and sendto</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:36 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8Sqxtfv4UiQgpqQ_2o7zOw2bMXfc-wvrCph_8ANPH1WP5w_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8Sqxtfv4UiQgpqQ=2o7zOw2bMXfc-wvrCph_8ANPH1WP5w@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sqxtfv4UiQgpqQ=2o7zOw2bMXfc-wvrCph_8ANPH1WP5w@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sqxtfv4UiQgpqQ=2o7zOw2bMXfc-wvrCph_8ANPH1WP5w@mail.gmail.com'
 
-6. <b>[PATCH 03/12] linux-user/mips: convert SI_TIMER, SI_MESGQ and SI_ASYNCIO</b>
+7. <b>[PATCH 03/12] linux-user/mips: convert SI_TIMER, SI_MESGQ and SI_ASYNCIO</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:25 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8SpdOHa_Uy5yxG572WmsMb8rzO_-ec1z25uNA0khL2fwfg_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com
+   repro:  b4 am 'CAG8L8SpdOHa+Uy5yxG572WmsMb8rzO=-ec1z25uNA0khL2fwfg@mail.gmail.com'
 
-7. <b>[PATCH 07/12] linux-user: allocate the control buffer of sendmsg/recvmsg on the heap</b>
+8. <b>[PATCH 07/12] linux-user: allocate the control buffer of sendmsg/recvmsg on the heap</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:45 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG_YXOR57g_vHQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG+YXOR57g_vHQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG+YXOR57g_vHQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sp7ob6CysAtaCzn3RiYkOqDYZC1p2ZDCG+YXOR57g_vHQ@mail.gmail.com'
 
-8. <b>[PATCH 04/12] linux-user: resend a signal that reaches a thread without a CPU</b>
+9. <b>[PATCH 04/12] linux-user: resend a signal that reaches a thread without a CPU</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:31 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr_8pi__N6he_5R_w_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr+8pi+_N6he+5R=w@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr+8pi+_N6he+5R=w@mail.gmail.com
+   repro:  b4 am 'CAG8L8SpKEUwDk9Emy0d0QvcCg-mofE09UQr+8pi+_N6he+5R=w@mail.gmail.com'
 
-9. <b>[PATCH] hw/nvme: clean aer_reqs on controller reset</b>
+10. <b>[PATCH] hw/nvme: clean aer_reqs on controller reset</b>
    by Alexander Mikhalitsyn &lt;alex@amutable.com&gt; @ Wed, 23 Dec 2026 19:43:34 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, x86_64-softmmu
    links:  <a href="logs/20261223184334.176298-1-alex_amutable.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223184334.176298-1-alex@amutable.com/">[lore thread]</a>
-   repro:  b4 am 20261223184334.176298-1-alex@amutable.com
+   repro:  b4 am '20261223184334.176298-1-alex@amutable.com'
 
-10. <b>[PATCH 09/12] linux-user: allocate the sched_*affinity mask on the heap</b>
+11. <b>[PATCH 09/12] linux-user: allocate the sched_*affinity mask on the heap</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:53 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8Sq_A3Vu-zLjF_w_iOpnsBKpWJJqUCGZ_2SjRSDr_twGLQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sq_A3Vu-zLjF+w+iOpnsBKpWJJqUCGZ=2SjRSDr+twGLQ@mail.gmail.com'
 
-11. <b>[PATCH 02/12] linux-user/ppc: put the high word first in 32-bit semid64_ds</b>
+12. <b>[PATCH 02/12] linux-user/ppc: put the high word first in 32-bit semid64_ds</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:21 +0900 [qemu-devel]
    status: <span class="skip">SKIPPED (Only non-buildable files modified)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/CAG8L8SrJFJMm4FEw1Edm+XMJuJYWKXY_UNY3UpMP9OvJrxDPYQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SrJFJMm4FEw1Edm+XMJuJYWKXY_UNY3UpMP9OvJrxDPYQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8SrJFJMm4FEw1Edm+XMJuJYWKXY_UNY3UpMP9OvJrxDPYQ@mail.gmail.com'
 
-12. <b>[PATCH 01/12] linux-user: convert ipc_perm mode and __seq by their size</b>
+13. <b>[PATCH 01/12] linux-user: convert ipc_perm mode and __seq by their size</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:16 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8SrSAJp7PmWb590Or_f7x2G1h-A5Xq0_B55DUq3tbZ5VcA_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8SrSAJp7PmWb590Or=f7x2G1h-A5Xq0+B55DUq3tbZ5VcA@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SrSAJp7PmWb590Or=f7x2G1h-A5Xq0+B55DUq3tbZ5VcA@mail.gmail.com
+   repro:  b4 am 'CAG8L8SrSAJp7PmWb590Or=f7x2G1h-A5Xq0+B55DUq3tbZ5VcA@mail.gmail.com'
 
-13. <b>[PATCH 08/12] linux-user: limit the address buffer to a sockaddr_storage</b>
+14. <b>[PATCH 08/12] linux-user: limit the address buffer to a sockaddr_storage</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:49 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8SqYRaBL_b4t0E5iJSWP3CPZJLGZtKYgV_EJhicni_xGkQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8SqYRaBL=b4t0E5iJSWP3CPZJLGZtKYgV=EJhicni=xGkQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SqYRaBL=b4t0E5iJSWP3CPZJLGZtKYgV=EJhicni=xGkQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8SqYRaBL=b4t0E5iJSWP3CPZJLGZtKYgV=EJhicni=xGkQ@mail.gmail.com'
 
-14. <b>[PATCH 11/12] linux-user: validate the fd for a zero-length readv/writev</b>
+15. <b>[PATCH 11/12] linux-user: validate the fd for a zero-length readv/writev</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:02:01 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8Sq1YGqfj-Xbo_ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sq1YGqfj-Xbo=ZoZ_FkBt_8z3O0_y9xT16dUTFjwva2jQ@mail.gmail.com'
 
-15. <b>[PATCH 10/12] linux-user: allocate the pollfd array of poll/ppoll on the heap</b>
+16. <b>[PATCH 10/12] linux-user: allocate the pollfd array of poll/ppoll on the heap</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:57 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8SpcaXjtOiJc_k7vfgwmz791zW_w_D0JhkSTE3ArfnWEMQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8SpcaXjtOiJc=k7vfgwmz791zW+w=D0JhkSTE3ArfnWEMQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8SpcaXjtOiJc=k7vfgwmz791zW+w=D0JhkSTE3ArfnWEMQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8SpcaXjtOiJc=k7vfgwmz791zW+w=D0JhkSTE3ArfnWEMQ@mail.gmail.com'
 
-16. <b>[PATCH 06/12] linux-user: limit msg_namelen to a sockaddr_storage in sendmsg/recvmsg</b>
+17. <b>[PATCH 06/12] linux-user: limit msg_namelen to a sockaddr_storage in sendmsg/recvmsg</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:01:40 +0900 [qemu-devel]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/CAG8L8Sre5Lr8OF_HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ_mail.gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/CAG8L8Sre5Lr8OF+HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Sre5Lr8OF+HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ@mail.gmail.com
+   repro:  b4 am 'CAG8L8Sre5Lr8OF+HraiEv7UVaV83dXJOX0q5n2XtH4zkD_itDQ@mail.gmail.com'
 
-17. <b>[PATCH 12/12] tests/tcg: check that a zero-length readv/writev validates the fd</b>
+18. <b>[PATCH 12/12] tests/tcg: check that a zero-length readv/writev validates the fd</b>
    by TAKANO Mitsuhiro &lt;takano32@gmail.com&gt; @ Thu, 24 Dec 2026 02:02:05 +0900 [qemu-devel]
    status: <span class="skip">SKIPPED (Only non-buildable files modified)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/CAG8L8Spevog3h1XJLvXsjvyV860drz3o98kRO7ee229xB9y0Mg@mail.gmail.com/">[lore thread]</a>
-   repro:  b4 am CAG8L8Spevog3h1XJLvXsjvyV860drz3o98kRO7ee229xB9y0Mg@mail.gmail.com
+   repro:  b4 am 'CAG8L8Spevog3h1XJLvXsjvyV860drz3o98kRO7ee229xB9y0Mg@mail.gmail.com'
 
-18. <b>[PATCH] spapr: nested: restore SPURR, not PURR, on nested load</b>
+19. <b>[PATCH] spapr: nested: restore SPURR, not PURR, on nested load</b>
    by &quot;Michael S. Tsirkin&quot; &lt;mst@redhat.com&gt; @ Wed, 23 Dec 2026 12:18:40 -0500 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu
    links:  <a href="logs/2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst_redhat.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com/">[lore thread]</a>
-   repro:  b4 am 2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com
+   repro:  b4 am '2b5bcebaa21183197c1a28e6d89b946abc421996.1798046118.git.mst@redhat.com'
 
-19. <b>[PULL 0/3] IDE patches</b>
+20. <b>[PULL 0/3] IDE patches</b>
    by &quot;Denis V. Lunev&quot; &lt;den@openvz.org&gt; @ Wed, 23 Dec 2026 17:50:31 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, x86_64-softmmu
    links:  <a href="logs/20261223165032.2946860-1-den_openvz.org.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223165032.2946860-1-den@openvz.org/">[lore thread]</a>
-   repro:  b4 am 20261223165032.2946860-1-den@openvz.org
+   repro:  b4 am '20261223165032.2946860-1-den@openvz.org'
 
-20. <b>[PATCH v4 0/2] Add partial support for SMMUv3 Root registers</b>
+21. <b>[PATCH v4 0/2] Add partial support for SMMUv3 Root registers</b>
    by Jim MacArthur &lt;jim.macarthur@linaro.org&gt; @ Wed, 23 Dec 2026 15:44:48 +0000 [qemu-arm, qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
    links:  <a href="logs/20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6_linaro.org.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org/">[lore thread]</a>
-   repro:  b4 am 20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org
+   repro:  b4 am '20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org'
 
-21. <b>[PATCH v4 00/10] fix tests on FreeBSD</b>
+22. <b>[PATCH v4 00/10] fix tests on FreeBSD</b>
    by Roman Bogorodskiy &lt;bogorodskiy@gmail.com&gt; @ Wed, 23 Dec 2026 15:57:31 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu
    links:  <a href="logs/20261223145742.35177-1-bogorodskiy_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223145742.35177-1-bogorodskiy@gmail.com/">[lore thread]</a>
-   repro:  b4 am 20261223145742.35177-1-bogorodskiy@gmail.com
+   repro:  b4 am '20261223145742.35177-1-bogorodskiy@gmail.com'
 
-22. <b>[PATCH 0/2] target/i386/tcg: fix guest hang when entering SMM from real mode</b>
+23. <b>[PATCH 0/2] target/i386/tcg: fix guest hang when entering SMM from real mode</b>
    by ShadowMov &lt;me@shadow.mov&gt; @ Wed, 23 Dec 2026 22:45:10 +0800 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261223143435.18141-1-me_shadow.mov.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223143435.18141-1-me@shadow.mov/">[lore thread]</a>
-   repro:  b4 am 20261223143435.18141-1-me@shadow.mov
+   repro:  b4 am '20261223143435.18141-1-me@shadow.mov'
 
-23. <b>[PATCH v2 16/23] target/rx: Use 64-bit TB flags</b>
+24. <b>[PATCH v2 16/23] target/rx: Use 64-bit TB flags</b>
    by Philippe Mathieu-Daudé &lt;philmd@mailo.com&gt; @ Wed, 23 Dec 2026 11:31:23 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu, x86_64-softmmu, i386-softmmu, loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu, riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261223103130.81198-1-philmd_mailo.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223103130.81198-1-philmd@mailo.com/">[lore thread]</a>
-   repro:  b4 am 20261223103130.81198-1-philmd@mailo.com
+   repro:  b4 am '20261223103130.81198-1-philmd@mailo.com'
 
-24. <b>[PATCH v2 0/5] hw/riscv: Add support for the SpacemiT MusePi Pro board</b>
+25. <b>[PATCH v2 0/5] hw/riscv: Add support for the SpacemiT MusePi Pro board</b>
    by Chunyao Li &lt;2799485837@qq.com&gt; @ Wed, 23 Dec 2026 18:31:40 +0800 [qemu-devel, qemu-riscv]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/tencent_0DA6A1EFC009E4A403B5752056573F492C06_qq.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/tencent_0DA6A1EFC009E4A403B5752056573F492C06@qq.com/">[lore thread]</a>
-   repro:  b4 am tencent_0DA6A1EFC009E4A403B5752056573F492C06@qq.com
+   repro:  b4 am 'tencent_0DA6A1EFC009E4A403B5752056573F492C06@qq.com'
 
-25. <b>[PATCH 00/12] target/riscv: Gitlab pack 3.0</b>
+26. <b>[PATCH 00/12] target/riscv: Gitlab pack 3.0</b>
    by Daniel Henrique Barboza &lt;daniel.barboza@oss.qualcomm.com&gt; @ Wed, 23 Dec 2026 06:38:14 -0300 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261223093824.55556-1-daniel.barboza_oss.qualcomm.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223093824.55556-1-daniel.barboza@oss.qualcomm.com/">[lore thread]</a>
-   repro:  b4 am 20261223093824.55556-1-daniel.barboza@oss.qualcomm.com
+   repro:  b4 am '20261223093824.55556-1-daniel.barboza@oss.qualcomm.com'
 
-26. <b>[PATCH 0/3] hw/riscv/virt: Support virtio-pmem and virtio-mem on RV64</b>
+27. <b>[PATCH 0/3] hw/riscv/virt: Support virtio-pmem and virtio-mem on RV64</b>
    by Qingwei Hu &lt;qingwei.hu@bytedance.com&gt; @ Wed, 23 Dec 2026 18:04:14 +0800 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu, x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/cover.1798018851.git.qingwei.hu_bytedance.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/cover.1798018851.git.qingwei.hu@bytedance.com/">[lore thread]</a>
-   repro:  b4 am cover.1798018851.git.qingwei.hu@bytedance.com
+   repro:  b4 am 'cover.1798018851.git.qingwei.hu@bytedance.com'
 
-27. <b>[PATCH 0/4] hw/i386/microvm: Keep PCIe MMIO64 below TDX/SEV attribute bits</b>
+28. <b>[PATCH 0/4] hw/i386/microvm: Keep PCIe MMIO64 below TDX/SEV attribute bits</b>
    by Yu Ding &lt;dingelish@google.com&gt; @ Tue, 22 Dec 2026 20:38:26 -0800 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261223043827.2150645-1-dingelish_google.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223043827.2150645-1-dingelish@google.com/">[lore thread]</a>
-   repro:  b4 am 20261223043827.2150645-1-dingelish@google.com
+   repro:  b4 am '20261223043827.2150645-1-dingelish@google.com'
 
-28. <b>[PATCH 0/3] hw/virtio: packed virtqueue conformance fixes</b>
+29. <b>[PATCH 0/3] hw/virtio: packed virtqueue conformance fixes</b>
    by Oscar Alejandro Sánchez Lucero &lt;aleszlucero@gmail.com&gt; @ Wed, 23 Dec 2026 07:36:22 +0000 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261223-b4-virtio-fixes-v1-0-f488396448fa_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223-b4-virtio-fixes-v1-0-f488396448fa@gmail.com/">[lore thread]</a>
-   repro:  b4 am 20261223-b4-virtio-fixes-v1-0-f488396448fa@gmail.com
+   repro:  b4 am '20261223-b4-virtio-fixes-v1-0-f488396448fa@gmail.com'
 
-29. <b>[PATCH] hw/sensor/max34451: fix the STATUS_WORD bit set by max34451_write_data()</b>
+30. <b>[PATCH] hw/sensor/max34451: fix the STATUS_WORD bit set by max34451_write_data()</b>
    by ccoliu &lt;frgnd5433@gmail.com&gt; @ Wed, 23 Dec 2026 15:49:11 +0800 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu
    links:  <a href="logs/20261223074912.2771179-1-frgnd5433_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223074912.2771179-1-frgnd5433@gmail.com/">[lore thread]</a>
-   repro:  b4 am 20261223074912.2771179-1-frgnd5433@gmail.com
+   repro:  b4 am '20261223074912.2771179-1-frgnd5433@gmail.com'
 
-30. <b>[PATCH] target/arm: Fix AT S1E*W + HD to permit writes to clean DBM pages</b>
+31. <b>[PATCH] target/arm: Fix AT S1E*W + HD to permit writes to clean DBM pages</b>
    by Tong Ho &lt;tong.ho@amd.com&gt; @ Wed, 23 Dec 2026 06:52:33 +0000 [qemu-arm, qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
    links:  <a href="logs/20261223065233.2571085-1-tong.ho_amd.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223065233.2571085-1-tong.ho@amd.com/">[lore thread]</a>
-   repro:  b4 am 20261223065233.2571085-1-tong.ho@amd.com
+   repro:  b4 am '20261223065233.2571085-1-tong.ho@amd.com'
 
-31. <b>[PATCH 0/5] ppc/pseries: Add Power12 support for TCG pseries guests</b>
+32. <b>[PATCH 0/5] ppc/pseries: Add Power12 support for TCG pseries guests</b>
    by Amit Machhiwal &lt;amachhiw@linux.ibm.com&gt; @ Wed, 23 Dec 2026 11:46:24 +0530 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu
    links:  <a href="logs/20261223061629.35016-1-amachhiw_linux.ibm.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261223061629.35016-1-amachhiw@linux.ibm.com/">[lore thread]</a>
-   repro:  b4 am 20261223061629.35016-1-amachhiw@linux.ibm.com
+   repro:  b4 am '20261223061629.35016-1-amachhiw@linux.ibm.com'
 
-32. <b>[PATCH 0/2] usb-host: fix SuperSpeed isochronous endpoints</b>
+33. <b>[PATCH 0/2] usb-host: fix SuperSpeed isochronous endpoints</b>
    by Thomas Schlieter &lt;gh.thomschlie@gmx.de&gt; @ Tue, 22 Dec 2026 22:03:39 +0100 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, x86_64-softmmu
    links:  <a href="logs/20261222210340.2951606-1-gh.thomschlie_gmx.de.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222210340.2951606-1-gh.thomschlie@gmx.de/">[lore thread]</a>
-   repro:  b4 am 20261222210340.2951606-1-gh.thomschlie@gmx.de
+   repro:  b4 am '20261222210340.2951606-1-gh.thomschlie@gmx.de'
 
-33. <b>[PATCH 0/2] target/riscv: fix atomics-related feature advertisement</b>
+34. <b>[PATCH 0/2] target/riscv: fix atomics-related feature advertisement</b>
    by Trevor Gamblin &lt;tgamblin@baylibre.com&gt; @ Tue, 22 Dec 2026 16:13:36 -0500 [qemu-riscv]
    status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
    links:  <a href="logs/20261222-ziccamoc-v1-0-bbdd8cb24e8e_baylibre.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com/">[lore thread]</a>
-   repro:  b4 am 20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com
+   repro:  b4 am '20261222-ziccamoc-v1-0-bbdd8cb24e8e@baylibre.com'
 
-34. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
+35. <b>[PATCH v2] Replace qemu_mutex_lock()/qemu_mutex_unlock() pairs with QEMU_LOCK_GUARD()/WITH_QEMU_LOCK_GUARD() in functions with error paths and early returns: xen_evtchn_bind_pirq_op(), xen_physdev_unmap_pirq(), xen_be_evtchn_bind_interdomain() and xen_be_evtchn_unbind().</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:36:00 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261203093600.11378-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
-   repro:  b4 am 20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com
+   repro:  b4 am '20261203093600.11378-1-drifabdelmalekmohamedsaid@gmail.com'
 
-35. <b>[PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match</b>
+36. <b>[PATCH v4 36/52] target/riscv: Move debug_mode check to trigger_common_match</b>
    by Richard Henderson &lt;richard.henderson@linaro.org&gt; @ Tue, 22 Dec 2026 22:01:19 +1100 [qemu-riscv]
    status: <span class="err">APPLY_FAILED (git am conflict against QEMU master)</span> | targets: x86_64-softmmu, aarch64-softmmu, arm-softmmu, loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu, riscv64-softmmu, riscv32-softmmu, i386-softmmu, x86_64-linux-user, aarch64-linux-user, riscv64-linux-user
    links:  <a href="logs/20261222110135.3769238-1-richard.henderson_linaro.org.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261222110135.3769238-1-richard.henderson@linaro.org/">[lore thread]</a>
-   repro:  b4 am 20261222110135.3769238-1-richard.henderson@linaro.org
+   repro:  b4 am '20261222110135.3769238-1-richard.henderson@linaro.org'
 
-36. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
+37. <b>[PATCH 1/3] sev: cosmetic - add a comment explaining inspection of vm state</b>
    by Ani Sinha &lt;anisinha@redhat.com&gt; @ Mon,  7 Dec 2026 20:24:25 +0530 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu, aarch64-softmmu
    links:  <a href="logs/20261207145431.51847-1-anisinha_redhat.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261207145431.51847-1-anisinha@redhat.com/">[lore thread]</a>
-   repro:  b4 am 20261207145431.51847-1-anisinha@redhat.com
+   repro:  b4 am '20261207145431.51847-1-anisinha@redhat.com'
 
-37. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
+38. <b>[PATCH v2] hw/i386/kvm/xen_evtchn: use lock guards</b>
    by Drif Abdelmalek Mohamed Said &lt;drifabdelmalekmohamedsaid@gmail.com&gt; @ Thu,  3 Dec 2026 10:38:51 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, i386-softmmu
    links:  <a href="logs/20261203093851.11510-1-drifabdelmalekmohamedsaid_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com/">[lore thread]</a>
-   repro:  b4 am 20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com
+   repro:  b4 am '20261203093851.11510-1-drifabdelmalekmohamedsaid@gmail.com'
 
-38. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
+39. <b>[PATCH for-11.2.0] scripts/nsis.py: Update for latest SDL2.dll</b>
    by Stefan Weil via &lt;qemu-trivial@nongnu.org&gt; @ Fri, 11 Dec 2026 06:06:36 +0100 [qemu-trivial]
    status: <span class="skip">SKIPPED (Only non-buildable files modified)</span> | targets: 
    links:  <a href="https://lore.kernel.org/all/20261211050636.209019-1-sw@weilnetz.de/">[lore thread]</a>
-   repro:  b4 am 20261211050636.209019-1-sw@weilnetz.de
+   repro:  b4 am '20261211050636.209019-1-sw@weilnetz.de'
 
-39. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
+40. <b>[PATCH] gdbstub: avoid reporting stale register values</b>
    by Florian Albertz &lt;git@rlnm.net&gt; @ Sun, 13 Dec 2026 12:22:25 +0100 [qemu-trivial]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95_rlnm.net.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net/">[lore thread]</a>
-   repro:  b4 am 20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net
+   repro:  b4 am '20261213-fix-gdbstub-register-request-v1-1-65351dd71e95@rlnm.net'
 
 </pre>
 <hr>
