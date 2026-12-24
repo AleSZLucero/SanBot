@@ -1,0 +1,12 @@
+Series: [PATCH] linux-user/i386: Fix incorrect vDSO signal trampoline unwind metadata
+Msg-ID: <25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com>
+Status: APPLY_FAILED (b4 am retrieval failed)
+
+Exit code: 0
+
+--- b4 stderr ---
+Grabbing thread from lore.kernel.org/all/25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com/t.mbox.gz
+Breaking thread to remove parents of 25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com
+Analyzing 1 messages in the thread
+No patches found.
+

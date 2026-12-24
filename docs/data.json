@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-24T03:10:55Z",
+  "generated_at": "2026-12-24T03:40:57Z",
   "daemon_version": "0.7.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com",
+      "subject": "[PATCH] linux-user/i386: Fix incorrect vDSO signal trampoline unwind metadata",
+      "author": "Erik Rogers <ewrogers@gmail.com>",
+      "date": "Wed, 23 Dec 2026 17:46:34 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "b4 am retrieval failed",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/25EC8EF4-B02A-470E-B574-8A6CA03C0531@gmail.com/",
+      "log_file": "logs/25EC8EF4-B02A-470E-B574-8A6CA03C0531_gmail.com.txt"
+    },
+    {
+      "id": "tencent_53041A95DEBAD523CDA18E17E721C1F97307@qq.com",
+      "subject": "[PATCH] target/riscv: Check source register overlap for vcompress.vm",
+      "author": "\"quintin.kong\" <quintin.kong@foxmail.com>",
+      "date": "Wed, 23 Dec 2026 19:41:30 -0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_53041A95DEBAD523CDA18E17E721C1F97307@qq.com/",
+      "log_file": "logs/tencent_53041A95DEBAD523CDA18E17E721C1F97307_qq.com.txt"
+    },
+    {
+      "id": "tencent_6EC0D94F30FA7C87A6A4D778B55573B0E305@qq.com",
+      "subject": "[PATCH] linux-user/s390x: Deliver SIGFPE for vector processing exceptions",
+      "author": "\"quintin.kong\" <quintin.kong@foxmail.com>",
+      "date": "Wed, 23 Dec 2026 21:02:33 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/tencent_6EC0D94F30FA7C87A6A4D778B55573B0E305@qq.com/",
+      "log_file": "logs/tencent_6EC0D94F30FA7C87A6A4D778B55573B0E305_qq.com.txt"
+    },
+    {
+      "id": "20261224031120.1124583-1-ruslichenko.r@gmail.com",
+      "subject": "[PATCH v3 01/15] hw/core: Add Remote Port protocol packet definition",
+      "author": "Ruslan Ruslichenko <ruslichenko.r@gmail.com>",
+      "date": "Thu, 24 Dec 2026 04:11:08 +0100",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261224031120.1124583-1-ruslichenko.r@gmail.com/",
+      "log_file": "logs/20261224031120.1124583-1-ruslichenko.r_gmail.com.txt"
+    },
     {
       "id": "20261223-jmac-smmu-root-registers-v4-0-8bde347fe9e6@linaro.org",
       "subject": "[PATCH v4 0/2] Add partial support for SMMUv3 Root registers",
