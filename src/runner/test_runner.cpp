@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
+#include <initializer_list>
 #include <sstream>
 #include <string_view>
 
@@ -54,10 +55,13 @@ void push_unique_str(std::vector<std::string>& vec, const std::string& val) {
     }
 }
 
-bool meson_supports_max_lines(const std::string& meson_bin) noexcept {
+bool meson_supports_max_lines(const std::vector<std::string>& base_meson_cmd) noexcept {
+    std::vector<std::string> ver_cmd = base_meson_cmd;
+    ver_cmd.emplace_back("--version");
+
     core::ProcessOptions opts;
     opts.timeout = std::chrono::seconds(10);
-    auto res = core::run_process({meson_bin, "--version"}, opts);
+    auto res = core::run_process(ver_cmd, opts);
     if (res.spawn_failed || res.timed_out || res.exit_code != 0) {
         return false;
     }
@@ -77,7 +81,7 @@ bool meson_supports_max_lines(const std::string& meson_bin) noexcept {
     return (major > 1) || (major == 1 && minor >= 5);
 }
 
-} 
+}
 
 TestRunResult run_sanitized_tests(
     const TestRunConfig& cfg,
@@ -87,13 +91,29 @@ TestRunResult run_sanitized_tests(
     sanbot::log::info("Running targeted meson tests under ASan/LSan/UBSan...");
 
     const std::string lsan_env = prepare_lsan_env(cfg);
+    const fs::path qemu_run = cfg.build_dir / "run";
     const fs::path qemu_meson = cfg.build_dir / "pyvenv" / "bin" / "meson";
-    const std::string meson_bin = fs::exists(qemu_meson) ? qemu_meson.string() : "meson";
+
+    std::vector<std::string> base_meson_cmd;
+    if (fs::exists(qemu_run)) {
+        base_meson_cmd.push_back(qemu_run.string());
+        base_meson_cmd.emplace_back("meson");
+    } else if (fs::exists(qemu_meson)) {
+        base_meson_cmd.push_back(qemu_meson.string());
+    } else {
+        base_meson_cmd.emplace_back("meson");
+    }
+
+    auto make_meson_cmd = [&](std::initializer_list<std::string> args) {
+        std::vector<std::string> cmd = base_meson_cmd;
+        cmd.insert(cmd.end(), args.begin(), args.end());
+        return cmd;
+    };
 
     ExecutionPlan active_plan = base_plan;
     std::vector<std::string> pruned_tests;
     {
-        std::vector<std::string> list_argv = {meson_bin, "test", "--list"};
+        std::vector<std::string> list_argv = make_meson_cmd({"test", "--list"});
         if (!cfg.include_slow) {
             list_argv.emplace_back("--no-suite");
             list_argv.emplace_back("slow");
@@ -109,11 +129,12 @@ TestRunResult run_sanitized_tests(
     }
 
     const bool is_arm64 = (cfg.host_arch == "aarch64" || cfg.host_arch == "arm64");
-    const int test_procs = std::max(1, std::min(cfg.jobs, 8));
-    std::vector<std::string> test_argv = {
-        meson_bin, "test", "--print-errorlogs"
-    };
-    if (meson_supports_max_lines(meson_bin)) {
+    const bool has_block_suite =
+        std::find(active_plan.tests.begin(), active_plan.tests.end(), "suite:block") != active_plan.tests.end();
+    const int test_procs = has_block_suite ? 1 : std::max(1, std::min(cfg.jobs, 8));
+
+    std::vector<std::string> test_argv = make_meson_cmd({"test", "--print-errorlogs"});
+    if (meson_supports_max_lines(base_meson_cmd)) {
         test_argv.emplace_back("--max-lines=1000");
     }
     if (!cfg.include_slow) {
@@ -141,10 +162,9 @@ TestRunResult run_sanitized_tests(
     test_opts.working_dir = cfg.build_dir.string();
     test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
     test_opts.extra_env = {
-        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:exitcode=42:print_stacktrace=1:symbolize=1",
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:print_stacktrace=1:symbolize=1",
         lsan_env,
         "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
-        "MALLOC_PERTURB_=1",
         cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
     };
 
@@ -221,4 +241,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-} 
+}
