@@ -273,7 +273,7 @@ bool export_static_site(const std::string& docs_dir,
         }
 
         html << "</pre>\n<hr>\n"
-             << "<pre>Generated statically by SanBot (C++20). Raw logs are plain text and curl-friendly.</pre>\n"
+             << "<pre>Generated statically by SanBot (C++20). Raw logs are plain text, you can use Curl with it ;).</pre>\n"
              << "</body>\n</html>\n";
 
         std::ofstream ofs(root / "lore.html", std::ios::binary | std::ios::trunc);
