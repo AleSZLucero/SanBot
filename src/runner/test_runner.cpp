@@ -4,7 +4,9 @@
 #include "runner/sanitizer.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <string_view>
@@ -52,7 +54,30 @@ void push_unique_str(std::vector<std::string>& vec, const std::string& val) {
     }
 }
 
-} 
+bool meson_supports_max_lines(const std::string& meson_bin) noexcept {
+    core::ProcessOptions opts;
+    opts.timeout = std::chrono::seconds(10);
+    auto res = core::run_process({meson_bin, "--version"}, opts);
+    if (res.spawn_failed || res.timed_out || res.exit_code != 0) {
+        return false;
+    }
+
+    std::string_view sv = res.stdout_data;
+    while (!sv.empty() && std::isspace(static_cast<unsigned char>(sv.front()))) {
+        sv.remove_prefix(1);
+    }
+    const auto dot1 = sv.find('.');
+    if (dot1 == std::string_view::npos) return false;
+
+    const int major = std::atoi(std::string(sv.substr(0, dot1)).c_str());
+    const std::string_view rest = sv.substr(dot1 + 1);
+    const auto dot2 = rest.find('.');
+    const int minor = std::atoi(std::string(rest.substr(0, dot2)).c_str());
+
+    return (major > 1) || (major == 1 && minor >= 5);
+}
+
+}
 
 TestRunResult run_sanitized_tests(
     const TestRunConfig& cfg,
@@ -88,6 +113,9 @@ TestRunResult run_sanitized_tests(
     std::vector<std::string> test_argv = {
         meson_bin, "test", "--print-errorlogs"
     };
+    if (meson_supports_max_lines(meson_bin)) {
+        test_argv.emplace_back("--max-lines=1000");
+    }
     if (!cfg.include_slow) {
         test_argv.emplace_back("--no-suite");
         test_argv.emplace_back("slow");
@@ -115,7 +143,7 @@ TestRunResult run_sanitized_tests(
     test_opts.extra_env = {
         "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:exitcode=42:print_stacktrace=1:symbolize=1",
         lsan_env,
-        "UBSAN_OPTIONS=halt_on_error=0:exitcode=42:print_stacktrace=1",
+        "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
         "MALLOC_PERTURB_=1",
         cfg.include_slow ? "SPEED=thorough" : "SPEED=quick"
     };
@@ -193,4 +221,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-} 
+}
