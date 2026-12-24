@@ -1,50 +1,128 @@
-SanBot v0.5.0 — Dynamic Sanitizer Report
+SanBot v0.7.0 — Dynamic Sanitizer Report
 Host:    aarch64
-Series:  [PATCH 0/3] block: fix block nodes inactivation order
+Series:  [PATCH 1/3] dirty-bitmap: fix multiplication overflow in serialization coverage
 Msg-ID:  <20261223204317.36139-1-andrey.drobyshev@virtuozzo.com>
-Base:    qemu.git master (096b068)
-Config:  ../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=x86_64-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Base:    qemu.git master (096b0687e6)
+Config:  ../../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=x86_64-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
 Tests:   suite:unit suite:qapi-schema suite:block
 =================================================================
 
-All targeted tests passed cleanly under ASan/LSan/UBSan.
+151/240 block - qemu:io-qcow2-074                                            OK                0.36s   1 subtests passed
+152/240 block - qemu:io-qcow2-073                                            OK                1.61s   1 subtests passed
+153/240 block - qemu:io-qcow2-079                                            OK                1.21s   1 subtests passed
+154/240 block - qemu:io-qcow2-086                                            OK                0.30s   1 subtests passed
+155/240 block - qemu:io-qcow2-089                                            OK                0.59s   1 subtests passed
+156/240 block - qemu:io-qcow2-090                                            OK                0.21s   1 subtests passed
+157/240 block - qemu:io-qcow2-097                                            OK                1.62s   1 subtests passed
+158/240 block - qemu:io-qcow2-098                                            OK                0.71s   1 subtests passed
+159/240 block - qemu:io-qcow2-099                                            OK                0.94s   1 subtests passed
+160/240 block - qemu:io-qcow2-103                                            OK                0.46s   1 subtests passed
+161/240 block - qemu:io-qcow2-104                                            OK                0.25s   1 subtests passed
+162/240 block - qemu:io-qcow2-040                                            OK               16.09s   1 subtests passed
+163/240 block - qemu:io-qcow2-105                                            OK                0.23s   1 subtests passed
+164/240 block - qemu:io-qcow2-107                                            OK                0.17s   1 subtests passed
+165/240 block - qemu:io-qcow2-110                                            OK                0.30s   1 subtests passed
+166/240 block - qemu:io-qcow2-111                                            OK                0.17s   1 subtests passed
+167/240 block - qemu:io-qcow2-114                                            OK                0.39s   1 subtests passed
+168/240 block - qemu:io-qcow2-117                                            OK                0.41s   1 subtests passed
+169/240 block - qemu:io-qcow2-120                                            OK                0.39s   1 subtests passed
+170/240 block - qemu:io-qcow2-108                                            OK                1.96s   1 subtests passed
+171/240 block - qemu:io-qcow2-126                                            OK                0.36s   1 subtests passed
+172/240 block - qemu:io-qcow2-127                                            OK                0.58s   1 subtests passed
+173/240 block - qemu:io-qcow2-133                                            OK                0.51s   1 subtests passed
+174/240 block - qemu:io-qcow2-134                                            SKIP              0.12s   0 subtests passed
+175/240 block - qemu:io-qcow2-138                                            OK                0.44s   1 subtests passed
+176/240 block - qemu:io-qcow2-137                                            OK                0.81s   1 subtests passed
+177/240 block - qemu:io-qcow2-140                                            OK                0.43s   1 subtests passed
+178/240 block - qemu:io-qcow2-143                                            OK                0.30s   1 subtests passed
+179/240 block - qemu:io-qcow2-141                                            OK                0.57s   1 subtests passed
+180/240 block - qemu:io-qcow2-150                                            OK                0.18s   1 subtests passed
+181/240 block - qemu:io-qcow2-156                                            OK                0.81s   1 subtests passed
+182/240 block - qemu:io-qcow2-158                                            SKIP              0.16s   0 subtests passed
+183/240 block - qemu:io-qcow2-154                                            OK                4.20s   1 subtests passed
+▶ 184/240 qcow2 161                                                          FAIL          
+184/240 block - qemu:io-qcow2-161                                            FAIL              1.78s   exit status 1
+>>> RUST_BACKTRACE=1 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 PYTHON=/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/pyvenv/bin/python3 MESON_TEST_ITERATION=1 /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/pyvenv/bin/python3 /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/../../worktree-run/tests/qemu-iotests/check -tap -qcow2 161 --source-dir /home/runner/work/SanBot/SanBot/.sanbot-data/worktree-run/tests/qemu-iotests --build-dir /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/tests/qemu-iotests
+――――――――――――――――――――――――――――――――――――― ✀  ―――――――――――――――――――――――――――――――――――――
+stderr:
+==64887==WARNING: ASan doesn't fully support makecontext/swapcontext functions and may produce false positives in some cases!
+--- /home/runner/work/SanBot/SanBot/.sanbot-data/worktree-run/tests/qemu-iotests/161.out
++++ /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/scratch/qcow2-file-161/161.out.bad
+@@ -34,6 +34,8 @@
+ *** Commit and then change an option on the backing file
 
-209/240 block - qemu:io-qcow2-252                                            OK                0.55s   1 subtests passed
-210/240 block - qemu:io-qcow2-256                                            OK                0.97s   1 subtests passed
-211/240 block - qemu:io-qcow2-265                                            OK                0.56s   1 subtests passed
-212/240 block - qemu:io-qcow2-268                                            OK                0.27s   1 subtests passed
-213/240 block - qemu:io-qcow2-267                                            OK                6.07s   1 subtests passed
-214/240 block - qemu:io-qcow2-283                                            OK                1.14s   1 subtests passed
-215/240 block - qemu:io-qcow2-191                                            OK               21.37s   1 subtests passed
-216/240 block - qemu:io-qcow2-287                                            OK                1.36s   1 subtests passed
-217/240 block - qemu:io-qcow2-292                                            OK                0.52s   1 subtests passed
-218/240 block - qemu:io-qcow2-290                                            OK                1.50s   1 subtests passed
-219/240 block - qemu:io-qcow2-299                                            OK                0.61s   1 subtests passed
-220/240 block - qemu:io-qcow2-313                                            OK                0.48s   1 subtests passed
-221/240 block - qemu:io-qcow2-315                                            OK                0.39s   1 subtests passed
-222/240 block - qemu:io-qcow2-314                                            OK                4.07s   1 subtests passed
-223/240 block - qemu:io-qcow2-detect-zeroes-registered-buf                   OK                0.23s   1 subtests passed
-224/240 block - qemu:io-qcow2-iothreads-commit-active                        OK                0.82s   1 subtests passed
-225/240 block - qemu:io-qcow2-iothreads-resize                               OK                0.43s   1 subtests passed
-226/240 block - qemu:io-qcow2-copy-before-write                              OK                5.29s   1 subtests passed
-227/240 block - qemu:io-qcow2-mirror-discard                                 OK                0.77s   1 subtests passed
-228/240 block - qemu:io-qcow2-iothreads-stream                               OK                0.98s   1 subtests passed
-229/240 block - qemu:io-qcow2-nbd-client-query                               OK                3.68s   1 subtests passed
-230/240 block - qemu:io-qcow2-mirror-sparse                                  OK                3.73s   1 subtests passed
-231/240 block - qemu:io-qcow2-nbd-multiconn                                  SKIP              0.26s   0 subtests passed
-232/240 block - qemu:io-qcow2-nbd-commands                                   SKIP              0.29s   0 subtests passed
-233/240 block - qemu:io-qcow2-nbd-qemu-allocation                            OK                0.56s   1 subtests passed
-234/240 block - qemu:io-qcow2-nbd-robustness                                 OK                0.88s   1 subtests passed
-235/240 block - qemu:io-qcow2-qsd-jobs                                       OK                0.35s   1 subtests passed
-236/240 block - qemu:io-qcow2-regression-vhdx-log                            OK                0.77s   1 subtests passed
-237/240 qapi-schema+qapi-frontend - qemu:QAPI schema regression tests        OK                0.12s
-238/240 block - qemu:io-qcow2-271                                            OK               23.37s   1 subtests passed
-239/240 block - qemu:io-qcow2-qemu-img-close-errors                          OK                2.97s   1 subtests passed
-240/240 block - qemu:io-qcow2-159                                            OK               53.52s   1 subtests passed
+ Formatting 'TEST_DIR/t.IMGFMT.base', fmt=IMGFMT size=1048576
++qemu-img: TEST_DIR/t.IMGFMT.base: Failed to get "write" lock
++Is another process using the image [TEST_DIR/t.IMGFMT.base]?
+ Formatting 'TEST_DIR/t.IMGFMT.int', fmt=IMGFMT size=1048576 backing_file=TEST_DIR/t.IMGFMT.base backing_fmt=IMGFMT
+ Formatting 'TEST_DIR/t.IMGFMT', fmt=IMGFMT size=1048576 backing_file=TEST_DIR/t.IMGFMT.int backing_fmt=IMGFMT
+ { 'execute': 'qmp_capabilities' }
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
 
-Ok:                230 
-Fail:              0   
+185/240 block - qemu:io-qcow2-170                                            OK                0.32s   1 subtests passed
+186/240 block - qemu:io-qcow2-080                                            OK               16.99s   1 subtests passed
+187/240 block - qemu:io-qcow2-174                                            OK                0.21s   1 subtests passed
+188/240 block - qemu:io-qcow2-172                                            OK                4.73s   1 subtests passed
+189/240 block - qemu:io-qcow2-176                                            OK                4.30s   1 subtests passed
+190/240 block - qemu:io-qcow2-177                                            OK                1.91s   1 subtests passed
+191/240 block - qemu:io-qcow2-179                                            OK                1.59s   1 subtests passed
+192/240 block - qemu:io-qcow2-041                                            OK               33.08s   1 subtests passed
+193/240 block - qemu:io-qcow2-181                                            SKIP              0.17s   0 subtests passed
+194/240 block - qemu:io-qcow2-187                                            OK                0.23s   1 subtests passed
+195/240 block - qemu:io-qcow2-184                                            OK                0.70s   1 subtests passed
+196/240 block - qemu:io-qcow2-190                                            OK                2.75s   1 subtests passed
+197/240 block - qemu:io-qcow2-192                                            OK                0.42s   1 subtests passed
+198/240 block - qemu:io-qcow2-195                                            OK                0.58s   1 subtests passed
+199/240 block - qemu:io-qcow2-203                                            OK                0.60s   1 subtests passed
+200/240 block - qemu:io-qcow2-214                                            OK                0.90s   1 subtests passed
+201/240 block - qemu:io-qcow2-217                                            OK                0.31s   1 subtests passed
+202/240 block - qemu:io-qcow2-220                                            SKIP              0.16s   0 subtests passed
+203/240 block - qemu:io-qcow2-226                                            OK                0.29s   1 subtests passed
+204/240 block - qemu:io-qcow2-229                                            OK                0.53s   1 subtests passed
+205/240 block - qemu:io-qcow2-186                                            OK                6.78s   1 subtests passed
+206/240 block - qemu:io-qcow2-249                                            OK                0.69s   1 subtests passed
+207/240 block - qemu:io-qcow2-244                                            OK                2.47s   1 subtests passed
+208/240 block - qemu:io-qcow2-251                                            OK                1.88s   1 subtests passed
+209/240 block - qemu:io-qcow2-252                                            OK                0.39s   1 subtests passed
+210/240 block - qemu:io-qcow2-265                                            OK                0.38s   1 subtests passed
+211/240 block - qemu:io-qcow2-256                                            OK                0.67s   1 subtests passed
+212/240 block - qemu:io-qcow2-159                                            OK               22.11s   1 subtests passed
+213/240 block - qemu:io-qcow2-268                                            OK                0.20s   1 subtests passed
+214/240 block - qemu:io-qcow2-283                                            OK                0.80s   1 subtests passed
+215/240 block - qemu:io-qcow2-287                                            OK                1.10s   1 subtests passed
+216/240 block - qemu:io-qcow2-290                                            OK                1.35s   1 subtests passed
+217/240 block - qemu:io-qcow2-292                                            OK                0.39s   1 subtests passed
+218/240 block - qemu:io-qcow2-299                                            OK                0.49s   1 subtests passed
+219/240 block - qemu:io-qcow2-267                                            OK                4.51s   1 subtests passed
+220/240 block - qemu:io-qcow2-313                                            OK                0.39s   1 subtests passed
+221/240 block - qemu:io-qcow2-315                                            OK                0.29s   1 subtests passed
+222/240 block - qemu:io-qcow2-191                                            OK               16.27s   1 subtests passed
+223/240 block - qemu:io-qcow2-detect-zeroes-registered-buf                   OK                0.18s   1 subtests passed
+224/240 block - qemu:io-qcow2-iothreads-commit-active                        OK                0.67s   1 subtests passed
+225/240 block - qemu:io-qcow2-314                                            OK                3.48s   1 subtests passed
+226/240 block - qemu:io-qcow2-iothreads-resize                               OK                0.32s   1 subtests passed
+227/240 block - qemu:io-qcow2-mirror-discard                                 OK                0.50s   1 subtests passed
+228/240 block - qemu:io-qcow2-iothreads-stream                               OK                0.68s   1 subtests passed
+229/240 block - qemu:io-qcow2-copy-before-write                              OK                4.98s   1 subtests passed
+230/240 block - qemu:io-qcow2-nbd-commands                                   SKIP              0.19s   0 subtests passed
+231/240 block - qemu:io-qcow2-nbd-multiconn                                  SKIP              0.19s   0 subtests passed
+232/240 block - qemu:io-qcow2-nbd-qemu-allocation                            OK                0.33s   1 subtests passed
+233/240 block - qemu:io-qcow2-mirror-sparse                                  OK                2.47s   1 subtests passed
+234/240 block - qemu:io-qcow2-nbd-robustness                                 OK                0.61s   1 subtests passed
+235/240 block - qemu:io-qcow2-qsd-jobs                                       OK                0.68s   1 subtests passed
+236/240 block - qemu:io-qcow2-nbd-client-query                               OK                3.89s   1 subtests passed
+237/240 block - qemu:io-qcow2-regression-vhdx-log                            OK                0.57s   1 subtests passed
+238/240 qapi-schema+qapi-frontend - qemu:QAPI schema regression tests        OK                0.08s
+239/240 block - qemu:io-qcow2-qemu-img-close-errors                          OK                2.95s   1 subtests passed
+240/240 block - qemu:io-qcow2-271                                            OK               16.45s   1 subtests passed
+
+Summary of Failures:
+
+184/240 block - qemu:io-qcow2-161                                            FAIL              1.78s   exit status 1
+
+Ok:                229 
+Fail:              1   
 Skipped:           10  
 
-Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan/meson-logs/testlog.txt
+Full log written to /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-0244509c0f7042e8/meson-logs/testlog.txt
 
