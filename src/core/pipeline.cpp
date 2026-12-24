@@ -5,6 +5,7 @@
 
 #include <chrono>
 #include <filesystem>
+#include <string>
 #include <string_view>
 #include <system_error>
 #include <vector>
@@ -33,14 +34,39 @@ bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
     ProcessOptions b4_opts;
     b4_opts.timeout = std::chrono::seconds(90);
     out_res = run_process(
-        {"b4", "am", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
+        {"b4", "am", "-C", "--no-cover", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
         b4_opts);
 
     return !out_res.spawn_failed && !out_res.timed_out &&
            out_res.exit_code == 0 && fs::exists(mbox_out);
 }
 
-} 
+std::string format_b4_failure_log(std::string_view series_title,
+                                  std::string_view msg_id,
+                                  const ProcessResult& b4_res) {
+    std::string log_text =
+        "Series: " + std::string(series_title) + "\n" +
+        "Msg-ID: <" + std::string(msg_id) + ">\n" +
+        "Status: APPLY_FAILED (b4 am retrieval failed)\n\n";
+
+    if (b4_res.spawn_failed) {
+        log_text += "Process error: failed to spawn 'b4'\n";
+    } else if (b4_res.timed_out) {
+        log_text += "Process error: 'b4 am' timed out after 90s\n";
+    } else {
+        log_text += "Exit code: " + std::to_string(b4_res.exit_code) + "\n";
+    }
+
+    if (!b4_res.stdout_data.empty()) {
+        log_text += "\n--- b4 stdout ---\n" + b4_res.stdout_data + "\n";
+    }
+    if (!b4_res.stderr_data.empty()) {
+        log_text += "\n--- b4 stderr ---\n" + b4_res.stderr_data + "\n";
+    }
+    return log_text;
+}
+
+}
 
 void process_queued_series(Database& db,
                            const SubsystemsConfig& subsys_cfg,
@@ -75,14 +101,22 @@ void process_queued_series(Database& db,
             fetched = fetch_series_with_b4(tmp_dir, next->series_id, b4_res);
         }
 
-        if (!fetched) {
-            sanbot::log::warn("b4 am failed for " + next->series_id + ": " + b4_res.stderr_data);
-            (void)db.finish_series_run(next->series_id, "APPLY_FAILED", "b4 am retrieval failed", "", "");
-            continue;
-        }
-
         const std::string report_msg_id =
             std::string_view(next->series_id).starts_with("unthreaded:") ? fetch_id : next->series_id;
+
+        if (!fetched) {
+            sanbot::log::warn("b4 am failed for " + next->series_id + ": " + b4_res.stderr_data);
+
+            std::string rel_log = export_web::make_safe_log_filename(next->series_id);
+            const std::string err_log = format_b4_failure_log(next->subject, report_msg_id, b4_res);
+            if (!export_web::write_raw_log_file(docs_dir, rel_log, err_log)) {
+                sanbot::log::warn("Failed to write b4 failure log file for " + next->series_id);
+                rel_log.clear();
+            }
+
+            (void)db.finish_series_run(next->series_id, "APPLY_FAILED", "b4 am retrieval failed", "", rel_log);
+            continue;
+        }
 
         auto outcome = runner::run_mbox_series(
             mbox_out.string(), next->subject, report_msg_id, subsys_cfg, rcfg);
@@ -103,4 +137,4 @@ void process_queued_series(Database& db,
     }
 }
 
-} 
+}
