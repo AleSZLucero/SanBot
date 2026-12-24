@@ -213,16 +213,53 @@ std::string strip_angle_brackets(std::string_view sv) {
     return std::string(sv);
 }
 
-std::string extract_first_reference_id(std::string_view refs) {
-    const auto lt = refs.find('<');
-    if (lt == std::string_view::npos) {
-        return strip_angle_brackets(refs);
+std::vector<std::string> extract_reference_ids(std::string_view refs) {
+    std::vector<std::string> ids;
+    std::size_t pos = 0;
+    while (pos < refs.size()) {
+        const auto lt = refs.find('<', pos);
+        if (lt == std::string_view::npos) {
+            if (ids.empty()) {
+                std::string single = strip_angle_brackets(refs);
+                if (!single.empty()) ids.push_back(std::move(single));
+            }
+            break;
+        }
+        const auto gt = refs.find('>', lt + 1);
+        if (gt == std::string_view::npos) break;
+        std::string_view id = trim(refs.substr(lt + 1, gt - lt - 1));
+        if (!id.empty()) {
+            ids.emplace_back(id);
+        }
+        pos = gt + 1;
     }
-    const auto gt = refs.find('>', lt + 1);
-    if (gt == std::string_view::npos || gt <= lt + 1) {
+    return ids;
+}
+
+std::string resolve_series_root(const std::vector<std::string>& refs,
+                                const std::string& in_reply_to,
+                                int version,
+                                int part) {
+    if (part == 1) {
+        if (!in_reply_to.empty() && (refs.empty() || refs.back() == in_reply_to)) {
+            return in_reply_to;
+        }
         return {};
     }
-    return std::string(trim(refs.substr(lt + 1, gt - lt - 1)));
+
+    if (refs.empty()) {
+        return in_reply_to;
+    }
+
+    if (refs.size() >= 3 && version > 1) {
+        return refs[1];
+    }
+
+    if (refs.size() == 2 && version > 1 && !in_reply_to.empty() && refs[1] == in_reply_to) {
+        return refs[1];
+    }
+
+    return refs.front();
 }
 
 std::string extract_email_addr(std::string_view from) {
@@ -329,7 +366,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     std::string from;
     std::string date;
     std::string in_reply_to;
-    std::string references;
+    std::vector<std::string> references;
 
     for (const auto& [k, v] : headers) {
         if (iequals(k, "Message-ID"))       message_id = strip_angle_brackets(v);
@@ -337,7 +374,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
         else if (iequals(k, "From"))        from = decode_rfc2047(v);
         else if (iequals(k, "Date"))        date = v;
         else if (iequals(k, "In-Reply-To")) in_reply_to = strip_angle_brackets(v);
-        else if (iequals(k, "References"))  references = extract_first_reference_id(v);
+        else if (iequals(k, "References"))  references = extract_reference_ids(v);
     }
 
     if (message_id.empty() || subject.empty()) {
@@ -371,7 +408,7 @@ std::optional<ParsedPatchMail> parse_patch_email(std::string_view raw_rfc2822) {
     out.part_index = part;
     out.total_parts = total;
 
-    const std::string thread_root = !references.empty() ? references : in_reply_to;
+    const std::string thread_root = resolve_series_root(references, in_reply_to, version, part);
 
     if (total <= 1 || part == 0) {
         out.series_id = message_id;
