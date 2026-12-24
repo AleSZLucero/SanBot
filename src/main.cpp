@@ -20,9 +20,13 @@
 #include <string_view>
 #include <thread>
 
+#ifndef SANBOT_VERSION
+#define SANBOT_VERSION "0.0.0-dev"
+#endif
+
 namespace {
 
-constexpr std::string_view kVersion = "0.6.0";
+constexpr std::string_view kVersion = SANBOT_VERSION;
 std::atomic<bool> g_stop_requested{false};
 
 extern "C" void handle_shutdown_signal(int) noexcept {
