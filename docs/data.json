@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-25T21:31:10Z",
+  "generated_at": "2026-12-25T22:01:13Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261225204945.54407-1-shraavastib@gmail.com",
+      "subject": "[PATCH] hw/pci/pcie_host: Make pcie_host_mmcfg_map/unmap() static",
+      "author": "Shraavasti Bhat <shraavastib@gmail.com>",
+      "date": "Fri, 25 Dec 2026 12:49:45 -0800",
+      "inboxes": ["qemu-devel", "qemu-trivial"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225204945.54407-1-shraavastib@gmail.com/",
+      "log_file": "logs/20261225204945.54407-1-shraavastib_gmail.com.txt"
+    },
     {
       "id": "20261225202655.90090-1-john@morkel.me",
       "subject": "[PATCH 1/2] util/log: fix truncated log messages from Rust code",
@@ -14,18 +26,6 @@
       "targets": ["x86_64-softmmu", "aarch64-softmmu"],
       "lore_url": "https://lore.kernel.org/all/20261225202655.90090-1-john@morkel.me/",
       "log_file": "logs/20261225202655.90090-1-john_morkel.me.txt"
-    },
-    {
-      "id": "20261225204945.54407-1-shraavastib@gmail.com",
-      "subject": "[PATCH] hw/pci/pcie_host: Make pcie_host_mmcfg_map/unmap() static",
-      "author": "Shraavasti Bhat <shraavastib@gmail.com>",
-      "date": "Fri, 25 Dec 2026 12:49:45 -0800",
-      "inboxes": ["qemu-devel"],
-      "status": "PASS",
-      "error_type": null,
-      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
-      "lore_url": "https://lore.kernel.org/all/20261225204945.54407-1-shraavastib@gmail.com/",
-      "log_file": "logs/20261225204945.54407-1-shraavastib_gmail.com.txt"
     },
     {
       "id": "20261225184652.1031910-1-kaynak.oguzhan0@gmail.com",
