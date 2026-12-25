@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <system_error>
@@ -40,6 +41,22 @@ std::string read_file_str(const std::filesystem::path& p) {
     std::ostringstream oss;
     oss << ifs.rdbuf();
     return oss.str();
+}
+
+std::filesystem::path find_subsystems_toml() {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path dir = fs::current_path(ec);
+    for (int depth = 0; depth < 6 && !dir.empty(); ++depth) {
+        fs::path candidate = dir / "config" / "subsystems.toml";
+        if (fs::exists(candidate, ec)) {
+            return candidate;
+        }
+        fs::path parent = dir.parent_path();
+        if (parent == dir) break;
+        dir = parent;
+    }
+    return "config/subsystems.toml";
 }
 
 void test_mail_parser() {
@@ -110,6 +127,30 @@ void test_mail_parser() {
     auto p_v2_2 = sanbot::ingest::parse_patch_email(v2_part2);
     check(p_v2_2.has_value() && p_v2_2->series_id == "v2-cover@example.org",
           "v2 2/2 must link to v2 cover rather than v1 root");
+
+    const std::string v2_nocover_1 =
+        "Message-ID: <v2-nc-1@example.org>\n"
+        "In-Reply-To: <v1-nc-1@example.org>\n"
+        "References: <v1-nc-1@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 1/2] hw/net: first patch\n\n"
+        "diff --git a/hw/net/e1000.c b/hw/net/e1000.c\n";
+
+    auto p_nc1 = sanbot::ingest::parse_patch_email(v2_nocover_1);
+    check(p_nc1.has_value() && p_nc1->series_id == "v2-nc-1@example.org",
+          "v2 1/2 without cover letter replying to v1 must start new series_id");
+
+    const std::string v2_nocover_2 =
+        "Message-ID: <v2-nc-2@example.org>\n"
+        "In-Reply-To: <v2-nc-1@example.org>\n"
+        "References: <v1-nc-1@example.org> <v2-nc-1@example.org>\n"
+        "From: Dev <dev@example.org>\n"
+        "Subject: [PATCH v2 2/2] hw/net: second patch\n\n"
+        "diff --git a/hw/net/e1000.c b/hw/net/e1000.c\n";
+
+    auto p_nc2 = sanbot::ingest::parse_patch_email(v2_nocover_2);
+    check(p_nc2.has_value() && p_nc2->series_id == "v2-nc-1@example.org",
+          "v2 2/2 without cover letter must link to v2 1/2");
 
     const std::string no_cover_part1 =
         "Message-ID: <part1@example.org>\n"
@@ -220,6 +261,50 @@ void test_diff_router() {
     check(vblk_paths.size() == 1 &&
           vblk_paths[0] == "/x86_64/pc/i440FX-pcihost/pci-bus-pc/pci-bus/virtio-blk-pci",
           "resolve_qgraph_subpaths should deduplicate subtests to parent virtio-blk-pci node");
+}
+
+void test_real_subsystems_config() {
+    const auto toml_path = find_subsystems_toml();
+    auto real_cfg = sanbot::core::load_subsystems(toml_path.string());
+    check(real_cfg.has_value(), "config/subsystems.toml must load cleanly");
+    if (!real_cfg) return;
+
+    check(real_cfg->rules.size() >= 15, "subsystems.toml must contain full subsystem definitions");
+
+    std::set<std::string> seen_names;
+    for (const auto& rule : real_cfg->rules) {
+        check(!rule.name.empty(), "subsystem rule must have a non-empty name");
+        check(seen_names.insert(rule.name).second, "subsystem rule names must be unique");
+        check(!rule.paths.empty(), "subsystem rule must define at least one path prefix");
+        check(!rule.targets.empty(), "subsystem rule must define at least one target");
+        check(!rule.tests.empty(), "subsystem rule must define at least one test or suite");
+    }
+
+    auto sparc_plan = sanbot::runner::build_execution_plan({"target/sparc/fpu_helper.c"}, *real_cfg, "aarch64");
+    check(has_item(sparc_plan.matched_subsystems, "sparc"), "sparc subsystem must match target/sparc/");
+    check(has_item(sparc_plan.targets, "sparc-softmmu") && has_item(sparc_plan.targets, "sparc64-softmmu"),
+          "sparc must target sparc-softmmu and sparc64-softmmu");
+    check(has_item(sparc_plan.tests, "suite:qtest-sparc") && has_item(sparc_plan.tests, "suite:qtest-sparc64"),
+          "sparc must run qtest-sparc and qtest-sparc64");
+
+    auto hex_plan = sanbot::runner::build_execution_plan({"target/hexagon/translate.c"}, *real_cfg, "aarch64");
+    check(has_item(hex_plan.matched_subsystems, "hexagon"), "hexagon subsystem must match target/hexagon/");
+    check(hex_plan.targets.size() == 1 && hex_plan.targets[0] == "hexagon-linux-user",
+          "hexagon must target hexagon-linux-user only");
+
+    auto sensor_plan = sanbot::runner::build_execution_plan({"hw/sensor/max34451.c"}, *real_cfg, "aarch64");
+    check(has_item(sensor_plan.matched_subsystems, "peripherals"), "hw/sensor/ must match peripherals");
+
+    auto mig_plan = sanbot::runner::build_execution_plan({"migration/ram.c"}, *real_cfg, "x86_64");
+    check(has_item(mig_plan.matched_subsystems, "migration-and-io"), "migration/ must match migration-and-io");
+    check(has_item(mig_plan.tests, "qtest-x86_64/migration-test"), "migration must include migration-test");
+
+    auto fpu_plan = sanbot::runner::build_execution_plan({"fpu/softfloat.c"}, *real_cfg, "x86_64");
+    check(has_item(fpu_plan.tests, "suite:softfloat"), "fpu must run suite:softfloat");
+
+    auto ppc_plan = sanbot::runner::build_execution_plan({"hw/ppc/spapr.c"}, *real_cfg, "x86_64");
+    check(has_item(ppc_plan.targets, "ppc64-softmmu") && has_item(ppc_plan.tests, "suite:qtest-ppc64"),
+          "ppc must build ppc64-softmmu and run suite:qtest-ppc64");
 }
 
 void test_sanitizer_parser() {
@@ -355,7 +440,30 @@ void test_database_and_exporter() {
     check(db.resolve_fetch_message_id("msg-part1@example.org") == "msg-part1@example.org",
           "resolve_fetch_message_id returns part 1 message_id");
 
-    // Cover letter + child resolution priority test
+    sanbot::core::SeriesUpsert f1;
+    f1.series_id = "fwd-1@example.org";
+    f1.subject = "[PATCH 1/2] forward first";
+    f1.author = "Alice <alice@example.org>";
+    f1.date_utc = "Mon, 21 Dec 2026 00:03:00 +0000";
+    f1.inbox_name = "qemu-devel";
+    f1.version = 1;
+    f1.part_index = 1;
+    f1.total_parts = 2;
+    f1.message_id = "fwd-1@example.org";
+    f1.raw_subject = f1.subject;
+
+    sanbot::core::SeriesUpsert f2 = f1;
+    f2.series_id = "unthreaded:alice@example.org:v1:n2";
+    f2.subject = "[PATCH 2/2] forward second";
+    f2.part_index = 2;
+    f2.message_id = "fwd-2@example.org";
+    f2.raw_subject = f2.subject;
+
+    check(db.ingest_patch_message(f1) && db.ingest_patch_message(f2),
+          "ingest 1/2 real followed by unthreaded 2/2");
+    check(db.promote_ready_series(600) == 1,
+          "forward-reconciled 2/2 series promotes immediately");
+
     sanbot::core::SeriesUpsert c0;
     c0.series_id = "cover0@example.org";
     c0.subject = "[PATCH 0/2] cover";
@@ -402,11 +510,12 @@ void test_database_and_exporter() {
     fs::remove_all(tmp_docs, ec);
 }
 
-} // namespace
+} 
 
 int main() {
     test_mail_parser();
     test_diff_router();
+    test_real_subsystems_config();
     test_sanitizer_parser();
     test_report_formatter();
     test_database_and_exporter();
