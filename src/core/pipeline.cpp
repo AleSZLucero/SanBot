@@ -23,22 +23,51 @@ std::string join_csv(const std::vector<std::string>& items) {
     return out;
 }
 
-bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
-                          const std::string& target_msg_id,
-                          ProcessResult& out_res) noexcept {
+bool run_b4_attempt(const std::filesystem::path& tmp_dir,
+                    const std::string& target_msg_id,
+                    bool use_no_parent,
+                    const std::string& custom_midmask,
+                    ProcessResult& out_res) noexcept {
     namespace fs = std::filesystem;
     const fs::path mbox_out = tmp_dir / "current.mbx";
     std::error_code ec;
     fs::remove(mbox_out, ec);
 
+    std::vector<std::string> argv = {"b4", "am", "-C", "--no-cover"};
+    if (use_no_parent) {
+        argv.emplace_back("--no-parent");
+    }
+    argv.emplace_back("-o");
+    argv.push_back(tmp_dir.string());
+    argv.emplace_back("-n");
+    argv.emplace_back("current.mbx");
+    argv.push_back(target_msg_id);
+
     ProcessOptions b4_opts;
     b4_opts.timeout = std::chrono::seconds(90);
-    out_res = run_process(
-        {"b4", "am", "-C", "--no-cover", "--no-parent", "-o", tmp_dir.string(), "-n", "current.mbx", target_msg_id},
-        b4_opts);
+    if (!custom_midmask.empty()) {
+        b4_opts.extra_env.push_back("B4CFG_MIDMASK=" + custom_midmask);
+    }
+
+    out_res = run_process(argv, b4_opts);
 
     return !out_res.spawn_failed && !out_res.timed_out &&
            out_res.exit_code == 0 && fs::exists(mbox_out);
+}
+
+bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
+                          const std::string& target_msg_id,
+                          ProcessResult& out_res) noexcept {
+    if (run_b4_attempt(tmp_dir, target_msg_id, true, "", out_res)) {
+        return true;
+    }
+
+    if (run_b4_attempt(tmp_dir, target_msg_id, false, "", out_res)) {
+        return true;
+    }
+
+    const std::string qemu_devel_mask = "https://lore.kernel.org/qemu-devel/%s";
+    return run_b4_attempt(tmp_dir, target_msg_id, false, qemu_devel_mask, out_res);
 }
 
 std::string format_b4_failure_log(std::string_view series_title,
@@ -66,7 +95,7 @@ std::string format_b4_failure_log(std::string_view series_title,
     return log_text;
 }
 
-} 
+}
 
 void process_queued_series(Database& db,
                            const SubsystemsConfig& subsys_cfg,
@@ -137,4 +166,4 @@ void process_queued_series(Database& db,
     }
 }
 
-} 
+}  
