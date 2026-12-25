@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-25T04:01:08Z",
+  "generated_at": "2026-12-25T09:05:06Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "cover.1798167501.git.temashking@foxmail.com",
+      "subject": "[PATCH 1/2] util/main-loop: schedule qemu_notify_bh on iohandler_ctx",
+      "author": "Mig Yang <temashking@foxmail.com>",
+      "date": "Fri, 25 Dec 2026 11:48:34 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/cover.1798167501.git.temashking@foxmail.com/",
+      "log_file": "logs/cover.1798167501.git.temashking_foxmail.com.txt"
+    },
+    {
+      "id": "20261225054423.7316-1-carisett@akamai.com",
+      "subject": "[PATCH v2 0/2] tpm: Add query-tpm-health QMP command",
+      "author": "Chakravarthy Arisetty <arisetty@gmail.com>",
+      "date": "Thu, 24 Dec 2026 21:44:22 -0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225054423.7316-1-carisett@akamai.com/",
+      "log_file": "logs/20261225054423.7316-1-carisett_akamai.com.txt"
+    },
+    {
+      "id": "20261225074434.2399369-1-ma.mandourr@gmail.com",
+      "subject": "[PATCH] target/riscv/tcg: check PMP only for the bytes in the current page",
+      "author": "Mahmoud Abumandour <ma.mandourr@gmail.com>",
+      "date": "Thu, 24 Dec 2026 23:44:34 -0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225074434.2399369-1-ma.mandourr@gmail.com/",
+      "log_file": "logs/20261225074434.2399369-1-ma.mandourr_gmail.com.txt"
+    },
+    {
+      "id": "20261225-b4-virtio-fixes-v3-0-642e49f5e8dc@gmail.com",
+      "subject": "[PATCH v3 1/3] hw/virtio: validate EVENT_IDX and flags in virtio_packed_should_notify",
+      "author": "Oscar Alejandro Sánchez Lucero <aleszlucero@gmail.com>",
+      "date": "Fri, 25 Dec 2026 08:47:06 +0000",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225-b4-virtio-fixes-v3-0-642e49f5e8dc@gmail.com/",
+      "log_file": "logs/20261225-b4-virtio-fixes-v3-0-642e49f5e8dc_gmail.com.txt"
+    },
     {
       "id": "20261225-test-riscv-fs-tb-flags-v1-1-716a59b0267a@gmail.com",
       "subject": "[PATCH RFC] target/riscv: fix mstatus.FS dirty tracking across chained TBs",
