@@ -18,67 +18,67 @@
 <body>
 <pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>
 <a href="index.html">[switch to modern UI]</a> | <a href="data.json">[raw data.json]</a> | <a href="https://github.com/AleSZLucero/SanBot">[source]</a>
-Updated: 2026-12-25T13:31:27Z</pre>
+Updated: 2026-12-25T14:01:23Z</pre>
 <hr>
-<pre>1. <b>[PATCH] hw/pci-host/pnv_phb5: avoid re-initializing mr_regs in realize</b>
+<pre>1. <b>[PATCH] target/riscv/tcg: check PMP only for the bytes in the current page</b>
+   by Mahmoud Abumandour &lt;ma.mandourr@gmail.com&gt; @ Thu, 24 Dec 2026 23:44:34 -0800 [qemu-devel, qemu-riscv]
+   status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
+   links:  <a href="logs/20261225074434.2399369-1-ma.mandourr_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225074434.2399369-1-ma.mandourr@gmail.com/">[lore thread]</a>
+   repro:  b4 am '20261225074434.2399369-1-ma.mandourr@gmail.com'
+
+2. <b>[PATCH] hw/pci-host/pnv_phb5: avoid re-initializing mr_regs in realize</b>
    by Oscar Alejandro Sánchez Lucero &lt;aleszlucero@gmail.com&gt; @ Fri, 25 Dec 2026 10:41:18 +0000 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261225-pnv-phb5-mr-leak-v1-1-0d0c49a4c56d_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225-pnv-phb5-mr-leak-v1-1-0d0c49a4c56d@gmail.com/">[lore thread]</a>
    repro:  b4 am '20261225-pnv-phb5-mr-leak-v1-1-0d0c49a4c56d@gmail.com'
 
-2. <b>[PATCH v4 01/32] target/arm: Add the MPAM2_EL2 register</b>
+3. <b>[PATCH v4 01/32] target/arm: Add the MPAM2_EL2 register</b>
    by Jinjie Ruan &lt;ruanjinjie@huawei.com&gt; @ Fri, 25 Dec 2026 11:53:43 +0800 [qemu-arm, qemu-devel]
    status: <span class="ok">PASS</span> | targets: aarch64-softmmu, arm-softmmu
    links:  <a href="logs/20261225035349.2810321-1-ruanjinjie_huawei.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225035349.2810321-1-ruanjinjie@huawei.com/">[lore thread]</a>
    repro:  b4 am '20261225035349.2810321-1-ruanjinjie@huawei.com'
 
-3. <b>[PATCH] target/ppc: Treat wait as a no-op in user mode</b>
+4. <b>[PATCH] target/ppc: Treat wait as a no-op in user mode</b>
    by Quintin Kong &lt;quintin.kong@foxmail.com&gt; @ Thu, 24 Dec 2026 23:07:33 -0500 [qemu-devel]
    status: <span class="err">SANITIZER_ERROR (LSan: Direct leak of 576 byte(s) in 6 object(s) allocated from:)</span> | targets: loongarch64-softmmu, mips64el-softmmu, ppc64-softmmu, s390x-softmmu
    links:  <a href="logs/tencent_8D8E3C6714C19E73731A98DEA755244DE607_qq.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/tencent_8D8E3C6714C19E73731A98DEA755244DE607@qq.com/">[lore thread]</a>
    repro:  b4 am 'tencent_8D8E3C6714C19E73731A98DEA755244DE607@qq.com'
 
-4. <b>[PATCH] linux-user/loongarch64: Deliver SIGSEGV for failed bounds checks</b>
+5. <b>[PATCH] linux-user/loongarch64: Deliver SIGSEGV for failed bounds checks</b>
    by Quintin Kong &lt;quintin.kong@foxmail.com&gt; @ Thu, 24 Dec 2026 23:18:24 -0500 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-linux-user, aarch64-linux-user, riscv64-linux-user, hexagon-linux-user
    links:  <a href="logs/tencent_A9AA9AA64E47B67396A0CA791ECD576FC906_qq.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/tencent_A9AA9AA64E47B67396A0CA791ECD576FC906@qq.com/">[lore thread]</a>
    repro:  b4 am 'tencent_A9AA9AA64E47B67396A0CA791ECD576FC906@qq.com'
 
-5. <b>[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()</b>
+6. <b>[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()</b>
    by Mig Yang &lt;temashking@foxmail.com&gt; @ Fri, 25 Dec 2026 11:48:32 +0800 [qemu-devel]
    status: <span class="err">APPLY_FAILED (b4 am retrieval failed)</span> | targets: 
    links:  <a href="logs/tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506_qq.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506@qq.com/">[lore thread]</a>
    repro:  b4 am 'tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506@qq.com'
 
-6. <b>[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()</b>
+7. <b>[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()</b>
    by Mig Yang &lt;temashking@foxmail.com&gt; @ Fri, 25 Dec 2026 12:44:36 +0800 [qemu-devel]
    status: <span class="err">APPLY_FAILED (b4 am retrieval failed)</span> | targets: 
    links:  <a href="logs/tencent_EA13567E37958707A6D223E7961AAFEE6506_qq.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/tencent_EA13567E37958707A6D223E7961AAFEE6506@qq.com/">[lore thread]</a>
    repro:  b4 am 'tencent_EA13567E37958707A6D223E7961AAFEE6506@qq.com'
 
-7. <b>[PATCH 0/4] tcg, target/riscv: Add gvec support for vector-scalar min/max</b>
+8. <b>[PATCH 0/4] tcg, target/riscv: Add gvec support for vector-scalar min/max</b>
    by WX Chen &lt;wxchen0913@gmail.com&gt; @ Fri, 25 Dec 2026 17:04:18 +0800 [qemu-devel, qemu-riscv]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2@gmail.com/">[lore thread]</a>
    repro:  b4 am '20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2@gmail.com'
 
-8. <b>[PATCH 1/2] util/main-loop: schedule qemu_notify_bh on iohandler_ctx</b>
+9. <b>[PATCH 1/2] util/main-loop: schedule qemu_notify_bh on iohandler_ctx</b>
    by Mig Yang &lt;temashking@foxmail.com&gt; @ Fri, 25 Dec 2026 11:48:34 +0800 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/cover.1798167501.git.temashking_foxmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/cover.1798167501.git.temashking@foxmail.com/">[lore thread]</a>
    repro:  b4 am 'cover.1798167501.git.temashking@foxmail.com'
 
-9. <b>[PATCH v2 0/2] tpm: Add query-tpm-health QMP command</b>
+10. <b>[PATCH v2 0/2] tpm: Add query-tpm-health QMP command</b>
    by Chakravarthy Arisetty &lt;arisetty@gmail.com&gt; @ Thu, 24 Dec 2026 21:44:22 -0800 [qemu-devel]
    status: <span class="ok">PASS</span> | targets: x86_64-softmmu, aarch64-softmmu
    links:  <a href="logs/20261225054423.7316-1-carisett_akamai.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225054423.7316-1-carisett@akamai.com/">[lore thread]</a>
    repro:  b4 am '20261225054423.7316-1-carisett@akamai.com'
-
-10. <b>[PATCH] target/riscv/tcg: check PMP only for the bytes in the current page</b>
-   by Mahmoud Abumandour &lt;ma.mandourr@gmail.com&gt; @ Thu, 24 Dec 2026 23:44:34 -0800 [qemu-devel]
-   status: <span class="ok">PASS</span> | targets: riscv64-softmmu, riscv32-softmmu
-   links:  <a href="logs/20261225074434.2399369-1-ma.mandourr_gmail.com.txt">[raw sanitizer log]</a> | <a href="https://lore.kernel.org/all/20261225074434.2399369-1-ma.mandourr@gmail.com/">[lore thread]</a>
-   repro:  b4 am '20261225074434.2399369-1-ma.mandourr@gmail.com'
 
 11. <b>[PATCH v3 1/3] hw/virtio: validate EVENT_IDX and flags in virtio_packed_should_notify</b>
    by Oscar Alejandro Sánchez Lucero &lt;aleszlucero@gmail.com&gt; @ Fri, 25 Dec 2026 08:47:06 +0000 [qemu-devel]

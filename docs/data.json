@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-25T13:31:27Z",
+  "generated_at": "2026-12-25T14:01:23Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261225074434.2399369-1-ma.mandourr@gmail.com",
+      "subject": "[PATCH] target/riscv/tcg: check PMP only for the bytes in the current page",
+      "author": "Mahmoud Abumandour <ma.mandourr@gmail.com>",
+      "date": "Thu, 24 Dec 2026 23:44:34 -0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225074434.2399369-1-ma.mandourr@gmail.com/",
+      "log_file": "logs/20261225074434.2399369-1-ma.mandourr_gmail.com.txt"
+    },
     {
       "id": "20261225-pnv-phb5-mr-leak-v1-1-0d0c49a4c56d@gmail.com",
       "subject": "[PATCH] hw/pci-host/pnv_phb5: avoid re-initializing mr_regs in realize",
@@ -110,18 +122,6 @@
       "targets": ["x86_64-softmmu", "aarch64-softmmu"],
       "lore_url": "https://lore.kernel.org/all/20261225054423.7316-1-carisett@akamai.com/",
       "log_file": "logs/20261225054423.7316-1-carisett_akamai.com.txt"
-    },
-    {
-      "id": "20261225074434.2399369-1-ma.mandourr@gmail.com",
-      "subject": "[PATCH] target/riscv/tcg: check PMP only for the bytes in the current page",
-      "author": "Mahmoud Abumandour <ma.mandourr@gmail.com>",
-      "date": "Thu, 24 Dec 2026 23:44:34 -0800",
-      "inboxes": ["qemu-devel"],
-      "status": "PASS",
-      "error_type": null,
-      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
-      "lore_url": "https://lore.kernel.org/all/20261225074434.2399369-1-ma.mandourr@gmail.com/",
-      "log_file": "logs/20261225074434.2399369-1-ma.mandourr_gmail.com.txt"
     },
     {
       "id": "20261225-b4-virtio-fixes-v3-0-642e49f5e8dc@gmail.com",
