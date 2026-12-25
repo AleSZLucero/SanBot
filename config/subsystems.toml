@@ -4,7 +4,7 @@ tests = []
 
 [[subsystem]]
 name = "arm"
-paths = ["hw/arm/", "target/arm/", "hw/intc/arm", "hw/timer/arm"]
+paths = ["hw/arm/", "target/arm/", "hw/intc/arm", "hw/timer/arm", "hw/vmapple/"]
 targets = ["aarch64-softmmu", "arm-softmmu"]
 tests = ["suite:unit", "suite:qtest-aarch64", "suite:qtest-arm"]
 
@@ -15,8 +15,26 @@ targets = ["riscv64-softmmu", "riscv32-softmmu"]
 tests = ["suite:unit", "suite:qtest-riscv64", "suite:qtest-riscv32"]
 
 [[subsystem]]
+name = "x86"
+paths = ["hw/i386/", "target/i386/", "hw/intc/apic", "hw/intc/ioapic", "hw/timer/i8254", "hw/timer/hpet", "hw/acpi/", "hw/isa/"]
+targets = ["x86_64-softmmu", "i386-softmmu"]
+tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-i386"]
+
+[[subsystem]]
+name = "sparc"
+paths = ["hw/sparc/", "hw/sparc64/", "target/sparc/"]
+targets = ["sparc-softmmu", "sparc64-softmmu"]
+tests = ["suite:unit", "suite:qtest-sparc", "suite:qtest-sparc64"]
+
+[[subsystem]]
+name = "hexagon"
+paths = ["hw/hexagon/", "target/hexagon/", "hw/intc/hex-l2vic", "hw/timer/qct-qtimer"]
+targets = ["hexagon-softmmu", "hexagon-linux-user"]
+tests = ["suite:unit", "suite:qtest-hexagon"]
+
+[[subsystem]]
 name = "cxl"
-paths = ["hw/cxl/", "hw/mem/cxl", "include/hw/cxl/", "qapi/cxl.json", "hw/pci-bridge/pci_expander_bridge"]
+paths = ["hw/cxl/", "hw/mem/", "include/hw/cxl/", "qapi/cxl.json", "hw/pci-bridge/pci_expander_bridge"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "qtest-x86_64/cxl-test", "qtest-aarch64/cxl-test"]
 
@@ -34,13 +52,19 @@ tests = ["suite:unit", "qtest-x86_64/boot-serial-test", "qtest-aarch64/boot-seri
 
 [[subsystem]]
 name = "core-common"
-paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "system/", "gdbstub/", "rust/"]
+paths = ["qapi/", "util/", "hw/core/", "hw/net/", "hw/pci/", "hw/pci-host/", "hw/remote/", "system/", "gdbstub/", "rust/"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-aarch64"]
 
 [[subsystem]]
+name = "migration-and-io"
+paths = ["migration/", "io/", "crypto/", "chardev/", "backends/", "ui/", "audio/", "qga/"]
+targets = ["x86_64-softmmu", "aarch64-softmmu"]
+tests = ["suite:unit", "qtest-x86_64/migration-test", "qtest-aarch64/migration-test"]
+
+[[subsystem]]
 name = "storage-and-buses"
-paths = ["hw/block/", "hw/ide/", "hw/nvme/", "hw/ufs/", "hw/scsi/", "hw/sd/", "hw/i2c/", "hw/spi/", "hw/usb/", "hw/dma/"]
+paths = ["hw/block/", "hw/ide/", "hw/nvme/", "hw/ufs/", "hw/scsi/", "hw/sd/", "hw/i2c/", "hw/i3c/", "hw/spi/", "hw/usb/", "hw/dma/"]
 targets = ["aarch64-softmmu", "x86_64-softmmu"]
 tests = ["suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"]
 
@@ -48,23 +72,23 @@ tests = ["suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"]
 name = "other-arches"
 paths = ["hw/loongarch/", "target/loongarch/", "hw/mips/", "target/mips/", "hw/ppc/", "target/ppc/", "hw/s390x/", "target/s390x/"]
 targets = ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"]
-tests = ["suite:unit"]
+tests = ["suite:unit", "suite:qtest-loongarch64", "suite:qtest-ppc64", "suite:qtest-s390x"]
 
 [[subsystem]]
-name = "x86"
-paths = ["hw/i386/", "target/i386/", "hw/intc/apic", "hw/intc/ioapic", "hw/timer/i8254", "hw/timer/hpet", "hw/acpi/"]
-targets = ["x86_64-softmmu", "i386-softmmu"]
-tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-i386"]
+name = "embedded-arches"
+paths = ["hw/m68k/", "target/m68k/", "hw/nubus/", "hw/xtensa/", "target/xtensa/", "hw/rx/", "target/rx/", "hw/avr/", "target/avr/", "hw/hppa/", "target/hppa/", "hw/alpha/", "target/alpha/", "hw/sh4/", "target/sh4/", "hw/openrisc/", "target/openrisc/", "hw/tricore/", "target/tricore/", "hw/microblaze/", "target/microblaze/"]
+targets = ["m68k-softmmu", "xtensa-softmmu", "rx-softmmu", "avr-softmmu", "hppa-softmmu", "alpha-softmmu", "sh4-softmmu", "or1k-softmmu", "tricore-softmmu", "microblaze-softmmu"]
+tests = ["suite:unit", "suite:qtest-m68k", "suite:qtest-rx", "suite:qtest-avr", "suite:qtest-hppa", "suite:qtest-alpha", "suite:qtest-sh4"]
 
 [[subsystem]]
 name = "linux-user"
 paths = ["linux-user/", "bsd-user/"]
-targets = ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"]
+targets = ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"]
 tests = ["suite:unit"]
 
 [[subsystem]]
 name = "peripherals"
-paths = ["hw/misc/", "hw/char/", "hw/watchdog/", "hw/timer/", "hw/gpio/", "hw/rtc/", "hw/ssi/", "hw/display/", "hw/audio/", "hw/input/"]
+paths = ["hw/misc/", "hw/char/", "hw/watchdog/", "hw/timer/", "hw/gpio/", "hw/rtc/", "hw/ssi/", "hw/display/", "hw/audio/", "hw/input/", "hw/sensor/", "hw/ipmi/", "hw/nvram/"]
 targets = ["aarch64-softmmu", "arm-softmmu", "x86_64-softmmu"]
 tests = ["suite:unit", "qtest-aarch64/device-introspect-test", "qtest-aarch64/qom-test", "qtest-x86_64/device-introspect-test"]
 
@@ -79,4 +103,3 @@ name = "fpu"
 paths = ["fpu/"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "suite:softfloat"]
-
