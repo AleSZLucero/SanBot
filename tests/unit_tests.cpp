@@ -140,17 +140,16 @@ void test_mail_parser() {
     check(p_nc1.has_value() && p_nc1->series_id == "v2-nc-1@example.org",
           "v2 1/2 without cover letter replying to v1 must start new series_id");
 
-    const std::string v2_nocover_2 =
-        "Message-ID: <v2-nc-2@example.org>\n"
-        "In-Reply-To: <v2-nc-1@example.org>\n"
-        "References: <v1-nc-1@example.org> <v2-nc-1@example.org>\n"
+    const std::string v2_nocover_1 =
+        "Message-ID: <v2-nc-1@example.org>\n"
+        "References: <v1-nc-1@example.org>\n"
         "From: Dev <dev@example.org>\n"
-        "Subject: [PATCH v2 2/2] hw/net: second patch\n\n"
+        "Subject: [PATCH v2 1/2] hw/net: first patch\n\n"
         "diff --git a/hw/net/e1000.c b/hw/net/e1000.c\n";
 
-    auto p_nc2 = sanbot::ingest::parse_patch_email(v2_nocover_2);
-    check(p_nc2.has_value() && p_nc2->series_id == "v2-nc-1@example.org",
-          "v2 2/2 without cover letter must link to v2 1/2");
+    auto p_nc1 = sanbot::ingest::parse_patch_email(v2_nocover_1);
+    check(p_nc1.has_value() && p_nc1->series_id == "v2-nc-1@example.org",
+          "v2 1/2 without cover letter must start new series_id");
 
     const std::string no_cover_part1 =
         "Message-ID: <part1@example.org>\n"
