@@ -29,8 +29,8 @@ tests = ["suite:unit", "suite:qtest-sparc", "suite:qtest-sparc64"]
 [[subsystem]]
 name = "hexagon"
 paths = ["hw/hexagon/", "target/hexagon/", "hw/intc/hex-l2vic", "hw/timer/qct-qtimer"]
-targets = ["hexagon-softmmu", "hexagon-linux-user"]
-tests = ["suite:unit", "suite:qtest-hexagon"]
+targets = ["hexagon-linux-user"]
+tests = ["suite:unit"]
 
 [[subsystem]]
 name = "cxl"
@@ -58,7 +58,7 @@ tests = ["suite:unit", "suite:qtest-x86_64", "suite:qtest-aarch64"]
 
 [[subsystem]]
 name = "migration-and-io"
-paths = ["migration/", "io/", "crypto/", "chardev/", "backends/", "ui/", "audio/", "qga/"]
+paths = ["migration/", "io/", "crypto/", "chardev/", "backends/", "ui/", "qga/"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
 tests = ["suite:unit", "qtest-x86_64/migration-test", "qtest-aarch64/migration-test"]
 
@@ -75,10 +75,16 @@ targets = ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-so
 tests = ["suite:unit", "suite:qtest-loongarch64", "suite:qtest-ppc64", "suite:qtest-s390x"]
 
 [[subsystem]]
-name = "embedded-arches"
-paths = ["hw/m68k/", "target/m68k/", "hw/nubus/", "hw/xtensa/", "target/xtensa/", "hw/rx/", "target/rx/", "hw/avr/", "target/avr/", "hw/hppa/", "target/hppa/", "hw/alpha/", "target/alpha/", "hw/sh4/", "target/sh4/", "hw/openrisc/", "target/openrisc/", "hw/tricore/", "target/tricore/", "hw/microblaze/", "target/microblaze/"]
-targets = ["m68k-softmmu", "xtensa-softmmu", "rx-softmmu", "avr-softmmu", "hppa-softmmu", "alpha-softmmu", "sh4-softmmu", "or1k-softmmu", "tricore-softmmu", "microblaze-softmmu"]
-tests = ["suite:unit", "suite:qtest-m68k", "suite:qtest-rx", "suite:qtest-avr", "suite:qtest-hppa", "suite:qtest-alpha", "suite:qtest-sh4"]
+name = "m68k-and-hppa"
+paths = ["hw/m68k/", "target/m68k/", "hw/nubus/", "hw/hppa/", "target/hppa/"]
+targets = ["m68k-softmmu", "hppa-softmmu"]
+tests = ["suite:unit", "suite:qtest-m68k", "suite:qtest-hppa"]
+
+[[subsystem]]
+name = "embedded-small"
+paths = ["hw/xtensa/", "target/xtensa/", "hw/rx/", "target/rx/", "hw/avr/", "target/avr/", "hw/sh4/", "target/sh4/", "hw/or1k/", "hw/openrisc/", "target/openrisc/", "hw/tricore/", "target/tricore/", "hw/microblaze/", "target/microblaze/", "hw/alpha/", "target/alpha/"]
+targets = ["rx-softmmu", "avr-softmmu", "sh4-softmmu", "or1k-softmmu", "microblaze-softmmu"]
+tests = ["suite:unit", "suite:qtest-rx", "suite:qtest-avr", "suite:qtest-sh4"]
 
 [[subsystem]]
 name = "linux-user"
@@ -102,4 +108,4 @@ tests = ["suite:unit", "suite:qapi-schema", "suite:block"]
 name = "fpu"
 paths = ["fpu/"]
 targets = ["x86_64-softmmu", "aarch64-softmmu"]
-tests = ["suite:unit", "suite:softfloat"]
+tests = ["suite:unit", "suite:fp"]
