@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-25T01:01:49Z",
+  "generated_at": "2026-12-25T01:36:06Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_C4C7D0D0F73AAD166A6675F03BF7095E9F0A@qq.com",
+      "subject": "[PATCH v2] linux-user/ppc: Report SEGV_ACCERR for permission faults",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Thu, 24 Dec 2026 20:13:11 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_C4C7D0D0F73AAD166A6675F03BF7095E9F0A@qq.com/",
+      "log_file": "logs/tencent_C4C7D0D0F73AAD166A6675F03BF7095E9F0A_qq.com.txt"
+    },
     {
       "id": "20261225005615.1686630-1-brian.cain@oss.qualcomm.com",
       "subject": "[PATCH 00/11] Hexagon: Add ADSP machines",
