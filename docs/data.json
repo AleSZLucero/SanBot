@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-25T00:31:03Z",
+  "generated_at": "2026-12-25T01:01:49Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261225005615.1686630-1-brian.cain@oss.qualcomm.com",
+      "subject": "[PATCH 00/11] Hexagon: Add ADSP machines",
+      "author": "Brian Cain <brian.cain@oss.qualcomm.com>",
+      "date": "Thu, 24 Dec 2026 16:56:05 -0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/20261225005615.1686630-1-brian.cain@oss.qualcomm.com/",
+      "log_file": "logs/20261225005615.1686630-1-brian.cain_oss.qualcomm.com.txt"
+    },
     {
       "id": "ZJ2ywxPE_FQURCLZL3PdY3CIh1a1AnH21KSE9-Gl7FkNQbg59BpKmw6JuS7bQLOMa-FvzdzRSP34z-sp2c2kMO7QrhMcjGM9deG7xaqcTlw=@proton.me",
       "subject": "[PATCH] hw/display: advertise blob alignment to guest",
