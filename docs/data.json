@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-25T09:05:06Z",
+  "generated_at": "2026-12-25T09:34:15Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_A9AA9AA64E47B67396A0CA791ECD576FC906@qq.com",
+      "subject": "[PATCH] linux-user/loongarch64: Deliver SIGSEGV for failed bounds checks",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Thu, 24 Dec 2026 23:18:24 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/tencent_A9AA9AA64E47B67396A0CA791ECD576FC906@qq.com/",
+      "log_file": "logs/tencent_A9AA9AA64E47B67396A0CA791ECD576FC906_qq.com.txt"
+    },
+    {
+      "id": "tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506@qq.com",
+      "subject": "[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()",
+      "author": "Mig Yang <temashking@foxmail.com>",
+      "date": "Fri, 25 Dec 2026 11:48:32 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "b4 am retrieval failed",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506@qq.com/",
+      "log_file": "logs/tencent_2A1B966AF78FC735A6D6A3F8161EEFC32506_qq.com.txt"
+    },
+    {
+      "id": "tencent_EA13567E37958707A6D223E7961AAFEE6506@qq.com",
+      "subject": "[PATCH 0/2] util/main-loop: fix missed main-loop wakeups during aio_poll()",
+      "author": "Mig Yang <temashking@foxmail.com>",
+      "date": "Fri, 25 Dec 2026 12:44:36 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "b4 am retrieval failed",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/tencent_EA13567E37958707A6D223E7961AAFEE6506@qq.com/",
+      "log_file": "logs/tencent_EA13567E37958707A6D223E7961AAFEE6506_qq.com.txt"
+    },
+    {
+      "id": "20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2@gmail.com",
+      "subject": "[PATCH 0/4] tcg, target/riscv: Add gvec support for vector-scalar min/max",
+      "author": "WX Chen <wxchen0913@gmail.com>",
+      "date": "Fri, 25 Dec 2026 17:04:18 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2@gmail.com/",
+      "log_file": "logs/20261225-feat-vmin-vmax-gvec-v1-0-55a147ed3dd2_gmail.com.txt"
+    },
     {
       "id": "cover.1798167501.git.temashking@foxmail.com",
       "subject": "[PATCH 1/2] util/main-loop: schedule qemu_notify_bh on iohandler_ctx",
