@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-25T03:01:10Z",
+  "generated_at": "2026-12-25T03:32:51Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261225-test-riscv-fs-tb-flags-v1-1-716a59b0267a@gmail.com",
+      "subject": "[PATCH RFC] target/riscv: fix mstatus.FS dirty tracking across chained TBs",
+      "author": "WX Chen <wxchen0913@gmail.com>",
+      "date": "Fri, 25 Dec 2026 11:29:17 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225-test-riscv-fs-tb-flags-v1-1-716a59b0267a@gmail.com/",
+      "log_file": "logs/20261225-test-riscv-fs-tb-flags-v1-1-716a59b0267a_gmail.com.txt"
+    },
     {
       "id": "tencent_C4C7D0D0F73AAD166A6675F03BF7095E9F0A@qq.com",
       "subject": "[PATCH v2] linux-user/ppc: Report SEGV_ACCERR for permission faults",
