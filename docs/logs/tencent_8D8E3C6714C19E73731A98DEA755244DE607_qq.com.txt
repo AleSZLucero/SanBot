@@ -1,0 +1,119 @@
+SanBot v0.8.0 — Dynamic Sanitizer Report
+Host:    aarch64
+Series:  [PATCH] target/ppc: Treat wait as a no-op in user mode
+Msg-ID:  <tencent_8D8E3C6714C19E73731A98DEA755244DE607@qq.com>
+Base:    qemu.git master (096b0687e6)
+Config:  ../../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=loongarch64-softmmu,mips64el-softmmu,ppc64-softmmu,s390x-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit suite:qtest-loongarch64 suite:qtest-mips64el suite:qtest-ppc64 suite:qtest-s390x
+=================================================================
+
+=================================================================
+==19369==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 576 byte(s) in 6 object(s) allocated from:
+    #0 0xab769750b614 in malloc (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/qemu-system-ppc64+0x299b614) (BuildId: 862dbfcc0768f999)
+    #1 0xff3c801a525c in g_malloc (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x6525c) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #2 0xff3c8018496c in g_hash_table_new_full (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x4496c) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #3 0xab76998bff2c in object_initialize_with_type /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:510:23
+    #4 0xab76998bf888 in object_initialize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:520:5
+    #5 0xab7698dfc9fc in memory_region_init /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1254:5
+    #6 0xab7698e02dd0 in memory_region_init_io /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1518:5
+    #7 0xab7699840a9c in pnv_phb4_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4.c:2038:5
+    #8 0xab7699864d78 in pnv_phb5_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb5.c:183:5
+    #9 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #10 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #11 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #12 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #13 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #14 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #15 0xab76998682f8 in pnv_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb.c:160:10
+    #16 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #17 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #18 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #19 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #20 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #21 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #22 0xab7697ea548c in sysbus_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/sysbus.c:248:12
+    #23 0xab769986229c in pnv_pec_default_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:194:10
+    #24 0xab7699861104 in pnv_pec_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:258:28
+    #25 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #26 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #27 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #28 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #29 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+
+Direct leak of 84 byte(s) in 6 object(s) allocated from:
+    #0 0xab769750b614 in malloc (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/qemu-system-ppc64+0x299b614) (BuildId: 862dbfcc0768f999)
+    #1 0xff3c801a525c in g_malloc (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x6525c) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #2 0xff3c801bb818 in g_strdup (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x7b818) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #3 0xab7698dfcc04 in g_strdup_inline /usr/include/glib-2.0/glib/gstrfuncs.h:321:10
+    #4 0xab7698dfcc04 in memory_region_do_init /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1229:16
+    #5 0xab7698dfca10 in memory_region_init /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1255:5
+    #6 0xab7698e02dd0 in memory_region_init_io /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1518:5
+    #7 0xab7699840a9c in pnv_phb4_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4.c:2038:5
+    #8 0xab7699864d78 in pnv_phb5_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb5.c:183:5
+    #9 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #10 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #11 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #12 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #13 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #14 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #15 0xab76998682f8 in pnv_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb.c:160:10
+    #16 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #17 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #18 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #19 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #20 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #21 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #22 0xab7697ea548c in sysbus_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/sysbus.c:248:12
+    #23 0xab769986229c in pnv_pec_default_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:194:10
+    #24 0xab7699861104 in pnv_pec_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:258:28
+    #25 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #26 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #27 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #28 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #29 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #30 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+
+Indirect leak of 192 byte(s) in 6 object(s) allocated from:
+    #0 0xab769750b7e8 in calloc (/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/qemu-system-ppc64+0x299b7e8) (BuildId: 862dbfcc0768f999)
+    #1 0xff3c801a5d14 in g_malloc0 (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x65d14) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #2 0xff3c801848fc  (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x448fc) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #3 0xff3c801849a0 in g_hash_table_new_full (/lib/aarch64-linux-gnu/libglib-2.0.so.0+0x449a0) (BuildId: 184542fda71e95c5d5694d031e3f1677e55dbf32)
+    #4 0xab76998bff2c in object_initialize_with_type /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:510:23
+    #5 0xab76998bf888 in object_initialize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:520:5
+    #6 0xab7698dfc9fc in memory_region_init /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1254:5
+    #7 0xab7698e02dd0 in memory_region_init_io /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/system/memory.c:1518:5
+    #8 0xab7699840a9c in pnv_phb4_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4.c:2038:5
+    #9 0xab7699864d78 in pnv_phb5_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb5.c:183:5
+    #10 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #11 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #12 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #13 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #14 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #15 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #16 0xab76998682f8 in pnv_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb.c:160:10
+    #17 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #18 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #19 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #20 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+    #21 0xab76998d0968 in object_property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1637:15
+    #22 0xab76998a6ca8 in qdev_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:289:9
+    #23 0xab7697ea548c in sysbus_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/sysbus.c:248:12
+    #24 0xab769986229c in pnv_pec_default_phb_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:194:10
+    #25 0xab7699861104 in pnv_pec_realize /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/pci-host/pnv_phb4_pec.c:258:28
+    #26 0xab76998adad0 in device_set_realized /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/hw/core/qdev.c:529:13
+    #27 0xab76998d8170 in property_set_bool /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:2466:5
+    #28 0xab76998c4df4 in object_property_set /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/object.c:1567:5
+    #29 0xab76998eb680 in object_property_set_qobject /home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/../../worktree-run/qom/qom-qobject.c:28:10
+
+SUMMARY: AddressSanitizer: 852 byte(s) leaked in 18 allocation(s).
+../../worktree-run/tests/qtest/libqtest.c:208: kill_qemu() detected QEMU death from signal 9 (Killed)
+
+TAP parsing error: Too few tests run (expected 8, got 2)
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+
+ 82/155 unit - qemu:test-qtree                                                  OK               0.04s   4 subtests passed
+ 83/155 unit - qemu:test-bitops                                                 OK               0.04s   6 subtests passed
+ 84/155 qtest+qtest-ppc64 - qemu:qtest-ppc64/pnv-spi-seeprom-test               ERROR           32.02s   killed by signal 6 SIGABRT
+>>> QTEST_QEMU_IMG=./qemu-img MALLOC_PERTURB_=23 PYTHON=/home/runner/work/SanBot/SanBot/.sanbot-data/builds/asan-ubsan-f3816dd33151836a/pyvenv/bin/python3 QTEST_QEMU_STORAGE_DAEMON_BINARY=./storage-dae

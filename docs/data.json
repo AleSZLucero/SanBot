@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-25T09:34:15Z",
+  "generated_at": "2026-12-25T10:08:55Z",
   "daemon_version": "0.8.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261225035349.2810321-1-ruanjinjie@huawei.com",
+      "subject": "[PATCH v4 01/32] target/arm: Add the MPAM2_EL2 register",
+      "author": "Jinjie Ruan <ruanjinjie@huawei.com>",
+      "date": "Fri, 25 Dec 2026 11:53:43 +0800",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261225035349.2810321-1-ruanjinjie@huawei.com/",
+      "log_file": "logs/20261225035349.2810321-1-ruanjinjie_huawei.com.txt"
+    },
+    {
+      "id": "tencent_8D8E3C6714C19E73731A98DEA755244DE607@qq.com",
+      "subject": "[PATCH] target/ppc: Treat wait as a no-op in user mode",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Thu, 24 Dec 2026 23:07:33 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "SANITIZER_ERROR",
+      "error_type": "LSan: Direct leak of 576 byte(s) in 6 object(s) allocated from:",
+      "targets": ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_8D8E3C6714C19E73731A98DEA755244DE607@qq.com/",
+      "log_file": "logs/tencent_8D8E3C6714C19E73731A98DEA755244DE607_qq.com.txt"
+    },
     {
       "id": "tencent_A9AA9AA64E47B67396A0CA791ECD576FC906@qq.com",
       "subject": "[PATCH] linux-user/loongarch64: Deliver SIGSEGV for failed bounds checks",
