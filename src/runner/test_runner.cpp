@@ -11,6 +11,7 @@
 #include <initializer_list>
 #include <sstream>
 #include <string_view>
+#include <system_error>
 
 namespace sanbot::runner {
 
@@ -81,7 +82,7 @@ bool meson_supports_max_lines(const std::vector<std::string>& base_meson_cmd) no
     return (major > 1) || (major == 1 && minor >= 5);
 }
 
-}
+} 
 
 TestRunResult run_sanitized_tests(
     const TestRunConfig& cfg,
@@ -131,6 +132,10 @@ TestRunResult run_sanitized_tests(
     const bool is_arm64 = (cfg.host_arch == "aarch64" || cfg.host_arch == "arm64");
     const bool has_block_suite =
         std::find(active_plan.tests.begin(), active_plan.tests.end(), "suite:block") != active_plan.tests.end();
+    if (has_block_suite) {
+        std::error_code ec;
+        fs::remove_all(cfg.build_dir / "scratch", ec);
+    }
     const int test_procs = has_block_suite ? 1 : std::max(1, std::min(cfg.jobs, 8));
 
     std::vector<std::string> test_argv = make_meson_cmd({"test", "--print-errorlogs"});
@@ -241,4 +246,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-}
+} 
