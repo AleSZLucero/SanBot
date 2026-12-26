@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-26T16:01:34Z",
+  "generated_at": "2026-12-26T16:32:39Z",
   "daemon_version": "0.9.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179830195973.2625966.17574994830182029947@10xengineers.ai",
+      "subject": "[PATCH] target/riscv: compare only the low bits of mcontext with mhvalue",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Sat, 26 Dec 2026 21:19:19 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179830195973.2625966.17574994830182029947@10xengineers.ai/",
+      "log_file": "logs/179830195973.2625966.17574994830182029947_10xengineers.ai.txt"
+    },
+    {
+      "id": "179830030773.2316723.11989728782522126405@10xengineers.ai",
+      "subject": "[PATCH] target/riscv: use the RNMI exception vector only for traps from M-mode",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Sat, 26 Dec 2026 20:51:47 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179830030773.2316723.11989728782522126405@10xengineers.ai/",
+      "log_file": "logs/179830030773.2316723.11989728782522126405_10xengineers.ai.txt"
+    },
     {
       "id": "179828667579.6316.543693005969321986@gmail.com",
       "subject": "[PATCH RESEND] tests/qtest: Add KVM CET XSS consistency test",
