@@ -12,7 +12,7 @@ SanBot follows a simple pipeline:
 
 1. **Sync** public-inbox archives from lore.kernel.org.
 
-2. **Apply** patch series with `b4`.
+2. **Apply** patch series with b4.
 
 3. **Isolate** each run in a clean Git worktree.
 
@@ -22,9 +22,9 @@ SanBot follows a simple pipeline:
 
 ## Why SanBot?
 
-Many patch series posted to `qemu-devel` and subsystem lists (`qemu-arm`, `qemu-riscv`, `qemu-trivial`, `qemu-rust`) pass functional boot checks locally without ever being exercised under dynamic memory sanitizers (`--enable-asan --enable-ubsan`). As a result, out-of-bounds MMIO accesses, buffer overflows, undefined shifts, and memory leaks often reach public review undetected.
+Many patch series posted to qemu-devel and subsystem lists (qemu-arm, qemu-riscv, qemu-trivial, qemu-rust) pass functional boot checks locally without ever being exercised under dynamic memory sanitizers (--enable-asan --enable-ubsan). As a result, out-of-bounds MMIO accesses, buffer overflows, undefined shifts, and memory leaks often reach public review undetected.
 
-`SanBot` automates dynamic sanitizer verification continuously against `qemu.git` `master` and publishes permanent, reproducible plain-text logs for maintainers and contributors.
+SanBot automates dynamic sanitizer verification continuously against qemu.git master and publishes permanent, reproducible plain-text logs for maintainers and contributors.
 
 ## Bugs caught in the wild
 
@@ -32,20 +32,20 @@ Many patch series posted to `qemu-devel` and subsystem lists (`qemu-arm`, `qemu-
 
 ## Current infrastructure limits :(
 
-SanBot currently runs on free GitHub Actions ARM runners (`ubuntu-24.04-arm`, 3-hour job timeout, 4 GB `ccache` persisted via `actions/cache`). Thanks to `ccache` and smart diff routing, it handles up to 4 series per hourly cycle, though free-tier time and cache limits still prevent continuous `--include-slow` or TSan coverage.
+SanBot currently runs on free GitHub Actions ARM runners (ubuntu-24.04-arm, 3-hour job timeout, 4 GB ccache persisted via actions/cache). Thanks to ccache and smart diff routing, it handles up to 4 series per hourly cycle, though free-tier time and cache limits still prevent continuous --include-slow.
 
 ## Architecture reading guide
 
 Follow the data through these six directories:
 
-1. **`config/`** — TOML definitions for tracked mailing lists (`inboxes.toml`), subsystem path routing (`subsystems.toml`), and LSan suppressions (`lsan_suppressions.txt`).
+1. **config/** — TOML definitions for tracked mailing lists (inboxes.toml), subsystem path routing (subsystems.toml), and LSan suppressions (lsan_suppressions.txt).
 
-2. **`src/core/`** — configuration loading (`config`), POSIX subprocess runner (`process`), structured logging (`logger`), SQLite WAL state (`db`), and series pipeline orchestration (`pipeline`).
+2. **src/core/** — configuration loading (config), POSIX subprocess runner (process), structured logging (logger), SQLite WAL state (db), and series pipeline orchestration (pipeline).
 
-3. **`src/ingest/`** — public-inbox epoch mirroring (`mirror`) and RFC 2822 / RFC 2047 patch email parsing (`mail_parser`).
+3. **src/ingest/** — public-inbox epoch mirroring (mirror) and RFC 2822 / RFC 2047 patch email parsing (mail_parser).
 
-4. **`src/runner/`** — diff-to-subsystem & QGraph routing (`diff_router`), isolated QEMU worktree & `git am` management (`git_workspace`), Clang/LLD/ccache builds (`builder`), sanitizer test execution (`test_runner`), sanitizer log extraction (`sanitizer`), report formatting (`report_formatter`), and stage coordination (`executor`).
+4. **src/runner/** — diff-to-subsystem & QGraph routing (diff_router), isolated QEMU worktree & git am management (git_workspace), Clang/LLD/ccache builds (builder), sanitizer test execution (test_runner), sanitizer log extraction (sanitizer), report formatting (report_formatter), and stage coordination (executor).
 
-5. **`src/export/`** — static HTML/JSON dashboard generation (`web_exporter`) and automated GitHub Pages publishing (`git_publisher`).
+5. **src/export/** — static HTML/JSON dashboard generation (web_exporter) and automated GitHub Pages publishing (git_publisher).
 
-6. **`tests/`** — unit tests (`unit_tests.cpp`) and `libFuzzer` harnesses (`fuzz_parsers.cpp`) verified under ASan and UBSan.
+6. **tests/** — unit tests (unit_tests.cpp) and libFuzzer harnesses (fuzz_parsers.cpp) verified under ASan and UBSan.
