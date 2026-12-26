@@ -1,4 +1,4 @@
- #include "export/git_publisher.hpp"
+#include "export/git_publisher.hpp"
 #include "core/logger.hpp"
 #include "core/process.hpp"
 
@@ -41,8 +41,8 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
         opts);
     if (pull_res.exit_code != 0) {
         sanbot::log::warn("git pull --rebase hit conflict, attempting docs/ resolution...");
-        (void)core::run_process({"git", "checkout", "--theirs", data_json, lore_html}, opts);
-        (void)core::run_process({"git", "add", data_json, lore_html}, opts);
+        (void)core::run_process({"git", "checkout", "--theirs", data_json, lore_html, logs_dir}, opts);
+        (void)core::run_process({"git", "add", "-A", data_json, lore_html, logs_dir}, opts);
 
         core::ProcessOptions cont_opts = opts;
         cont_opts.extra_env = {"GIT_EDITOR=true"};
@@ -64,4 +64,4 @@ bool git_push_docs(const std::string& docs_dir) noexcept {
     return true;
 }
 
-} 
+}
