@@ -1,5 +1,7 @@
 #include "runner/report_formatter.hpp"
 
+#include <algorithm>
+#include <initializer_list>
 #include <string_view>
 
 #ifndef SANBOT_VERSION
@@ -32,6 +34,54 @@ std::string tail_lines(std::string_view text, std::size_t max_lines) {
     }
     if (pos > 0 && text[pos] == '\n') ++pos;
     return std::string(text.substr(pos));
+}
+
+std::string slice_around(std::string_view text, std::size_t hit_pos,
+                         std::size_t lines_before, std::size_t lines_after) {
+    std::size_t start = hit_pos;
+    for (std::size_t i = 0; i <= lines_before && start > 0; ++i) {
+        const auto prev = text.rfind('\n', start - 1);
+        if (prev == std::string_view::npos) {
+            start = 0;
+            break;
+        }
+        start = prev;
+    }
+    if (start > 0 && text[start] == '\n') ++start;
+
+    std::size_t end = hit_pos;
+    for (std::size_t i = 0; i <= lines_after && end < text.size(); ++i) {
+        const auto next = text.find('\n', end + 1);
+        if (next == std::string_view::npos) {
+            end = text.size();
+            break;
+        }
+        end = next;
+    }
+
+    return std::string(text.substr(start, end - start));
+}
+
+std::string extract_failure_excerpt(std::string_view text,
+                                    std::initializer_list<std::string_view> markers,
+                                    std::size_t tail_max_lines) {
+    const std::string tail = tail_lines(text, tail_max_lines);
+    const std::size_t tail_start = text.size() - tail.size();
+
+    std::size_t earliest = std::string_view::npos;
+    for (std::string_view marker : markers) {
+        const auto pos = text.find(marker);
+        if (pos != std::string_view::npos && (earliest == std::string_view::npos || pos < earliest)) {
+            earliest = pos;
+        }
+    }
+
+    if (earliest == std::string_view::npos || earliest >= tail_start) {
+        return tail;
+    }
+
+    const std::string head_err = slice_around(text, earliest, 12, 80);
+    return head_err + "\n\n... [truncated intermediate parallel output] ...\n\n" + tail;
 }
 
 } 
@@ -75,7 +125,10 @@ SeriesRunOutcome format_build_error(
                        "\nBase: " + base_hash +
                        "\nConfig: " + build_res.configure_cmd +
                        "\nStatus: " + out.status + "\n\n" +
-                       tail_lines(build_res.raw_detail, 180);
+                       extract_failure_excerpt(
+                           build_res.raw_detail,
+                           {"FAILED: ", ": error: ", "ld.lld: error:"},
+                           180);
     return out;
 }
 
@@ -111,14 +164,20 @@ SeriesRunOutcome format_test_report(
     if (test_res.timed_out) {
         out.status = "TIMEOUT";
         out.error_summary = "Test suite timed out";
-        out.raw_log_text = header + tail_lines(test_res.combined_log, 120);
+        out.raw_log_text = header + extract_failure_excerpt(
+            test_res.combined_log,
+            {"TIMEOUT        ", "time out (After"},
+            120);
         return out;
     }
 
     if (test_res.exit_code != 0) {
         out.status = "TEST_FAILED";
         out.error_summary = "Test assertion/exit failure (no sanitizer trigger)";
-        out.raw_log_text = header + tail_lines(test_res.combined_log, 120);
+        out.raw_log_text = header + extract_failure_excerpt(
+            test_res.combined_log,
+            {"FAIL          ", "ERROR           ", "――――――――――"},
+            120);
         return out;
     }
 
@@ -128,4 +187,4 @@ SeriesRunOutcome format_test_report(
     return out;
 }
 
-} 
+}
