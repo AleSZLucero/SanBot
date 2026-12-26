@@ -90,18 +90,18 @@ std::string make_unthreaded_key(std::string_view author, int version, int total_
            ":n" + std::to_string(total_parts);
 }
 
-std::string resolve_effective_id(sqlite3* db, const SeriesUpsert& msg) {
+std::string resolve_effective_id(sqlite3* db, const SeriesUpsert& msg, std::int64_t now) {
     if (msg.total_parts <= 1 || !std::string_view(msg.series_id).starts_with("unthreaded:")) {
         return msg.series_id;
     }
     const char* sql = R"SQL(
         SELECT series_id FROM series
         WHERE author = ?1 AND version = ?2 AND expected_parts = ?3
-          AND status IN ('COLLECTING', 'QUEUED')
           AND series_id NOT LIKE 'unthreaded:%'
+          AND (status IN ('COLLECTING', 'QUEUED', 'RUNNING') OR updated_at >= ?4)
         ORDER BY updated_at DESC LIMIT 1;
     )SQL";
-    StmtGuard guard(prepare_bound(db, sql, msg.author, msg.version, msg.total_parts));
+    StmtGuard guard(prepare_bound(db, sql, msg.author, msg.version, msg.total_parts, now - 86400));
     if (guard.get() && sqlite3_step(guard.get()) == SQLITE_ROW) {
         std::string existing = col_text(guard.get(), 0);
         if (!existing.empty()) return existing;
@@ -250,7 +250,7 @@ bool Database::save_inbox_state(std::string_view name, std::string_view url,
 bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
     if (!exec_sql("BEGIN IMMEDIATE;")) return false;
     const auto now = unix_now();
-    const std::string effective_id = resolve_effective_id(db_, msg);
+    const std::string effective_id = resolve_effective_id(db_, msg, now);
 
     if (!merge_synthetic_series(db_, msg, effective_id, now)) {
         exec_sql("ROLLBACK;");
@@ -305,7 +305,7 @@ std::optional<QueuedSeries> Database::pop_next_queued_series() noexcept {
     QueuedSeries item;
     {
         StmtGuard guard(prepare_bound(db_,
-            "SELECT series_id, subject, author, date_utc, version FROM series "
+            "SELECT series_id, subject, author, date_utc, version, received_parts FROM series "
             "WHERE status = 'QUEUED' ORDER BY updated_at DESC LIMIT 1;"));
         if (!guard.get() || sqlite3_step(guard.get()) != SQLITE_ROW) {
             exec_sql("ROLLBACK;");
@@ -316,6 +316,7 @@ std::optional<QueuedSeries> Database::pop_next_queued_series() noexcept {
         item.author = col_text(guard.get(), 2);
         item.date_utc = col_text(guard.get(), 3);
         item.version = sqlite3_column_int(guard.get(), 4);
+        item.has_patch_parts = (sqlite3_column_int(guard.get(), 5) > 0);
     }
 
     if (!exec_bound(db_, "UPDATE series SET status = 'RUNNING', updated_at = ?1 WHERE series_id = ?2;",
@@ -388,4 +389,4 @@ std::vector<CompletedSeriesRecord> Database::fetch_recent_series(int limit) noex
     return results;
 }
 
-} 
+}
