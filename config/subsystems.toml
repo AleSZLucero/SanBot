@@ -69,10 +69,28 @@ targets = ["aarch64-softmmu", "x86_64-softmmu"]
 tests = ["suite:unit", "qtest-x86_64/qos-test", "qtest-aarch64/qos-test"]
 
 [[subsystem]]
-name = "other-arches"
-paths = ["hw/loongarch/", "target/loongarch/", "hw/mips/", "target/mips/", "hw/ppc/", "target/ppc/", "hw/s390x/", "target/s390x/"]
-targets = ["loongarch64-softmmu", "mips64el-softmmu", "ppc64-softmmu", "s390x-softmmu"]
-tests = ["suite:unit", "suite:qtest-loongarch64", "suite:qtest-mips64el", "suite:qtest-ppc64", "suite:qtest-s390x"]
+name = "loongarch"
+paths = ["hw/loongarch/", "target/loongarch/"]
+targets = ["loongarch64-softmmu"]
+tests = ["suite:unit", "suite:qtest-loongarch64"]
+
+[[subsystem]]
+name = "mips"
+paths = ["hw/mips/", "target/mips/"]
+targets = ["mips64el-softmmu"]
+tests = ["suite:unit", "suite:qtest-mips64el"]
+
+[[subsystem]]
+name = "ppc"
+paths = ["hw/ppc/", "target/ppc/"]
+targets = ["ppc64-softmmu"]
+tests = ["suite:unit", "suite:qtest-ppc64"]
+
+[[subsystem]]
+name = "s390x"
+paths = ["hw/s390x/", "target/s390x/"]
+targets = ["s390x-softmmu"]
+tests = ["suite:unit", "suite:qtest-s390x"]
 
 [[subsystem]]
 name = "m68k-and-hppa"
