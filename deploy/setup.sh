@@ -408,4 +408,3 @@ echo "SanBot (${DISTRO_FAMILY}) is live! Useful commands:"
 echo "  systemctl status sanbot"
 echo "  journalctl -u sanbot -f"
 
-me voy a morir quiero cafe
