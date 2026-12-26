@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-26T13:01:35Z",
+  "generated_at": "2026-12-26T13:32:46Z",
   "daemon_version": "0.9.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179828667579.6316.543693005969321986@gmail.com",
+      "subject": "[PATCH RESEND] tests/qtest: Add KVM CET XSS consistency test",
+      "author": "koazy <koazy271@gmail.com>",
+      "date": "Sat, 26 Dec 2026 20:04:35 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179828667579.6316.543693005969321986@gmail.com/",
+      "log_file": "logs/179828667579.6316.543693005969321986_gmail.com.txt"
+    },
+    {
+      "id": "Kd23V16vFY0a_gmsjPsGH0MbzU6YegNUs8JB-Ujd_QMyEmnFA_bn5OV5rJQvNuWkdI5O9KdPiujl4EENG4l8-itdtciKYAmhYM61d1krqoE=@proton.me",
+      "subject": "[PATCH] hw/arm/virt: Scale down highmem_mmio size/base with IPA size",
+      "author": "chieokure <chieokure@proton.me>",
+      "date": "Sat, 26 Dec 2026 04:32:25 +0000",
+      "inboxes": ["qemu-arm"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/Kd23V16vFY0a_gmsjPsGH0MbzU6YegNUs8JB-Ujd_QMyEmnFA_bn5OV5rJQvNuWkdI5O9KdPiujl4EENG4l8-itdtciKYAmhYM61d1krqoE=@proton.me/",
+      "log_file": "logs/Kd23V16vFY0a_gmsjPsGH0MbzU6YegNUs8JB-Ujd_QMyEmnFA_bn5OV5rJQvNuWkdI5O9KdPiujl4EENG4l8-itdtciKYAmhYM61d1krqoE__proton.me.txt"
+    },
     {
       "id": "tencent_5D82738FE0F97939CD496FF9AA85665C0706@qq.com",
       "subject": "[PATCH] target/i386: Preserve flags when SETcc, PUSHF or CFCMOVcc faults",
