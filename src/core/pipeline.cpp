@@ -60,6 +60,15 @@ bool fetch_series_with_b4(const std::filesystem::path& tmp_dir,
     return run_b4_attempt(tmp_dir, target_msg_id, false, out_res);
 }
 
+bool is_orphan_cover_without_patches(const QueuedSeries& series,
+                                     const ProcessResult& b4_res) noexcept {
+    return !series.has_patch_parts &&
+           !b4_res.spawn_failed &&
+           !b4_res.timed_out &&
+           b4_res.exit_code == 0 &&
+           b4_res.stderr_data.find("No patches found.") != std::string::npos;
+}
+
 std::string format_b4_failure_log(std::string_view series_title,
                                   std::string_view msg_id,
                                   const ProcessResult& b4_res) {
@@ -124,6 +133,14 @@ void process_queued_series(Database& db,
             std::string_view(next->series_id).starts_with("unthreaded:") ? fetch_id : next->series_id;
 
         if (!fetched) {
+            if (is_orphan_cover_without_patches(*next, b4_res)) {
+                sanbot::log::info("Skipping orphan cover letter without patches: " + next->series_id);
+                (void)db.finish_series_run(
+                    next->series_id, "SKIPPED", "Orphan cover letter (no patches in thread)", "", "");
+                --i;
+                continue;
+            }
+
             sanbot::log::warn("b4 am failed for " + next->series_id + ": " + b4_res.stderr_data);
 
             std::string rel_log = export_web::make_safe_log_filename(next->series_id);
@@ -156,4 +173,4 @@ void process_queued_series(Database& db,
     }
 }
 
-} 
+}
