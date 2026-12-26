@@ -11,53 +11,292 @@ if [[ "${EUID}" -ne 0 ]]; then
     exit 1
 fi
 
-export DEBIAN_FRONTEND=noninteractive
+detect_distro_family() {
+    if [[ ! -r /etc/os-release ]]; then
+        echo "unknown"
+        return
+    fi
+   
+    source /etc/os-release
+    local ids="${ID:-} ${ID_LIKE:-}"
 
-echo "[1/8] Installing system, Clang/LLD, and QEMU build dependencies..."
-apt-get update -qq
-apt-get install -y --no-install-recommends \
-    bc \
-    bison \
-    bzip2 \
-    ca-certificates \
-    ccache \
-    clang \
-    curl \
-    diffutils \
-    flex \
-    git \
-    b4 \
-    libc6-dev \
-    libclang-dev \
-    libfdt-dev \
-    libffi-dev \
-    libglib2.0-dev \
-    libpixman-1-dev \
-    libslirp-dev \
-    libsqlite3-dev \
-    libcap-ng-dev \
-    libattr1-dev \
-    liburing-dev \
-    libaio-dev \
-    libnuma-dev \
-    libseccomp-dev \
-    libusb-1.0-0-dev \
-    libgnutls28-dev \
-    libzstd-dev \
-    libcurl4-openssl-dev \
-    libncurses-dev \
-    lld \
-    llvm \
-    make \
-    meson \
-    ninja-build \
-    pkgconf \
-    python3 \
-    python3-pip \
-    python3-tomli \
-    python3-venv \
-    python3-yaml \
-    zlib1g-dev
+    case " ${ids} " in
+        *" debian "*|*" ubuntu "*)
+            echo "debian"
+            ;;
+        *" fedora "*)
+            echo "fedora"
+            ;;
+        *" rhel "*|*" centos "*|*" rocky "*|*" almalinux "*)
+            echo "rhel"
+            ;;
+        *" arch "*)
+            echo "arch"
+            ;;
+        *" suse "*|*" opensuse "*|*" sles "*)
+            echo "suse"
+            ;;
+        *)
+            echo "unknown"
+            ;;
+    esac
+}
+
+install_dependencies() {
+    local family="$1"
+    echo "[1/8] Installing system, Clang/LLD, and QEMU build dependencies (family=${family})..."
+
+    case "${family}" in
+        debian)
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y --no-install-recommends \
+                bc \
+                bison \
+                bzip2 \
+                ca-certificates \
+                ccache \
+                clang \
+                curl \
+                diffutils \
+                flex \
+                git \
+                libc6-dev \
+                libclang-dev \
+                libfdt-dev \
+                libffi-dev \
+                libglib2.0-dev \
+                libpixman-1-dev \
+                libslirp-dev \
+                libsqlite3-dev \
+                libcap-ng-dev \
+                libattr1-dev \
+                liburing-dev \
+                libaio-dev \
+                libnuma-dev \
+                libseccomp-dev \
+                libusb-1.0-0-dev \
+                libgnutls28-dev \
+                libzstd-dev \
+                libcurl4-openssl-dev \
+                libncurses-dev \
+                lld \
+                llvm \
+                make \
+                meson \
+                ninja-build \
+                pkgconf \
+                python3 \
+                python3-pip \
+                python3-tomli \
+                python3-venv \
+                python3-yaml \
+                zlib1g-dev
+            apt-get install -y --no-install-recommends b4 || true
+            ;;
+
+        fedora)
+            dnf install -y --setopt=install_weak_deps=False \
+                bc \
+                bison \
+                bzip2 \
+                ca-certificates \
+                ccache \
+                clang \
+                clang-devel \
+                curl \
+                diffutils \
+                flex \
+                gcc-c++ \
+                git \
+                b4 \
+                glibc-devel \
+                libfdt-devel \
+                libffi-devel \
+                glib2-devel \
+                pixman-devel \
+                libslirp-devel \
+                sqlite-devel \
+                libcap-ng-devel \
+                libattr-devel \
+                liburing-devel \
+                libaio-devel \
+                numactl-devel \
+                libseccomp-devel \
+                libusb1-devel \
+                gnutls-devel \
+                libzstd-devel \
+                libcurl-devel \
+                ncurses-devel \
+                lld \
+                llvm \
+                make \
+                meson \
+                ninja-build \
+                pkgconf-pkg-config \
+                python3 \
+                python3-pip \
+                python3-tomli \
+                python3-pyyaml \
+                zlib-devel
+            ;;
+
+        rhel)
+            dnf install -y dnf-plugins-core epel-release || true
+            dnf config-manager --set-enabled crb || dnf config-manager --set-enabled powertools || true
+            dnf install -y --setopt=install_weak_deps=False \
+                bc \
+                bison \
+                bzip2 \
+                ca-certificates \
+                ccache \
+                clang \
+                clang-devel \
+                curl \
+                diffutils \
+                flex \
+                gcc-c++ \
+                git \
+                glibc-devel \
+                libfdt-devel \
+                libffi-devel \
+                glib2-devel \
+                pixman-devel \
+                libslirp-devel \
+                sqlite-devel \
+                libcap-ng-devel \
+                libattr-devel \
+                liburing-devel \
+                libaio-devel \
+                numactl-devel \
+                libseccomp-devel \
+                libusb1-devel \
+                gnutls-devel \
+                libzstd-devel \
+                libcurl-devel \
+                ncurses-devel \
+                lld \
+                llvm \
+                make \
+                meson \
+                ninja-build \
+                pkgconf-pkg-config \
+                python3 \
+                python3-pip \
+                python3-tomli \
+                python3-pyyaml \
+                zlib-devel
+            dnf install -y --setopt=install_weak_deps=False b4 || true
+            ;;
+
+        arch)
+            pacman -Syu --noconfirm --needed \
+                base-devel \
+                bc \
+                bison \
+                bzip2 \
+                ca-certificates \
+                ccache \
+                clang \
+                curl \
+                diffutils \
+                flex \
+                git \
+                b4 \
+                dtc \
+                libffi \
+                glib2 \
+                pixman \
+                libslirp \
+                sqlite \
+                libcap-ng \
+                attr \
+                liburing \
+                libaio \
+                numactl \
+                libseccomp \
+                libusb \
+                gnutls \
+                zstd \
+                ncurses \
+                lld \
+                llvm \
+                make \
+                meson \
+                ninja \
+                pkgconf \
+                python \
+                python-pip \
+                python-tomli \
+                python-yaml \
+                zlib
+            ;;
+
+        suse)
+            zypper --non-interactive refresh
+            zypper --non-interactive install --no-recommends \
+                bc \
+                bison \
+                bzip2 \
+                ca-certificates \
+                ccache \
+                clang \
+                clang-devel \
+                curl \
+                diffutils \
+                flex \
+                gcc-c++ \
+                git \
+                glibc-devel \
+                libfdt-devel \
+                libffi-devel \
+                glib2-devel \
+                pixman-devel \
+                libslirp-devel \
+                sqlite3-devel \
+                libcap-ng-devel \
+                libattr-devel \
+                liburing-devel \
+                libaio-devel \
+                libnuma-devel \
+                libseccomp-devel \
+                libusb-1_0-devel \
+                libgnutls-devel \
+                libzstd-devel \
+                libcurl-devel \
+                ncurses-devel \
+                lld \
+                llvm \
+                make \
+                meson \
+                ninja \
+                pkgconf \
+                python3 \
+                python3-pip \
+                python3-tomli \
+                python3-PyYAML \
+                zlib-devel
+            zypper --non-interactive install --no-recommends b4 || true
+            ;;
+
+        *)
+            echo "Error: unsupported distribution (check /etc/os-release)." >&2
+            echo "Supported families: Debian/Ubuntu, Fedora, RHEL/Rocky/Alma, Arch, openSUSE/SLES." >&2
+            exit 1
+            ;;
+    esac
+
+    if ! command -v b4 >/dev/null 2>&1; then
+        echo "Installing 'b4' into isolated venv ${INSTALL_DIR}/.b4-venv..."
+        mkdir -p "${INSTALL_DIR}"
+        python3 -m venv "${INSTALL_DIR}/.b4-venv"
+        "${INSTALL_DIR}/.b4-venv/bin/pip" install --quiet --upgrade pip b4
+        ln -sf "${INSTALL_DIR}/.b4-venv/bin/b4" /usr/local/bin/b4
+    fi
+}
+
+DISTRO_FAMILY=$(detect_distro_family)
+install_dependencies "${DISTRO_FAMILY}"
 
 echo "[2/8] Creating dedicated '${SERVICE_USER}' user and persistent directories..."
 if ! id -u "${SERVICE_USER}" >/dev/null 2>&1; then
@@ -157,10 +396,16 @@ echo "[8/8] Installing and enabling systemd unit..."
 install -m 0644 "${INSTALL_DIR}/deploy/sanbot.service" /etc/systemd/system/sanbot.service
 sed -i "s/--jobs [0-9]\+/--jobs ${SAFE_JOBS}/g" /etc/systemd/system/sanbot.service
 
+if command -v restorecon >/dev/null 2>&1; then
+    restorecon -RF "${INSTALL_DIR}" "${STATE_DIR}" /etc/systemd/system/sanbot.service || true
+fi
+
 systemctl daemon-reload
 systemctl enable --now sanbot.service
 
 echo ""
-echo "SanBot is live! Useful commands:"
+echo "SanBot (${DISTRO_FAMILY}) is live! Useful commands:"
 echo "  systemctl status sanbot"
 echo "  journalctl -u sanbot -f"
+
+perfecto no?? jskdjsf
