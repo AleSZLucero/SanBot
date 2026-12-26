@@ -8,17 +8,17 @@ Hi :), SanBot is a lightweight C++20 service that tracks lore.kernel.org mailing
 
 ## How it works
 
-SanBot follows a simple pipeline:
+SanBot follows a simple, isolated pipeline:
 
-1. **Sync** public-inbox archives from lore.kernel.org.
+1. **Sync** public-inbox archives from lore.kernel.org into a local SQLite WAL queue.
 
-2. **Apply** patch series with b4.
+2. **Fetch & Apply** patch series using b4 am and git am --3way (with base-commit and blob-ancestor fallbacks).
 
-3. **Isolate** each run in a clean Git worktree.
+3. **Isolate** each run in a clean QEMU Git worktree and route diffs to targeted subsystems and QGraph nodes.
 
-4. **Build and test** the patched tree with ASan, LSan, and UBSan.
+4. **Build & Test** the patched targets with Clang/LLD/ccache under ASan, LSan, and UBSan.
 
-5. **Publish** results as a static dashboard and reproducible logs.
+5. **Publish** static results (index.html, lore.html, data.json) and reproducible plain-text logs.
 
 ## Why SanBot?
 
