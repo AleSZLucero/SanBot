@@ -268,7 +268,7 @@ void test_real_subsystems_config() {
     check(real_cfg.has_value(), "config/subsystems.toml must load cleanly");
     if (!real_cfg) return;
 
-    check(real_cfg->rules.size() >= 15, "subsystems.toml must contain full subsystem definitions");
+    check(real_cfg->rules.size() >= 18, "subsystems.toml must contain split subsystem definitions");
 
     std::set<std::string> seen_names;
     for (const auto& rule : real_cfg->rules) {
@@ -302,8 +302,11 @@ void test_real_subsystems_config() {
     check(has_item(fpu_plan.tests, "suite:softfloat"), "fpu must run suite:softfloat");
 
     auto ppc_plan = sanbot::runner::build_execution_plan({"hw/ppc/spapr.c"}, *real_cfg, "x86_64");
-    check(has_item(ppc_plan.targets, "ppc64-softmmu") && has_item(ppc_plan.tests, "suite:qtest-ppc64"),
-          "ppc must build ppc64-softmmu and run suite:qtest-ppc64");
+    check(has_item(ppc_plan.matched_subsystems, "ppc"), "ppc subsystem must match hw/ppc/");
+    check(ppc_plan.targets.size() == 1 && ppc_plan.targets[0] == "ppc64-softmmu",
+          "ppc must build only ppc64-softmmu");
+    check(has_item(ppc_plan.tests, "suite:qtest-ppc64") && !has_item(ppc_plan.tests, "suite:qtest-s390x"),
+          "ppc must run only suite:qtest-ppc64");
 }
 
 void test_sanitizer_parser() {
@@ -348,11 +351,18 @@ void test_report_formatter() {
     build_fail.timed_out = false;
     build_fail.error_summary = "Compilation failed under sanitizers";
     build_fail.configure_cmd = "../worktree-run/configure --enable-asan";
-    build_fail.raw_detail = "error: undeclared identifier";
+    build_fail.raw_detail = "[1/300] Compiling foo.c\nFAILED: libqemu.a.p/foo.c.o\nerror: undeclared identifier 'x'\n";
+    for (int i = 0; i < 220; ++i) {
+        build_fail.raw_detail += "[2/300] Compiling unrelated_parallel_file_" + std::to_string(i) + ".c\n";
+    }
+    build_fail.raw_detail += "ninja: build stopped: subcommand failed.\n";
 
     auto build_out = sanbot::runner::format_build_error("[PATCH] test", "aarch64", "deadbeef", targets, build_fail);
     check(build_out.status == "BUILD_FAILED", "format_build_error status");
-    check(build_out.raw_log_text.find("error: undeclared identifier") != std::string::npos, "format_build_error detail");
+    check(build_out.raw_log_text.find("error: undeclared identifier 'x'") != std::string::npos,
+          "format_build_error must preserve early compiler error despite >180 trailing lines");
+    check(build_out.raw_log_text.find("ninja: build stopped: subcommand failed.") != std::string::npos,
+          "format_build_error must preserve trailing ninja summary");
 
     sanbot::runner::TestRunResult ok_tests;
     ok_tests.exit_code = 0;
@@ -400,7 +410,8 @@ void test_database_and_exporter() {
     check(db.promote_ready_series(0) == 1, "promote_ready_series");
 
     auto popped = db.pop_next_queued_series();
-    check(popped.has_value() && popped->series_id == row.series_id, "pop_next_queued_series");
+    check(popped.has_value() && popped->series_id == row.series_id && popped->has_patch_parts,
+          "pop_next_queued_series with patch parts");
     check(db.recover_stale_running_series(0) == 1, "recover_stale_running_series");
 
     auto popped_again = db.pop_next_queued_series();
@@ -463,6 +474,26 @@ void test_database_and_exporter() {
     check(db.promote_ready_series(600) == 1,
           "forward-reconciled 2/2 series promotes immediately");
 
+    sanbot::core::SeriesUpsert orphan_cover;
+    orphan_cover.series_id = "orphan-cover0@example.org";
+    orphan_cover.subject = "[PATCH 0/2] orphan cover only";
+    orphan_cover.author = "CoverOnly <cover@example.org>";
+    orphan_cover.date_utc = "Mon, 21 Dec 2026 00:01:30 +0000";
+    orphan_cover.inbox_name = "qemu-devel";
+    orphan_cover.version = 1;
+    orphan_cover.part_index = 0;
+    orphan_cover.total_parts = 2;
+    orphan_cover.message_id = "orphan-cover0@example.org";
+    orphan_cover.raw_subject = orphan_cover.subject;
+
+    check(db.ingest_patch_message(orphan_cover), "ingest orphan cover letter");
+    check(db.promote_ready_series(0) == 1, "promote orphan cover after debounce");
+    auto popped_cover = db.pop_next_queued_series();
+    check(popped_cover.has_value() && !popped_cover->has_patch_parts,
+          "pop_next_queued_series marks orphan cover as has_patch_parts=false");
+    check(db.finish_series_run(orphan_cover.series_id, "SKIPPED", "Orphan cover letter", "", ""),
+          "finish orphan cover as SKIPPED");
+
     sanbot::core::SeriesUpsert c0;
     c0.series_id = "cover0@example.org";
     c0.subject = "[PATCH 0/2] cover";
@@ -494,7 +525,7 @@ void test_database_and_exporter() {
           "write_raw_log_file");
 
     const std::vector<sanbot::core::InboxConfig> inboxes = {
-        {"qemu-devel", "https://example." "org", 0}
+        {"qemu-devel", "https://example.org", 0}
     };
     check(sanbot::export_web::export_static_site(tmp_docs.string(), SANBOT_VERSION, inboxes, db),
           "export_static_site");
