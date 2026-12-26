@@ -32,7 +32,7 @@ SanBot automates dynamic sanitizer verification continuously against qemu.git ma
 
 ## Current infrastructure limits :(
 
-SanBot currently runs on free GitHub Actions ARM runners (ubuntu-24.04-arm, 3-hour job timeout, 4 GB ccache persisted via actions/cache). Thanks to ccache and smart diff routing, it handles up to 4 series per hourly cycle, though free-tier time and cache limits still prevent continuous --include-slow.
+SanBot currently runs on free GitHub Actions ARM runners (ubuntu-24.04-arm, 3-hour job timeout, 2.5 GB ccache persisted via actions/cache). Thanks to ccache, LRU build profile caching, and smart diff/QGraph routing, it handles up to 4 series per cycle, though free-tier time and cache limits still prevent continuous --include-slow runs. Multi-distro systemd provisioning scripts (deploy/) are ready for self-hosted deployment.
 
 ## Architecture reading guide
 
