@@ -6,6 +6,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 namespace sanbot::export_web {
@@ -107,7 +108,7 @@ std::string html_escape(std::string_view sv) {
             case '<':  out.append("&lt;"); break;
             case '>':  out.append("&gt;"); break;
             case '"':  out.append("&quot;"); break;
-            case '\'': out.append("&#39;"); break;
+            case '\'': out.append("'"); break;
             default:   out.push_back(c); break;
         }
     }
@@ -121,6 +122,40 @@ std::string join_plain(const std::vector<std::string>& items, std::string_view s
         out.append(items[i]);
     }
     return out;
+}
+
+std::optional<fs::path> normalize_docs_root(std::string_view docs_dir) noexcept {
+    if (docs_dir.empty() || docs_dir.find('\0') != std::string_view::npos) {
+        return std::nullopt;
+    }
+    std::error_code ec;
+    fs::path canonical = fs::weakly_canonical(fs::path(docs_dir), ec);
+    if (ec || canonical.empty()) {
+        return std::nullopt;
+    }
+    return canonical;
+}
+
+std::optional<std::string> rebuild_safe_rel_log(std::string_view rel_log_path) {
+    constexpr std::string_view kPrefix = "logs/";
+    if (!rel_log_path.starts_with(kPrefix)) {
+        return std::nullopt;
+    }
+    const std::string_view leaf = rel_log_path.substr(kPrefix.size());
+    if (leaf.empty() || leaf == "." || leaf == "..") {
+        return std::nullopt;
+    }
+    std::string clean_leaf;
+    clean_leaf.reserve(leaf.size());
+    for (char ch : leaf) {
+        const auto c = static_cast<unsigned char>(ch);
+        if (std::isalnum(c) || c == '.' || c == '-' || c == '_') {
+            clean_leaf.push_back(static_cast<char>(c));
+        } else {
+            return std::nullopt;
+        }
+    }
+    return std::string(kPrefix) + clean_leaf;
 }
 
 } 
@@ -146,10 +181,19 @@ std::string make_safe_log_filename(std::string_view series_id) {
 bool write_raw_log_file(const std::string& docs_dir,
                         const std::string& rel_log_path,
                         std::string_view log_text) noexcept {
-    if (rel_log_path.empty()) return false;
-    const fs::path full_path = fs::path(docs_dir) / rel_log_path;
+    const auto root = normalize_docs_root(docs_dir);
+    const auto safe_rel = rebuild_safe_rel_log(rel_log_path);
+    if (!root || !safe_rel) return false;
+
     std::error_code ec;
-    fs::create_directories(full_path.parent_path(), ec);
+    const fs::path logs_dir = *root / "logs";
+    fs::create_directories(logs_dir, ec);
+
+    const fs::path full_path = fs::weakly_canonical(*root / *safe_rel, ec);
+    const std::string base_prefix = logs_dir.string() + "/";
+    if (ec || !full_path.string().starts_with(base_prefix)) {
+        return false;
+    }
 
     std::ofstream ofs(full_path, std::ios::binary | std::ios::trunc);
     if (!ofs.is_open()) return false;
@@ -161,7 +205,10 @@ bool export_static_site(const std::string& docs_dir,
                         std::string_view daemon_version,
                         const std::vector<core::InboxConfig>& inboxes,
                         core::Database& db) noexcept {
-    const fs::path root(docs_dir);
+    const auto root_opt = normalize_docs_root(docs_dir);
+    if (!root_opt) return false;
+    const fs::path& root = *root_opt;
+
     std::error_code ec;
     fs::create_directories(root / "logs", ec);
 
@@ -217,7 +264,9 @@ bool export_static_site(const std::string& docs_dir,
         }
         js << "  ]\n}\n";
 
-        std::ofstream ofs(root / "data.json", std::ios::binary | std::ios::trunc);
+        const fs::path json_path = fs::weakly_canonical(root / "data.json", ec);
+        if (ec || json_path.parent_path() != root) return false;
+        std::ofstream ofs(json_path, std::ios::binary | std::ios::trunc);
         if (!ofs.is_open()) return false;
         const std::string content = js.str();
         ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
@@ -240,7 +289,7 @@ bool export_static_site(const std::string& docs_dir,
              << "    pre  { white-space: pre-wrap; }\n"
              << "  </style>\n</head>\n<body>\n"
              << "<pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>\n"
-             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github." "com/AleSZLucero/SanBot\">[source]</a>\n"
+             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com/AleSZLucero/SanBot\">[source]</a>\n"
              << "Updated: " << html_escape(now_iso) << "</pre>\n<hr>\n<pre>";
 
         if (records.empty()) {
@@ -256,7 +305,7 @@ bool export_static_site(const std::string& docs_dir,
                     std::string_view(r.series_id).starts_with("unthreaded:")
                         ? db.resolve_fetch_message_id(r.series_id)
                         : r.series_id;
-                const std::string lore_url = "https://lore." "kernel.org/all/" + public_id + "/";
+                const std::string lore_url = "https://lore.kernel.org/all/" + public_id + "/";
 
                 html << (i + 1) << ". <b>" << html_escape(r.subject) << "</b>\n"
                      << "   by " << html_escape(r.author) << " @ " << html_escape(r.date_utc)
@@ -276,7 +325,9 @@ bool export_static_site(const std::string& docs_dir,
              << "<pre>Generated statically by SanBot (C++20). Raw logs are plain text, you can use Curl with it ;).</pre>\n"
              << "</body>\n</html>\n";
 
-        std::ofstream ofs(root / "lore.html", std::ios::binary | std::ios::trunc);
+        const fs::path html_path = fs::weakly_canonical(root / "lore.html", ec);
+        if (ec || html_path.parent_path() != root) return false;
+        std::ofstream ofs(html_path, std::ios::binary | std::ios::trunc);
         if (!ofs.is_open()) return false;
         const std::string content = html.str();
         ofs.write(content.data(), static_cast<std::streamsize>(content.size()));
