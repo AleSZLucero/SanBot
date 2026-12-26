@@ -48,6 +48,37 @@ bool tool_available(const std::string& bin) noexcept {
     return !res.spawn_failed && res.exit_code == 0;
 }
 
+std::string resolve_qemu_base_commit(const fs::path& worktree_dir) noexcept {
+    core::ProcessOptions opts;
+    opts.working_dir = worktree_dir.string();
+    opts.timeout = std::chrono::seconds(15);
+
+    auto res = core::run_process({"git", "log", "-n", "64", "--format=%H %ce"}, opts);
+    if (!res.spawn_failed && res.exit_code == 0) {
+        std::istringstream iss(res.stdout_data);
+        std::string line;
+        while (std::getline(iss, line)) {
+            while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) {
+                line.pop_back();
+            }
+            const auto sp = line.find(' ');
+            if (sp != std::string::npos) {
+                const std::string_view email = std::string_view(line).substr(sp + 1);
+                if (email != "sanbot@localhost") {
+                    return line.substr(0, sp);
+                }
+            }
+        }
+    }
+
+    auto head = core::run_process({"git", "rev-parse", "HEAD"}, opts);
+    std::string oid = head.stdout_data;
+    while (!oid.empty() && (oid.back() == '\r' || oid.back() == '\n')) {
+        oid.pop_back();
+    }
+    return oid;
+}
+
 std::string make_profile_dir_name(const std::vector<std::string>& targets, bool rust_enabled) {
     std::vector<std::string> sorted = targets;
     std::sort(sorted.begin(), sorted.end());
@@ -152,7 +183,8 @@ BuildOutcome configure_and_build_qemu(
     prune_stale_build_dirs(builds_root, build_dir);
 
     const std::string target_list = join_csv(targets);
-    const std::string profile_sig = target_list + (rust_enabled ? "+rust" : "");
+    const std::string base_commit = resolve_qemu_base_commit(worktree_dir);
+    const std::string profile_sig = target_list + (rust_enabled ? "+rust" : "") + "@" + base_commit;
     const fs::path target_stamp = build_dir / ".sanbot-targets";
     const std::string prev_sig = read_file_str(target_stamp);
 
@@ -186,7 +218,7 @@ BuildOutcome configure_and_build_qemu(
 
     if (prev_sig != profile_sig || !fs::exists(build_dir / "build.ninja")) {
         if (!prev_sig.empty() && prev_sig != profile_sig) {
-            sanbot::log::info("Build profile changed (" + prev_sig + " -> " + profile_sig + "), resetting build dir...");
+            sanbot::log::info("Build profile or base commit changed (" + prev_sig + " -> " + profile_sig + "), resetting build dir...");
             fs::remove_all(build_dir, ec);
             fs::create_directories(build_dir, ec);
             touch_profile_stamp(build_dir);
@@ -229,4 +261,4 @@ BuildOutcome configure_and_build_qemu(
     return out;
 }
 
-} 
+}
