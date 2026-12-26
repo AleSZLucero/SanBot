@@ -95,12 +95,12 @@ jobs:
 
       - name: Publish updated reports to GitHub Pages (docs/)
         run: |
-          git add docs/
+          git add -A docs/
           if ! git diff --cached --quiet; then
             git commit -m "docs: update SanBot sanitizer reports"
             if ! git pull --rebase origin main; then
-              git checkout --theirs docs/data.json docs/lore.html
-              git add docs/data.json docs/lore.html
+              git checkout --theirs docs/data.json docs/lore.html docs/logs
+              git add -A docs/data.json docs/lore.html docs/logs
               GIT_EDITOR=true git rebase --continue
             fi
             git push origin main
