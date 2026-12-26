@@ -34,6 +34,7 @@ struct QueuedSeries {
     std::string author;
     std::string date_utc;
     int version{1};
+    bool has_patch_parts{true};
 };
 
 struct CompletedSeriesRecord {
